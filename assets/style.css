@@ -63,7 +63,7 @@ body {
    Muted (not full --accent) keeps emerald reserved for interactive/selected per docs/brand-tokens.md. */
 .brand__mark { font-family: var(--font-mono); color: var(--accent-muted); border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 14px; padding: 1px 6px; align-self: center; }
 .brand__name { margin: 0; font-size: 22px; letter-spacing: .5px; }   /* AI Arena — prominent product name (unchanged size) */
-.brand__by { color: var(--muted); font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }   /* "Eric · Feuer" attribution */
+.brand__by { color: var(--muted); font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }   /* "Eric · SECC" attribution */
 .tagline { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 
 /* Return-to-Portfolio link — quiet by default (muted text + hairline border); emerald text + border
