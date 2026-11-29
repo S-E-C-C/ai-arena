@@ -564,6 +564,27 @@
       },
       {
         "provider": "openai",
+        "model": "GPT-6.2 Astra",
+        "modelId": "gpt-6.2-astra",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T19:35:13.184Z",
+        "metrics": {
+          "durationMs": 1864782,
+          "inputTokens": 48363,
+          "outputTokens": 79266,
+          "cachedInputTokens": 4065792,
+          "totalTokens": 4193421
+        },
+        "id": "gpt-6.2-astra-max",
+        "costUsd": 5.183861,
+        "path": "tasks/savannah-ecosystem/gpt-6.2-astra-max/"
+      },
+      {
+        "provider": "openai",
         "model": "GPT-6.2 Sol",
         "modelId": "gpt-6.2-sol",
         "effort": "high",

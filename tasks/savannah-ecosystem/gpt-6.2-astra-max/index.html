@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151614">
+  <title>Savanna Observatory · Wildframe</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><canvas class="brand-mark" data-icon="brand" aria-hidden="true"></canvas><span>Wildframe</span></div>
+      <div class="header-actions">
+        <button id="sound-toggle" class="text-button" type="button" aria-pressed="false" aria-label="Enable ambient sound" title="Toggle ambient sound (M)">
+          <canvas data-icon="muted" aria-hidden="true"></canvas><span id="sound-label">Sound off</span>
+        </button>
+        <button id="guide-toggle" class="guide-button" type="button" aria-haspopup="dialog" title="Open field guide (G)">
+          <canvas data-icon="book" aria-hidden="true"></canvas><span>Field guide</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell workspace">
+    <div class="scene-heading">
+      <div class="heading-text">
+        <div class="eyebrow"><span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ecosystem simulator</div>
+        <h1>Savanna Observatory</h1>
+      </div>
+      <div class="playback" aria-label="Playback controls">
+        <button id="speed-toggle" class="play-button" type="button" title="Change simulation speed" aria-label="Simulation speed, 1 times. Click to change."><canvas data-icon="speed" aria-hidden="true"></canvas><span id="speed-label">1×</span></button>
+        <span class="play-divider" aria-hidden="true"></span>
+        <button id="pause-toggle" class="play-button" type="button" aria-pressed="false" aria-label="Pause simulation" title="Pause or resume (Space)"><canvas data-icon="pause" aria-hidden="true"></canvas><span id="pause-label">Pause</span></button>
+      </div>
+    </div>
+
+    <figure id="viewfinder" class="viewfinder" aria-label="Live savanna habitat">
+      <canvas id="habitat" aria-label="Animated African savanna with a lion pride, an elephant herd, and solitary leopards. Select an animal to open its field guide."></canvas>
+      <div class="upper-hud">
+        <div class="feed-label"><span id="live-lamp" class="live-lamp"></span><span id="live-label">Live</span><i></i><span class="camera-label">CAM 01</span></div>
+        <button id="expand-toggle" class="expand" type="button" aria-label="Expand scene" aria-pressed="false" title="Expand scene (F)"><canvas data-icon="expand" aria-hidden="true"></canvas></button>
+      </div>
+      <div class="lower-hud">
+        <div class="location"><canvas data-icon="pin" aria-hidden="true"></canvas><span>Serengeti, Tanzania</span><i></i><span class="coordinates">02°20′ S &nbsp;34°50′ E</span></div>
+        <div class="timecode"><canvas data-icon="time" aria-hidden="true"></canvas><span id="elapsed">00:00:00</span></div>
+      </div>
+      <div id="animal-tip" class="animal-tip" hidden></div>
+      <div id="debug-panel" class="debug-panel" hidden></div>
+    </figure>
+
+    <section class="controls" aria-label="Environment controls">
+      <section class="control-card weather-card" aria-labelledby="weather-title">
+        <div class="card-heading"><h2 id="weather-title"><canvas data-icon="weather" aria-hidden="true"></canvas>Weather</h2><kbd title="Weather shortcuts">1–6</kbd></div>
+        <div class="weather-grid" role="group" aria-labelledby="weather-title">
+          <button data-weather="sunny" aria-pressed="true" title="Sunny (1)" type="button"><canvas data-icon="sunny" aria-hidden="true"></canvas><span>Sunny</span></button>
+          <button data-weather="rain" aria-pressed="false" title="Rain (2)" type="button"><canvas data-icon="rain" aria-hidden="true"></canvas><span>Rain</span></button>
+          <button data-weather="heavy" aria-pressed="false" title="Heavy rain (3)" type="button"><canvas data-icon="heavy" aria-hidden="true"></canvas><span>Heavy rain</span></button>
+          <button data-weather="snow" aria-pressed="false" title="Snow (4, dry season)" type="button"><canvas data-icon="snow" aria-hidden="true"></canvas><span>Snow</span></button>
+          <button data-weather="storm" aria-pressed="false" title="Thunderstorm (5)" type="button"><canvas data-icon="storm" aria-hidden="true"></canvas><span>Thunderstorm</span></button>
+          <button data-weather="tornado" aria-pressed="false" title="Tornado (6)" type="button"><canvas data-icon="tornado" aria-hidden="true"></canvas><span>Tornado</span></button>
+        </div>
+      </section>
+      <section class="control-card season-card" aria-labelledby="season-title">
+        <div class="card-heading"><h2 id="season-title"><canvas data-icon="season" aria-hidden="true"></canvas>Season</h2><kbd title="Toggle season">S</kbd></div>
+        <div class="season-options" role="group" aria-labelledby="season-title">
+          <button type="button" data-season="dry" aria-pressed="true" title="Dry season"><canvas data-icon="dry" aria-hidden="true"></canvas><span>Dry season</span></button>
+          <button type="button" data-season="wet" aria-pressed="false" title="Wet season"><canvas data-icon="wet" aria-hidden="true"></canvas><span>Wet season</span></button>
+        </div>
+        <div class="cycle-info"><canvas data-icon="cycle" aria-hidden="true"></canvas><span>Auto-cycle</span><div class="cycle-track" role="presentation"><div id="cycle-fill"></div></div><span id="season-clock">60s</span></div>
+      </section>
+    </section>
+
+    <section class="tracker" aria-labelledby="tracker-title">
+      <div class="tracker-heading"><h2 id="tracker-title">Wildlife tracker</h2><span><i class="tracking-dot"></i><span id="animal-count">6 animals</span></span></div>
+      <button class="species" data-species="lion" type="button" aria-label="Open African lion field guide"><canvas class="portrait" data-portrait="lion" aria-hidden="true"></canvas><span class="species-name">African lion<small>Panthera leo</small></span><span class="count">02</span></button>
+      <button class="species" data-species="elephant" type="button" aria-label="Open African elephant field guide"><canvas class="portrait" data-portrait="elephant" aria-hidden="true"></canvas><span class="species-name">African elephant<small>Loxodonta africana</small></span><span class="count">02</span></button>
+      <button class="species" data-species="leopard" type="button" aria-label="Open African leopard field guide"><canvas class="portrait" data-portrait="leopard" aria-hidden="true"></canvas><span class="species-name">Leopard<small>Panthera pardus</small></span><span class="count">02</span></button>
+    </section>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-inner">
+      <div class="dialog-heading"><div><div class="eyebrow">Serengeti, Tanzania</div><h2 id="guide-title">Field guide</h2></div><button class="icon-button" id="guide-close" aria-label="Close field guide" type="button"><canvas data-icon="close" aria-hidden="true"></canvas></button></div>
+      <div class="guide-tabs" role="group" aria-label="Species"><button type="button" data-guide-species="lion" aria-pressed="true">Lion</button><button type="button" data-guide-species="elephant" aria-pressed="false">Elephant</button><button type="button" data-guide-species="leopard" aria-pressed="false">Leopard</button></div>
+      <div class="guide-specimen"><canvas id="guide-sprite" width="180" height="92" aria-hidden="true"></canvas></div>
+      <h3 id="guide-name"></h3><p id="guide-latin" class="latin"></p><p id="guide-description"></p>
+      <div class="field-notes"><h4>Current activity</h4><div id="guide-activity"></div></div>
+      <details class="guide-keys"><summary>Simulation controls</summary><p>Seasons alternate every 60 simulation seconds. Snow is available in the dry season. Select an animal in the landscape to inspect it.</p><div class="key-list"><span><kbd>1–6</kbd> Weather</span><span><kbd>S</kbd> Season</span><span><kbd>Space</kbd> Pause</span><span><kbd>F</kbd> Expand</span><span><kbd>D</kbd> Diagnostics</span><span><kbd>M</kbd> Sound</span></div></details>
+    </div>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>
