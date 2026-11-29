@@ -70,7 +70,7 @@ real; the header echoes Portfolio's brand language without copying its full chro
   interactive/selected). It is `aria-hidden` (the `<h1>` carries the accessible name).
 - **`.brand__name` = "AI Arena"** — the single `<h1>`; stays the prominent product name (22px,
   unchanged from the prior header).
-- **`.brand__by` = "Eric · Feuer"** — muted, mono attribution (matches Portfolio's wordmark).
+- **`.brand__by` = "Eric · SECC"** — muted, mono attribution (matches Portfolio's wordmark).
 - **`.portfolio-link` = "← Portfolio"** — a real anchor to `https://portfolio.secc.dev/`. The `←`
   is a decorative, `aria-hidden` return affordance; the accessible name is set via `aria-label`.
   Same-tab navigation (a back/return link, not a `target="_blank"` popup). Quiet by default (muted +

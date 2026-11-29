@@ -838,7 +838,7 @@ test('K: self-hosted JetBrains Mono loads and applies to metrics/labels (model n
 // ---- L. WS4-B Portfolio-aligned header: brand lockup + accessible return link --------------
 // Fails on the pre-WS4-B header (no .site-header__bar / .portfolio-link), so it discriminates the
 // change rather than asserting a tautology.
-test('L: header has the >_ / AI Arena / Eric · Feuer lockup and a keyboard-focusable ← Portfolio link, with no full nav', async ({ page }) => {
+test('L: header has the >_ / AI Arena / Eric · SECC lockup and a keyboard-focusable ← Portfolio link, with no full nav', async ({ page }) => {
   await page.goto(TASK);
   await page.locator('.site-header__bar').waitFor();
 
@@ -877,7 +877,7 @@ test('L: header has the >_ / AI Arena / Eric · Feuer lockup and a keyboard-focu
   expect(dom.nameTag).toBe('H1');
   expect(dom.nameText).toBe('AI Arena');
   expect(dom.markText).toBe('>_');                   // terminal brand glyph (mirrors Portfolio)
-  expect(dom.byText).toBe('Eric · Feuer');           // brand attribution
+  expect(dom.byText).toBe('Eric · SECC');           // brand attribution
 
   // return link — real anchor, correct external target, clear accessible name, same-tab back-nav
   expect(dom.linkTag).toBe('A');
