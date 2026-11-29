@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3e8">
+  <title>The Savannah — A living landscape</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="The Savannah, home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="currentColor"/><path d="M5 20c4-1 7-1.1 11 .2 4-1.3 7-1.2 11-.2M16 20V10m-6 4.1c1.6-2.8 3.6-4.1 6-4.1s4.4 1.3 6 4.1c-2.3-.6-4.2-.5-6 .4-1.8-.9-3.7-1-6-.4Z" fill="none" stroke="#f4f1e4" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-name">THE SAVANNAH<span class="brand-sub">A LIVING LANDSCAPE</span></span>
+      </a>
+      <div class="topbar-right"><span>AN INTERACTIVE FIELD NOTE</span><span class="top-divider"></span><span class="live-label"><i></i> LIVE</span></div>
+    </header>
+
+    <section class="intro" id="top">
+      <div>
+        <p class="eyebrow"><span>FIELD NOTES</span><span class="eyebrow-line"></span><span>NO. 01</span></p>
+        <h1>Where the wild things <em>wander.</em></h1>
+        <p class="intro-copy">A little window into the wild. Change the weather and watch the landscape come to life.</p>
+      </div>
+      <div class="intro-aside" aria-hidden="true"><span class="aside-icon">✳</span><span>AN EVER-CHANGING<br><strong>WORLD OF ITS OWN</strong></span></div>
+    </section>
+
+    <section class="landscape" aria-label="Animated savannah ecosystem">
+      <canvas id="world" aria-label="An animated African savannah with elephants, lions, leopards, trees, and changing weather">Your browser does not support the Canvas element.</canvas>
+      <div class="scene-label scene-label-top"><span class="status-dot"></span><span>LIVE FROM THE SAVANNAH</span></div>
+      <div class="scene-weather"><span id="sceneWeather">SUNNY</span><span class="scene-weather-divider"></span><span id="sceneSeason">DRY SEASON</span></div>
+      <div class="scene-caption"><span class="caption-line"></span><div><span>THE GRASSLANDS</span><small>A world in motion</small></div></div>
+      <div class="scene-coordinate">EAST AFRICA <span> / </span> 01° 29′ S</div>
+      <div class="debug" id="debug" hidden></div>
+    </section>
+
+    <section class="controls" aria-label="Ecosystem controls">
+      <div class="control-intro"><p class="section-kicker">PLAY WITH THE FORECAST</p><h2>Set the scene<span>.</span></h2><p>Every change tells a different story.</p></div>
+      <div class="weather-controls" role="group" aria-label="Choose weather">
+        <button class="weather-button active" type="button" data-weather="sunny" aria-pressed="true" title="Sunny (1)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Sunny</span></button>
+        <button class="weather-button" type="button" data-weather="rain" aria-pressed="false" title="Rain (2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16a4 4 0 0 1-.2-8 6.5 6.5 0 0 1 12.5 1.4A3.5 3.5 0 0 1 18 16H6Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg><span>Rain</span></button>
+        <button class="weather-button" type="button" data-weather="heavy" aria-pressed="false" title="Heavy rain (3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 15.5a4 4 0 0 1-.1-8 6.5 6.5 0 0 1 12.4 1.3A3.5 3.5 0 0 1 18 15.5H5.5Z"/><path d="m6 18-1.5 3m6-3L9 21m6-3-1.5 3m6-3L18 21"/></svg><span>Heavy rain</span></button>
+        <button class="weather-button" type="button" data-weather="snow" aria-pressed="false" title="Snow (4), available in the dry season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.7 10l4.1-1.1-1-4.1m10.4 14.4-1-4.1 4.1-1.1M3.7 14l4.1 1.1-1 4.1M17.2 4.8l-1 4.1 4.1 1.1"/></svg><span>Snow</span></button>
+        <button class="weather-button" type="button" data-weather="thunder" aria-pressed="false" title="Thunderstorm (5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16H6a4 4 0 0 1-.2-8 6.5 6.5 0 0 1 12.5 1.4A3.5 3.5 0 0 1 18 16h-2"/><path d="m13 13-3 5h3l-1 4 4-6h-3l1-3"/></svg><span>Thunder</span></button>
+        <button class="weather-button" type="button" data-weather="tornado" aria-pressed="false" title="Tornado (6)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c0-2 18-2 18 0S3 7 3 5Zm2 4c0-1.3 14-1.3 14 0s-14 1.3-14 0Zm2 4c0-1 10-1 10 0s-10 1-10 0Zm2 4c0-.7 6-.7 6 0s-6 .7-6 0Zm2 3c0-.4 2-.4 2 0s-2 .4-2 0Z"/></svg><span>Tornado</span></button>
+      </div>
+      <div class="season-control"><div class="season-heading"><span class="section-kicker">THE SEASON</span><span class="season-cycle">AUTO CYCLE</span></div><button type="button" class="season-button" id="seasonButton" aria-label="Switch season; current season is dry"><span class="season-symbol" aria-hidden="true">✺</span><span id="seasonName">Dry season</span><span class="season-swap" aria-hidden="true">↗</span></button><div class="season-progress"><span id="seasonProgress"></span></div><p class="season-timer">Changes in <span id="seasonTimer">01:00</span></p></div>
+    </section>
+
+    <footer class="footer"><div><span class="footer-star">✳</span> A LITTLE WILD, EVERY DAY.</div><div class="footer-right"><span>6 ANIMALS</span><span class="footer-dot">·</span><span>2 SEASONS</span><span class="footer-dot">·</span><span>ENDLESS STORIES</span></div><div class="footer-shortcuts">PRESS 1–6 FOR WEATHER &nbsp; / &nbsp; S FOR SEASON</div></footer>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>

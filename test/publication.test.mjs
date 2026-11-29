@@ -156,47 +156,47 @@ function syncDirent(dir, name) {
 
 // ═══════════════════════ 正向（must PASS）═══════════════════════
 
-test('P-1a: assembled _site path-set == cp -R (407 paths, DROPPED=0 EXTRA=0)', async () => {
+test('P-1a: assembled _site path-set == cp -R (480 paths, DROPPED=0 EXTRA=0)', async () => {
   const siteDir = mktmp('p1-site-');
   const { expected } = await assembleSite({ rootDir: ROOT, outDir: siteDir });
   const sitePaths = listFiles(siteDir);
   const refPaths = listFiles(cpReference());
-  assert.equal(refPaths.length, 407, 'cp -R clean-tree 參考集應為 407');
+  assert.equal(refPaths.length, 480, 'cp -R clean-tree 參考集應為 480');
   const { dropped, extra } = compareSets(sitePaths, refPaths);
   assert.deepEqual(dropped, [], 'DROPPED 必須為空');
   assert.deepEqual(extra, [], 'EXTRA 必須為空');
-  assert.equal(sitePaths.length, 407);
-  assert.equal(expected.length, 407);
+  assert.equal(sitePaths.length, 480);
+  assert.equal(expected.length, 480);
 });
 
-test('P-1b: all 407 published files are byte-identical to cp -R (per-file sha256)', async () => {
+test('P-1b: all 480 published files are byte-identical to cp -R (per-file sha256)', async () => {
   const siteDir = mktmp('p1b-site-');
   await assembleSite({ rootDir: ROOT, outDir: siteDir });
   const refDir = cpReference();
   const sitePaths = listFiles(siteDir);
-  assert.equal(sitePaths.length, 407);
+  assert.equal(sitePaths.length, 480);
   const siteHashes = Object.fromEntries(sitePaths.map((p) => [p, sha256(path.join(siteDir, p))]));
   const refHashes = Object.fromEntries(listFiles(refDir).map((p) => [p, sha256(path.join(refDir, p))]));
   assert.deepEqual(siteHashes, refHashes, '每個保留發佈檔的內容必須與 cp -R 位元相同');
 });
 
-test('P-2: _site counts = 1+1+7+5+393 = 407, and submissions == 75', async () => {
+test('P-2: _site counts = 1+1+7+5+466 = 480, and submissions == 89', async () => {
   const siteDir = mktmp('p2-site-');
   await assembleSite({ rootDir: ROOT, outDir: siteDir });
   const files = listFiles(siteDir);
-  assert.equal(files.length, 407);
+  assert.equal(files.length, 480);
   assert.ok(files.includes('index.html') && files.includes('tasks.json'));
   assert.equal(files.filter((f) => f.startsWith('assets/')).length, 7);
   assert.equal(files.filter((f) => /^tasks\/[^/]+\/task\.json$/.test(f)).length, 5);
-  assert.equal(files.filter((f) => /^tasks\/[^/]+\/[^/]+\/submission\.json$/.test(f)).length, 75);
+  assert.equal(files.filter((f) => /^tasks\/[^/]+\/[^/]+\/submission\.json$/.test(f)).length, 89);
   const manifest = JSON.parse(readFileSync(path.join(ROOT, 'tasks.json'), 'utf8'));
-  assert.equal(manifest.reduce((n, t) => n + (t.submissions?.length ?? 0), 0), 75);
+  assert.equal(manifest.reduce((n, t) => n + (t.submissions?.length ?? 0), 0), 89);
 });
 
 test('P-3: hardened build-manifest reproduces committed tasks.json byte-for-byte (no-op on clean tree)', () => {
   const out = path.join(mktmp('p3-'), 'tasks.json');
   const r = execFileSync('node', [BUILD_MANIFEST, '--output', out], { encoding: 'utf8' });
-  assert.match(r, /5 tasks, 75 submissions/);
+  assert.match(r, /5 tasks, 89 submissions/);
   assert.equal(sha256(out), sha256(path.join(ROOT, 'tasks.json')), '強化後 tasks.json 必須與 committed 位元相同');
 });
 
@@ -491,11 +491,11 @@ test('N-11: invoking the scripts through a symlinked path still runs main() (MF3
   const linkAsm = path.join(d, 'asm-link.mjs'); symlinkSync(ASSEMBLE, linkAsm);
   // 經 symlink 調用 assemble-site --check：應實際執行（印出「封閉世界」行），而非舊 bug 的靜默 exit 0。
   const out = execFileSync('node', [linkAsm, '--check'], { cwd: ROOT, encoding: 'utf8' });
-  assert.match(out, /封閉世界組裝通過：407 檔/, 'symlinked 調用路徑下 main() 仍執行（非靜默 no-op）');
+  assert.match(out, /封閉世界組裝通過：480 檔/, 'symlinked 調用路徑下 main() 仍執行（非靜默 no-op）');
   // build-manifest 同理：經 symlink 調用應產生 tasks.json 並印出摘要。
   const linkBm = path.join(d, 'bm-link.mjs'); symlinkSync(BUILD_MANIFEST, linkBm);
   const o = execFileSync('node', [linkBm, '--output', path.join(d, 'out.json')], { cwd: ROOT, encoding: 'utf8' });
-  assert.match(o, /5 tasks, 75 submissions/);
+  assert.match(o, /5 tasks, 89 submissions/);
   assert.ok(existsSync(path.join(d, 'out.json')), 'symlinked 調用下 build 仍實際執行並寫出檔案');
 });
 

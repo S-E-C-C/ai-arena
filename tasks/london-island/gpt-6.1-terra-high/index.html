@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>London, in the air</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="experience" aria-label="A floating London island through the seasons">
+    <canvas id="scene" aria-label="Interactive 3D model of London. Drag horizontally to rotate the view."></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✳</span><span>THE LITTLE<br><b>WORLDS</b> PROJECT</span></div>
+      <div class="top-right"><span class="live-dot"></span> A LITTLE WORLD, ALWAYS IN MOTION <span class="number">NO. 01 / 04</span></div>
+    </header>
+    <section class="intro" aria-label="Scene introduction">
+      <div class="eyebrow"><span class="line"></span> AN ISLAND IN THE SKY</div>
+      <h1>London<span>,</span><br><em>in the air.</em></h1>
+      <p>A little place to get lost in.<br>Watch the seasons wander by.</p>
+      <div class="location"><span>✳</span> 51° 30′ 26″ N &nbsp; / &nbsp; 00° 07′ 39″ W</div>
+    </section>
+    <aside class="season-card" aria-label="Current season">
+      <div class="card-top"><span>THE WEATHER HERE</span><span>✳</span></div>
+      <div class="season-icon" id="seasonIcon">✿</div>
+      <div class="season-name" id="seasonName">Spring</div>
+      <div class="season-description" id="seasonDescription">A little mist &amp; magic</div>
+      <div class="season-progress"><span id="seasonProgress"></span></div>
+      <div class="card-bottom"><span>THE SEASONS</span><span id="seasonNumber">01 — 04</span></div>
+    </aside>
+    <div class="scene-label"><span class="label-line"></span><span>THE CITY OF<br><b>LONDON</b></span></div>
+    <footer class="bottom-bar">
+      <div class="drag-hint"><span class="drag-icon">↔</span><span>DRAG TO EXPLORE</span></div>
+      <div class="season-controls" role="group" aria-label="Choose a season">
+        <span class="control-label">TAKE A MOMENT IN</span>
+        <button class="season-btn active" data-season="0" aria-label="Spring" title="Spring">SPR <i></i></button>
+        <button class="season-btn" data-season="1" aria-label="Summer" title="Summer">SUM <i></i></button>
+        <button class="season-btn" data-season="2" aria-label="Autumn" title="Autumn">AUT <i></i></button>
+        <button class="season-btn" data-season="3" aria-label="Winter" title="Winter">WIN <i></i></button>
+      </div>
+      <div class="day-display"><span id="dayIcon">☼</span><span id="dayLabel">DAYTIME</span></div>
+    </footer>
+    <div id="error" hidden>Unable to load the 3D scene. Please check your connection and refresh.</div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

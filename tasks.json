@@ -500,6 +500,111 @@
         "path": "tasks/savannah-ecosystem/gpt-6.1-sol-max/"
       },
       {
+        "provider": "openai",
+        "model": "GPT-6.1 Terra",
+        "modelId": "gpt-6.1-terra",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T09:59:38.201Z",
+        "metrics": {
+          "durationMs": 178477,
+          "inputTokens": 5643,
+          "outputTokens": 9196,
+          "cachedInputTokens": 122752,
+          "totalTokens": 137591
+        },
+        "id": "gpt-6.1-terra-high",
+        "costUsd": 0.057761,
+        "path": "tasks/savannah-ecosystem/gpt-6.1-terra-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.1 Terra",
+        "modelId": "gpt-6.1-terra",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T10:23:34.942Z",
+        "metrics": {
+          "durationMs": 1020950,
+          "inputTokens": 15545,
+          "outputTokens": 51146,
+          "cachedInputTokens": 1918976,
+          "totalTokens": 1985667
+        },
+        "id": "gpt-6.1-terra-max",
+        "costUsd": 0.367224,
+        "path": "tasks/savannah-ecosystem/gpt-6.1-terra-max/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Astra",
+        "modelId": "gpt-6.2-astra",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T08:48:21.332Z",
+        "metrics": {
+          "durationMs": 888922,
+          "inputTokens": 15707,
+          "outputTokens": 35686,
+          "cachedInputTokens": 1138048,
+          "totalTokens": 1189441
+        },
+        "id": "gpt-6.2-astra-high",
+        "costUsd": 2.008315,
+        "path": "tasks/savannah-ecosystem/gpt-6.2-astra-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Sol",
+        "modelId": "gpt-6.2-sol",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-28T21:27:41.242Z",
+        "metrics": {
+          "durationMs": 991818,
+          "inputTokens": 78792,
+          "outputTokens": 45963,
+          "cachedInputTokens": 1928192,
+          "totalTokens": 2052947
+        },
+        "id": "gpt-6.2-sol-high",
+        "costUsd": 0.810033,
+        "path": "tasks/savannah-ecosystem/gpt-6.2-sol-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Sol",
+        "modelId": "gpt-6.2-sol",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T04:53:45.484Z",
+        "metrics": {
+          "durationMs": 1574200,
+          "inputTokens": 103242,
+          "outputTokens": 75287,
+          "cachedInputTokens": 2403712,
+          "totalTokens": 2582241
+        },
+        "id": "gpt-6.2-sol-max",
+        "costUsd": 1.199725,
+        "path": "tasks/savannah-ecosystem/gpt-6.2-sol-max/"
+      },
+      {
         "provider": "xai",
         "model": "Grok 4.5",
         "modelId": "grok-4.5",
@@ -949,6 +1054,111 @@
         "path": "tasks/tokyo-island/gpt-6.1-sol-max/"
       },
       {
+        "provider": "openai",
+        "model": "GPT-6.1 Terra",
+        "modelId": "gpt-6.1-terra",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T10:02:41.607Z",
+        "metrics": {
+          "durationMs": 163377,
+          "inputTokens": 16919,
+          "outputTokens": 8191,
+          "cachedInputTokens": 82304,
+          "totalTokens": 107414
+        },
+        "id": "gpt-6.1-terra-high",
+        "costUsd": 0.061989,
+        "path": "tasks/tokyo-island/gpt-6.1-terra-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.1 Terra",
+        "modelId": "gpt-6.1-terra",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T10:36:56.604Z",
+        "metrics": {
+          "durationMs": 780459,
+          "inputTokens": 23261,
+          "outputTokens": 39037,
+          "cachedInputTokens": 1075200,
+          "totalTokens": 1137498
+        },
+        "id": "gpt-6.1-terra-max",
+        "costUsd": 0.272206,
+        "path": "tasks/tokyo-island/gpt-6.1-terra-max/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Astra",
+        "modelId": "gpt-6.2-astra",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T09:01:26.145Z",
+        "metrics": {
+          "durationMs": 693292,
+          "inputTokens": 34387,
+          "outputTokens": 27362,
+          "cachedInputTokens": 887168,
+          "totalTokens": 948917
+        },
+        "id": "gpt-6.2-astra-high",
+        "costUsd": 1.724443,
+        "path": "tasks/tokyo-island/gpt-6.2-astra-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Sol",
+        "modelId": "gpt-6.2-sol",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T03:48:42.607Z",
+        "metrics": {
+          "durationMs": 1103940,
+          "inputTokens": 93112,
+          "outputTokens": 49018,
+          "cachedInputTokens": 3830784,
+          "totalTokens": 3972914
+        },
+        "id": "gpt-6.2-sol-high",
+        "costUsd": 1.059482,
+        "path": "tasks/tokyo-island/gpt-6.2-sol-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Sol",
+        "modelId": "gpt-6.2-sol",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T05:32:01.332Z",
+        "metrics": {
+          "durationMs": 1745159,
+          "inputTokens": 128082,
+          "outputTokens": 80362,
+          "cachedInputTokens": 3986432,
+          "totalTokens": 4194876
+        },
+        "id": "gpt-6.2-sol-max",
+        "costUsd": 1.458427,
+        "path": "tasks/tokyo-island/gpt-6.2-sol-max/"
+      },
+      {
         "provider": "xai",
         "model": "Grok 4.5",
         "modelId": "grok-4.5",
@@ -1333,6 +1543,90 @@
         "id": "gpt-6.1-sol-max",
         "costUsd": 1.558952,
         "path": "tasks/london-island/gpt-6.1-sol-max/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.1 Terra",
+        "modelId": "gpt-6.1-terra",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T10:06:11.405Z",
+        "metrics": {
+          "durationMs": 191258,
+          "inputTokens": 5269,
+          "outputTokens": 9870,
+          "cachedInputTokens": 100480,
+          "totalTokens": 115619
+        },
+        "id": "gpt-6.1-terra-high",
+        "costUsd": 0.059643,
+        "path": "tasks/london-island/gpt-6.1-terra-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.1 Terra",
+        "modelId": "gpt-6.1-terra",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T10:54:15.124Z",
+        "metrics": {
+          "durationMs": 801346,
+          "inputTokens": 54008,
+          "outputTokens": 41165,
+          "cachedInputTokens": 762240,
+          "totalTokens": 857413
+        },
+        "id": "gpt-6.1-terra-max",
+        "costUsd": 0.297945,
+        "path": "tasks/london-island/gpt-6.1-terra-max/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Sol",
+        "modelId": "gpt-6.2-sol",
+        "effort": "high",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T04:23:49.036Z",
+        "metrics": {
+          "durationMs": 1352245,
+          "inputTokens": 101015,
+          "outputTokens": 59811,
+          "cachedInputTokens": 3931904,
+          "totalTokens": 4092730
+        },
+        "id": "gpt-6.2-sol-high",
+        "costUsd": 1.19333,
+        "path": "tasks/london-island/gpt-6.2-sol-high/"
+      },
+      {
+        "provider": "openai",
+        "model": "GPT-6.2 Sol",
+        "modelId": "gpt-6.2-sol",
+        "effort": "max",
+        "client": "codex",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T06:03:57.982Z",
+        "metrics": {
+          "durationMs": 1817255,
+          "inputTokens": 155877,
+          "outputTokens": 84551,
+          "cachedInputTokens": 3911552,
+          "totalTokens": 4151980
+        },
+        "id": "gpt-6.2-sol-max",
+        "costUsd": 1.548419,
+        "path": "tasks/london-island/gpt-6.2-sol-max/"
       },
       {
         "provider": "xai",

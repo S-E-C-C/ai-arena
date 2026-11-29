@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ee">
+  <title>The Living Savanna — Savanna Field Station</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="rain" viewBox="0 0 24 24"><path d="M5.5 14a4 4 0 1 1 0-8 5.5 5.5 0 0 1 10.2 1.4A3.4 3.4 0 1 1 18.4 14M9 15l-2 4m7-4-2 4"/></symbol>
+    <symbol id="heavy" viewBox="0 0 24 24"><path d="M5.5 13a4 4 0 1 1 0-8 5.5 5.5 0 0 1 10.2 1.4A3.4 3.4 0 1 1 18.4 13M8 14l-3 6m8-6-3 6m8-6-3 6"/></symbol>
+    <symbol id="snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10l4.1-1.1-1-4.1m10.8 14.5-1-4.2 4.1-1.1m-17 .1 4.1 1.1-1.1 4.1M17.5 4.8l-1.1 4.1 4.1 1.1"/></symbol>
+    <symbol id="thunder" viewBox="0 0 24 24"><path d="M6 14a4 4 0 1 1 0-8 5.4 5.4 0 0 1 10.1 1.5 3.4 3.4 0 1 1 1.9 6.5M13 10l-4 6h5l-3 6"/></symbol>
+    <symbol id="tornado" viewBox="0 0 24 24"><path d="M3 4h18M5 8h14M8 12h10m-6 4h5m-5 0c1.5 2 .5 3.5-2 4.5"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 21c1-5 4-9 10-12M7 16C2 9 8 4 20 4c0 10-5 16-13 12Z"/></symbol>
+    <symbol id="switch" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4m5 6H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 19h18M6 15v-4m4 4V7m4 8V9m4 6V5"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="lion" viewBox="0 0 24 24"><path d="m12 2 3 2 4 .5 1 4 2 3.5-2 3.5-1 4-4 .5-3 2-3-2-4-.5-1-4L2 12l2-3.5 1-4 4-.5Z"/><path d="M7.5 10h1.2m6.6 0h1.2M10 14l2 1.7 2-1.7m-2 1.7V18"/></symbol>
+    <symbol id="elephant" viewBox="0 0 24 24"><path d="M12 5C8 1 3 4 3 10c0 5 3 7 6 5m3-10c4-4 9-1 9 5 0 5-3 7-6 5m-6-1v4a3 3 0 0 0 6 0v-4m-7-4h1m6 0h1M8 16l-2 2m10-2 2 2"/></symbol>
+    <symbol id="leopard" viewBox="0 0 24 24"><path d="M5 10C2 7 4 3 7 4l2 2h6l2-2c3-1 5 3 2 6 1 5-2 10-7 10s-8-5-7-10Z"/><path d="M8 11h1m6 0h1m-6 4 2 2 2-2M8 15h.1m7.8 0h.1M11 8h.1m2.8 0h.1"/></symbol>
+  </svg>
+
+  <header class="station">
+    <div class="station-inner">
+      <a class="brand" href="index.html" aria-label="Savanna Field Station home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M10 16a6 6 0 0 1 12 0M16 5v3M8.5 8.5l2 2M23.5 8.5l-2 2M6 17h20M9 21h14M12 25h8"/></svg>
+        </span>
+        <span> Savanna <span class="brand-sub">Field Station</span></span>
+      </a>
+      <div class="station-actions" aria-label="Simulation controls">
+        <button type="button" class="quiet-button" id="pause-button" aria-label="Pause simulation" aria-keyshortcuts="Space">
+          <svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span>Pause</span>
+        </button>
+        <button type="button" class="quiet-button" id="debug-button" aria-pressed="false" aria-keyshortcuts="D">
+          <svg class="icon" aria-hidden="true"><use href="#chart"/></svg><span>Diagnostics</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="station-main">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">Interactive ecosystem</p>
+        <h1>The Living Savanna</h1>
+        <p class="intro-note">Watch wildlife adapt as the seasons and skies change.</p>
+      </div>
+      <p class="location">
+        <svg class="icon" aria-hidden="true"><use href="#pin"/></svg>
+        <span>East African grasslands</span>
+      </p>
+    </div>
+
+    <section class="habitat" aria-label="Savanna habitat">
+      <canvas id="habitat" width="1280" height="480" role="img" aria-label="An illustrated savanna with two lions, two elephants and two leopards around a waterhole.">
+        Your browser needs Canvas 2D to render the savanna.
+      </canvas>
+      <div class="scene-hud">
+        <span class="live-badge" id="live-badge"><i></i><span>Live habitat</span></span>
+        <span class="scene-weather" id="scene-weather">Sunny <i></i> Dry season</span>
+      </div>
+      <output class="diagnostics" id="diagnostics" aria-live="off" hidden></output>
+      <output class="tracking" id="tracking" hidden></output>
+    </section>
+
+    <div class="controls">
+      <section class="weather-panel" aria-labelledby="weather-title">
+        <div class="panel-heading">
+          <h2 id="weather-title">Weather</h2>
+          <span id="weather-detail">Warm light · Calm winds</span>
+        </div>
+        <div class="weather-options" role="group" aria-label="Weather conditions">
+          <button type="button" class="weather-option" data-weather="sunny" aria-label="Sunny" aria-pressed="true" aria-keyshortcuts="1">
+            <span class="key" aria-hidden="true">1</span><svg class="icon" aria-hidden="true"><use href="#sun"/></svg><span>Sunny</span>
+          </button>
+          <button type="button" class="weather-option" data-weather="rain" aria-label="Rain" aria-pressed="false" aria-keyshortcuts="2">
+            <span class="key" aria-hidden="true">2</span><svg class="icon" aria-hidden="true"><use href="#rain"/></svg><span>Rain</span>
+          </button>
+          <button type="button" class="weather-option" data-weather="heavy" aria-label="Heavy Rain" aria-pressed="false" aria-keyshortcuts="3">
+            <span class="key" aria-hidden="true">3</span><svg class="icon" aria-hidden="true"><use href="#heavy"/></svg><span class="full-label">Heavy Rain</span><span class="short-label" aria-hidden="true">Heavy</span>
+          </button>
+          <button type="button" class="weather-option" data-weather="snow" aria-label="Snow" aria-pressed="false" aria-keyshortcuts="4">
+            <span class="key" aria-hidden="true">4</span><svg class="icon" aria-hidden="true"><use href="#snow"/></svg><span>Snow</span>
+          </button>
+          <button type="button" class="weather-option" data-weather="thunder" aria-label="Thunderstorm" aria-pressed="false" aria-keyshortcuts="5">
+            <span class="key" aria-hidden="true">5</span><svg class="icon" aria-hidden="true"><use href="#thunder"/></svg><span class="full-label">Thunderstorm</span><span class="short-label" aria-hidden="true">Storm</span>
+          </button>
+          <button type="button" class="weather-option" data-weather="tornado" aria-label="Tornado" aria-pressed="false" aria-keyshortcuts="6">
+            <span class="key" aria-hidden="true">6</span><svg class="icon" aria-hidden="true"><use href="#tornado"/></svg><span>Tornado</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="season-panel" aria-labelledby="season-title">
+        <div class="panel-heading">
+          <h2 id="season-title">Season cycle</h2>
+          <span class="season-time" id="season-time" aria-label="Time until the next season">1:00</span>
+        </div>
+        <button type="button" class="season-button" id="season-button" aria-label="Dry season. Switch to wet season" aria-keyshortcuts="S">
+          <svg class="icon season-symbol" aria-hidden="true"><use href="#sun"/></svg>
+          <span class="full-label" id="season-name">Dry season</span><span class="short-label" id="season-short" aria-hidden="true">Dry</span>
+          <svg class="icon switch-icon" aria-hidden="true"><use href="#switch"/></svg>
+        </button>
+        <div class="season-progress" aria-hidden="true"><span id="season-progress"></span></div>
+      </section>
+    </div>
+
+    <section class="wildlife-panel" aria-labelledby="wildlife-title">
+      <div class="wildlife-heading">
+        <h2 id="wildlife-title">Wildlife</h2>
+        <span>6 animals</span>
+      </div>
+      <div class="wildlife-options">
+        <button type="button" class="animal-option" data-species="lion" aria-label="Track lions" aria-pressed="false">
+          <span class="animal-mark lion-mark"><svg class="icon" aria-hidden="true"><use href="#lion"/></svg></span>
+          <span class="animal-name"><strong>Lion</strong><span data-state="lion">Patrolling</span></span>
+          <span class="animal-count">02</span>
+        </button>
+        <button type="button" class="animal-option" data-species="elephant" aria-label="Track elephants" aria-pressed="false">
+          <span class="animal-mark elephant-mark"><svg class="icon" aria-hidden="true"><use href="#elephant"/></svg></span>
+          <span class="animal-name"><strong>African elephant</strong><span data-state="elephant">Travelling</span></span>
+          <span class="animal-count">02</span>
+        </button>
+        <button type="button" class="animal-option" data-species="leopard" aria-label="Track leopards" aria-pressed="false">
+          <span class="animal-mark leopard-mark"><svg class="icon" aria-hidden="true"><use href="#leopard"/></svg></span>
+          <span class="animal-name"><strong>Leopard</strong><span data-state="leopard">Stalking</span></span>
+          <span class="animal-count">02</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

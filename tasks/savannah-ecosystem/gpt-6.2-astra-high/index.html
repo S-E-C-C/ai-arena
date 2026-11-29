@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121419">
+  <title>Savannah Ecosystem · Biome Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><canvas data-icon="brand" width="28" height="28" aria-hidden="true"></canvas><span>BIOME ENGINE</span></div>
+    <span class="brand-description">Ecosystem simulator</span>
+    <div class="toolbar">
+      <span class="live"><i></i><span id="live-text">LIVE</span></span>
+      <button id="pause" class="tool" aria-label="Pause simulation" title="Pause simulation (Space)"><canvas data-icon="pause" width="16" height="16"></canvas></button>
+      <button id="fullscreen" class="tool" aria-label="Enter fullscreen" title="Enter fullscreen (F)"><canvas data-icon="expand" width="16" height="16"></canvas></button>
+    </div>
+  </header>
+  <main>
+    <section class="viewport" aria-label="Animated African savannah">
+      <canvas id="world" aria-label="A pixel-art savannah with a watering hole, acacia trees, lions, elephants and leopards. Select an animal to inspect its behavior."></canvas>
+      <div class="scene-heading"><div class="location"><span class="location-dot"></span> SERENGETI, TANZANIA</div><h1>Savannah Ecosystem</h1></div>
+      <div class="conditions"><canvas id="condition-icon" width="28" height="28"></canvas><div><strong id="condition-name">Sunny</strong><span id="condition-season">Dry Season</span></div></div>
+      <div class="scene-bottom"><div class="population"><span class="pop-title"><i></i>WILDLIFE</span><span><b class="animal-dot lion"></b>Lions <em>02</em></span><span><b class="animal-dot elephant"></b>Elephants <em>02</em></span><span><b class="animal-dot leopard"></b>Leopards <em>02</em></span></div><button id="debug" class="fps" title="Toggle performance details (D)" aria-label="Toggle performance details" aria-pressed="false"><i></i><span id="fps">60 FPS</span></button></div>
+      <span id="inspection" hidden></span>
+    </section>
+    <section class="control-panel" aria-label="Environment controls">
+      <div class="weather-group"><div class="group-heading"><canvas data-icon="sliders" width="16" height="16"></canvas><h2>Weather control</h2></div>
+        <div class="weather-options" role="group" aria-label="Weather">
+          <button data-weather="sunny" aria-pressed="true" title="Sunny (1)"><canvas data-icon="sunny"></canvas><span>Sunny</span><i></i></button>
+          <button data-weather="rain" aria-pressed="false" title="Rain (2)"><canvas data-icon="rain"></canvas><span>Rain</span><i></i></button>
+          <button data-weather="heavy" aria-pressed="false" title="Heavy Rain (3)"><canvas data-icon="heavy"></canvas><span>Heavy Rain</span><i></i></button>
+          <button data-weather="snow" aria-pressed="false" title="Snow (4)"><canvas data-icon="snow"></canvas><span>Snow</span><i></i></button>
+          <button data-weather="storm" aria-pressed="false" title="Thunderstorm (5)"><canvas data-icon="storm"></canvas><span>Thunderstorm</span><i></i></button>
+          <button data-weather="tornado" aria-pressed="false" title="Tornado (6)"><canvas data-icon="tornado"></canvas><span>Tornado</span><i></i></button>
+        </div>
+      </div>
+      <div class="season-group"><div class="group-heading"><canvas data-icon="season" width="16" height="16"></canvas><h2>Season cycle</h2></div><div class="season-options" role="group" aria-label="Season">
+        <button data-season="dry" aria-pressed="true" title="Dry Season"><canvas data-icon="dry"></canvas><span><span class="full-season">Dry Season</span><span class="short-season">Dry</span></span></button>
+        <button data-season="wet" aria-pressed="false" title="Wet Season"><canvas data-icon="wet"></canvas><span><span class="full-season">Wet Season</span><span class="short-season">Wet</span></span></button>
+      </div><div class="cycle-line"><span>Next cycle</span><div class="track"><i id="progress"></i></div><time id="countdown">01:00</time></div></div>
+    </section>
+    <footer><span class="status"><i></i><span id="run-text">Simulation running</span></span><div class="shortcuts"><span><kbd>1–6</kbd> Weather</span><span><kbd>S</kbd> Season</span><span><kbd>Space</kbd> Pause</span></div></footer>
+  </main>
+</body>
+</html>

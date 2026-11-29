@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ee">
+  <title>African Savannah · Savannah Atlas</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-mark"><canvas width="64" height="64" data-icon="atlas" aria-hidden="true"></canvas></span>
+        <span class="brand-name">Savannah Atlas</span>
+      </div>
+      <div class="header-status">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="full-status">Live simulation</span>
+        <span class="compact-status" id="compact-status" aria-hidden="true">Sunny · Dry season</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell workspace">
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <p class="eyebrow">East Africa <span aria-hidden="true">/</span> Grassland biome</p>
+        <h1 id="title">African Savannah</h1>
+        <p class="summary">Observe how weather and seasons shape life on the grasslands.</p>
+      </div>
+      <div class="census" role="group" aria-label="Observe wildlife">
+        <button class="species" type="button" data-species="lion" aria-pressed="false" aria-controls="observation">
+          <span class="species-mark"><canvas width="40" height="40" data-icon="lion" aria-hidden="true"></canvas></span>
+          <span class="species-copy"><strong>2</strong><span>Lions</span></span>
+        </button>
+        <button class="species" type="button" data-species="elephant" aria-pressed="false" aria-controls="observation">
+          <span class="species-mark"><canvas width="40" height="40" data-icon="elephant" aria-hidden="true"></canvas></span>
+          <span class="species-copy"><strong>2</strong><span>Elephants</span></span>
+        </button>
+        <button class="species" type="button" data-species="leopard" aria-pressed="false" aria-controls="observation">
+          <span class="species-mark"><canvas width="40" height="40" data-icon="leopard" aria-hidden="true"></canvas></span>
+          <span class="species-copy"><strong>2</strong><span>Leopards</span></span>
+        </button>
+      </div>
+    </section>
+
+    <figure class="habitat" aria-label="Savannah habitat">
+      <canvas id="savannah" role="img" aria-label="An animated savannah. Lions patrol the golden grass, elephants visit a watering hole, and leopards move between acacia trees.">
+        An animated savannah with lions, elephants, and leopards.
+      </canvas>
+      <figcaption class="field-label">
+        <canvas width="32" height="32" data-icon="view" aria-hidden="true"></canvas>
+        Field view
+      </figcaption>
+      <div class="diagnostics" id="diagnostics" hidden>
+        <span><strong id="fps">—</strong> FPS</span>
+        <span><strong id="particle-count">0</strong> particles</span>
+      </div>
+      <div class="observation" id="observation" hidden>
+        <div class="observation-heading">
+          <strong id="observation-title"></strong>
+          <button type="button" id="close-observation" aria-label="Close wildlife observation">×</button>
+        </div>
+        <ul id="observation-list"></ul>
+      </div>
+    </figure>
+
+    <section class="controls" aria-label="Habitat controls">
+      <div class="control-group weather-group" role="group" aria-labelledby="weather-label">
+        <div class="control-heading"><h2 id="weather-label">Weather</h2></div>
+        <div class="weather-options">
+          <button class="option" type="button" data-weather="sunny" aria-pressed="true" title="Sunny (1)">
+            <canvas width="40" height="40" data-icon="sun" aria-hidden="true"></canvas><span>Sunny</span>
+          </button>
+          <button class="option" type="button" data-weather="rain" aria-pressed="false" title="Rain (2)">
+            <canvas width="40" height="40" data-icon="rain" aria-hidden="true"></canvas><span>Rain</span>
+          </button>
+          <button class="option" type="button" data-weather="heavy-rain" aria-pressed="false" title="Heavy Rain (3)">
+            <canvas width="40" height="40" data-icon="heavy-rain" aria-hidden="true"></canvas><span>Heavy Rain</span>
+          </button>
+          <button class="option" type="button" data-weather="snow" aria-pressed="false" title="Snow (4) · Dry season only">
+            <canvas width="40" height="40" data-icon="snow" aria-hidden="true"></canvas><span>Snow</span>
+          </button>
+          <button class="option" type="button" data-weather="thunderstorm" aria-pressed="false" title="Thunderstorm (5)">
+            <canvas width="40" height="40" data-icon="storm" aria-hidden="true"></canvas><span>Thunderstorm</span>
+          </button>
+          <button class="option" type="button" data-weather="tornado" aria-pressed="false" title="Tornado (6)">
+            <canvas width="40" height="40" data-icon="tornado" aria-hidden="true"></canvas><span>Tornado</span>
+          </button>
+        </div>
+      </div>
+      <div class="control-group season-group" role="group" aria-labelledby="season-label">
+        <div class="control-heading">
+          <h2 id="season-label">Season</h2>
+          <span class="season-clock" title="Seasons change automatically every 60 seconds">
+            <canvas width="32" height="32" data-icon="clock" aria-hidden="true"></canvas>
+            <span>Auto in <time id="countdown" datetime="PT60S">1:00</time></span>
+          </span>
+        </div>
+        <div class="season-options">
+          <button class="option" type="button" data-season="dry" aria-pressed="true" title="Dry Season (S to switch)">
+            <canvas width="40" height="40" data-icon="dry" aria-hidden="true"></canvas><span>Dry Season</span>
+          </button>
+          <button class="option" type="button" data-season="wet" aria-pressed="false" title="Wet Season (S to switch)">
+            <canvas width="40" height="40" data-icon="wet" aria-hidden="true"></canvas><span>Wet Season</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="utility-row">
+      <div class="key-hints" aria-label="Keyboard shortcuts">
+        <canvas width="40" height="40" data-icon="keyboard" aria-hidden="true"></canvas>
+        <span><kbd>1</kbd>–<kbd>6</kbd> Weather</span>
+        <span><kbd>S</kbd> Season</span>
+      </div>
+      <button class="diagnostic-toggle" type="button" id="diagnostic-toggle" aria-controls="diagnostics" aria-pressed="false" title="Toggle diagnostics (D)">
+        <canvas width="40" height="40" data-icon="activity" aria-hidden="true"></canvas>
+        Diagnostics
+      </button>
+    </footer>
+
+    <p class="visually-hidden" id="announcement" role="status"></p>
+  </main>
+</body>
+</html>

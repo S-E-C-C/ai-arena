@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>London, afloat. — The Weather Atlas</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-atlas" viewBox="0 0 24 24">
+      <circle cx="16.4" cy="8" r="3.6"/>
+      <path d="M16.4 2v1.2M22 8h-1.2m.4-4.3-.9.9M12.2 3.7l.9.9M6.6 17.9h10.1a3.2 3.2 0 1 0-.5-6.3 4.6 4.6 0 0 0-8.8 1.2 2.6 2.6 0 1 0-.8 5.1Z"/>
+      <path d="M8 21h7"/>
+    </symbol>
+    <symbol id="i-spring" viewBox="0 0 24 24">
+      <path d="M12 21v-9m0 4C6 16 3 13 3 8c5 0 9 2 9 8Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/>
+    </symbol>
+    <symbol id="i-summer" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+    </symbol>
+    <symbol id="i-autumn" viewBox="0 0 24 24">
+      <path d="M12 22v-7m0 3-6.3 1 .8-3.4L2 11.3l4 .1L7 7l3.1 3.1L12 2l1.9 8.1L17 7l1 4.4 4-.1-4.5 4.3.8 3.4Z"/>
+    </symbol>
+    <symbol id="i-winter" viewBox="0 0 24 24">
+      <path d="M12 2v20M3.3 7l17.4 10m0-10L3.3 17m5.8-13 2.9 3 2.9-3m-5.8 16 2.9-3 2.9 3M3.4 10.5l4.1-.9-1.1-4m14.2 7.9-4.1.9 1.1 4m3-7.9-4.1-.9 1.1-4M3.4 13.5l4.1.9-1.1 4"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.9 14A9.1 9.1 0 0 1 10 3.1 9.1 9.1 0 1 0 20.9 14Z"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10.5-7 10.5S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+    <symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-13.6-4L4 8m0-5v5h5m-5 6a8 8 0 0 0 13.6 4l2.4-2m0 5v-5h-5"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><path d="m12 3 5.2 15-5.2-3-5.2 3Z"/><path d="M12 5v9.8"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12m-6-6v12"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="page-width masthead-inner">
+      <div class="wordmark">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#i-atlas"/></svg></span>
+        <span>The Weather Atlas</span>
+      </div>
+      <span class="live"><i></i> Live simulation</span>
+    </div>
+  </header>
+
+  <main class="page-width">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">An interactive diorama</p>
+        <h1>London, afloat<span>.</span></h1>
+        <p class="intro-copy">Explore a little London through four seasons and a changing sky.</p>
+      </div>
+      <div class="location">
+        <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+        <div><strong>London, United Kingdom</strong><span>51.5072° N &nbsp; 0.1276° W</span></div>
+      </div>
+    </header>
+
+    <div class="experience">
+      <section class="viewport" id="viewport" aria-label="Interactive 3D model of a floating London island">
+        <div class="sky" aria-hidden="true">
+          <div class="stars" id="stars"></div>
+          <div class="celestial sun" id="sun"></div>
+          <div class="celestial moon" id="moon"></div>
+        </div>
+        <canvas id="scene" tabindex="0" aria-label="London diorama. Drag or use the left and right arrow keys to orbit." aria-describedby="gesture">
+          A floating island with Big Ben, the London Eye and Tower Bridge.
+        </canvas>
+        <p class="scene-message" id="scene-message" role="status">Loading London…</p>
+        <div class="scene-tag"><i id="season-dot"></i><span id="scene-season">Spring</span><span class="tag-separator"></span><span id="scene-phase">Morning</span></div>
+        <span class="compact-title">London, afloat.</span>
+        <button class="compass overlay-button" id="reset-view" type="button" aria-label="Reset camera view" title="Reset camera view">
+          <span>N</span><svg id="compass-needle" class="icon" aria-hidden="true"><use href="#i-compass"/></svg>
+        </button>
+        <div class="gesture" id="gesture"><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg> Drag to orbit</div>
+        <div class="zoom" aria-label="Camera zoom">
+          <button class="overlay-button" id="zoom-out" type="button" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <button class="overlay-button" id="zoom-in" type="button" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <output class="debug" id="debug" hidden></output>
+      </section>
+
+      <aside class="controls" aria-label="Simulation controls">
+        <section class="season-panel" aria-labelledby="seasons-title">
+          <div class="panel-heading">
+            <h2 id="seasons-title">Seasons</h2>
+            <button class="cycle-button" id="season-cycle" type="button" aria-pressed="true" title="Toggle automatic season cycling">
+              <svg class="icon" aria-hidden="true"><use href="#i-cycle"/></svg><span>Auto</span>
+            </button>
+          </div>
+          <div class="season-list" aria-label="Choose a season">
+            <button type="button" class="season-option spring-option" data-season="0" aria-label="Spring, drifting mist" aria-pressed="true" title="Spring · 1">
+              <span class="season-icon"><svg class="icon" aria-hidden="true"><use href="#i-spring"/></svg></span>
+              <span class="season-copy"><strong>Spring</strong><small>Drifting mist</small></span><i class="option-indicator"></i>
+            </button>
+            <button type="button" class="season-option summer-option" data-season="1" aria-label="Summer, golden sunshine" aria-pressed="false" title="Summer · 2">
+              <span class="season-icon"><svg class="icon" aria-hidden="true"><use href="#i-summer"/></svg></span>
+              <span class="season-copy"><strong>Summer</strong><small>Golden sunshine</small></span><i class="option-indicator"></i>
+            </button>
+            <button type="button" class="season-option autumn-option" data-season="2" aria-label="Autumn, falling maple leaves" aria-pressed="false" title="Autumn · 3">
+              <span class="season-icon"><svg class="icon" aria-hidden="true"><use href="#i-autumn"/></svg></span>
+              <span class="season-copy"><strong>Autumn</strong><small>Falling maple leaves</small></span><i class="option-indicator"></i>
+            </button>
+            <button type="button" class="season-option winter-option" data-season="3" aria-label="Winter, soft snowfall" aria-pressed="false" title="Winter · 4">
+              <span class="season-icon"><svg class="icon" aria-hidden="true"><use href="#i-winter"/></svg></span>
+              <span class="season-copy"><strong>Winter</strong><small>Soft snowfall</small></span><i class="option-indicator"></i>
+            </button>
+          </div>
+        </section>
+
+        <section class="day-panel" aria-labelledby="day-title">
+          <div class="panel-heading">
+            <h2 id="day-title">Day &amp; night</h2>
+            <time id="clock" title="Simulated local time">08:00</time>
+          </div>
+          <div class="timeline">
+            <input id="time-slider" type="range" aria-label="Time of day" min="0" max="24" step="0.05" value="8">
+            <div class="time-marks" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>
+          </div>
+          <div class="transport">
+            <button class="transport-button" id="time-playing" type="button" aria-label="Pause day–night cycle" title="Pause day–night cycle">
+              <svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span>
+            </button>
+            <button class="transport-button" id="time-toggle" type="button" aria-label="Set time to midnight" title="Set time to midnight · N">
+              <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>Night</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span class="footer-caption"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Big Ben <b>·</b> London Eye <b>·</b> Tower Bridge</span>
+      <span>One full day in <strong>15 seconds</strong></span>
+    </footer>
+  </main>
+</body>
+</html>

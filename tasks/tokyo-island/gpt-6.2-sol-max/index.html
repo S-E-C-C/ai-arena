@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6ed">
+  <meta name="description" content="An interactive Tokyo diorama in a sky of falling maple leaves.">
+  <title>Tokyo in Autumn · Autumn Atlas</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-maple" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 1.3l2.1 4.3 2-1.2-.7 5.3 3.4-2.5.6 2.3 3.4-.2-1.5 3.6 1.3 1.2-6.1 3 1.3 2.1-5.1-.8.4 4.2h-1.8l.4-4.2-5.1.8 1.3-2.1-6.1-3 1.3-1.2-1.5-3.6 3.4.2.6-2.3 3.4 2.5-.7-5.3 2 1.2z"/>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.6c0 1.6-2.5 2-2.5 3.4m0 3.3h.01"/>
+    </symbol>
+    <symbol id="icon-muted" viewBox="0 0 24 24">
+      <path d="M11.5 5 6.8 9H3.5v6h3.3l4.7 4V5Zm4.1 4.7 4.6 4.6m0-4.6-4.6 4.6"/>
+    </symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24">
+      <path d="M11.5 5 6.8 9H3.5v6h3.3l4.7 4V5Zm4 4.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M18.5 10c0 4.2-6.5 9.5-6.5 9.5S5.5 14.2 5.5 10a6.5 6.5 0 1 1 13 0Z"/><circle cx="12" cy="10" r="2"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2.7v2m0 14.6v2m9.3-9.3h-2M4.7 12h-2m15.9-6.6-1.4 1.4M6.8 17.2l-1.4 1.4m13.2 0-1.4-1.4M6.8 6.8 5.4 5.4"/>
+    </symbol>
+    <symbol id="icon-dusk" viewBox="0 0 24 24">
+      <path d="M3 16.5h18m-14 4h10m-9.5-4a4.5 4.5 0 1 1 9 0M12 4v2.5M4.3 8.8l1.6 1.6m13.8-1.6-1.6 1.6"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z"/>
+    </symbol>
+    <symbol id="icon-dawn" viewBox="0 0 24 24">
+      <path d="M3 17.5h18m-14 4h10m-9.5-4a4.5 4.5 0 1 1 9 0M12 10V3m-2.5 2.5L12 3l2.5 2.5M4.6 11l1.2 1.2M19.4 11l-1.2 1.2"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l2.8 1.9"/>
+    </symbol>
+    <symbol id="icon-orbit" viewBox="0 0 24 24">
+      <path d="M4 9a10 4 0 0 1 16 0m0 6a10 4 0 0 1-16 0m-1-3 1 3 3.1.6m13.9-3.6-1-3-3.1-.6"/><circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M5 10a7.5 7.5 0 1 1 1.2 6.8M5 5.8V10h4.2"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <path d="M9 5.5v13m6-13v13" stroke-width="2.6"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+  </svg>
+
+  <main class="atlas">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-maple"/></svg></span>
+        <span>Autumn Atlas</span>
+      </div>
+      <div class="masthead-actions">
+        <button class="header-button" id="help-button" type="button" aria-haspopup="dialog" aria-label="Guide">
+          <svg class="icon" aria-hidden="true"><use href="#icon-help"/></svg>
+          <span>Guide</span>
+        </button>
+        <button class="header-button sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Ambient sound">
+          <svg class="icon" aria-hidden="true"><use id="sound-icon" href="#icon-muted"/></svg>
+          <span id="sound-label">Sound off</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage" aria-labelledby="scene-title">
+      <canvas id="world" tabindex="0" aria-label="Floating Tokyo island. Drag horizontally or use the left and right arrow keys to orbit."></canvas>
+
+      <div class="scene-copy">
+        <p class="location">
+          <svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg>
+          Tokyo, Japan
+        </p>
+        <h1 id="scene-title">Tokyo in <em>Autumn</em></h1>
+        <p class="scene-description">Tokyo Tower, Mount Fuji and a red torii gate share a floating garden of maple leaves.</p>
+      </div>
+
+      <div class="sky-badge" aria-hidden="true">
+        <svg class="icon"><use id="sky-icon" href="#icon-sun"/></svg>
+        <span id="sky-label">Daylight</span>
+      </div>
+
+      <div class="stage-bottom">
+        <div class="drag-hint">
+          <svg class="icon" aria-hidden="true"><use href="#icon-orbit"/></svg>
+          <span class="drag-text">Drag to orbit</span>
+          <span class="swipe-text">Swipe to orbit</span>
+        </div>
+        <button class="reset-button" type="button" id="reset-button" title="Reset view (R)" aria-label="Reset view">
+          <svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>
+          <span>Reset view</span>
+        </button>
+      </div>
+
+      <output class="stats" id="stats" hidden></output>
+      <div class="scene-error" id="scene-error" role="status" hidden></div>
+      <noscript><p class="scene-error">JavaScript is needed to explore the island.</p></noscript>
+    </section>
+
+    <section class="cycle" aria-label="Sky cycle controls">
+      <div class="cycle-summary">
+        <span class="cycle-mark"><svg class="icon" aria-hidden="true"><use href="#icon-clock"/></svg></span>
+        <div>
+          <h2>Sky cycle</h2>
+          <p id="cycle-duration">15-second loop</p>
+        </div>
+      </div>
+
+      <div class="phase-picker" role="group" aria-label="Jump to a sky phase">
+        <button class="phase-button" type="button" data-phase="day" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg><span>Daylight</span>
+        </button>
+        <button class="phase-button" type="button" data-phase="dusk" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-dusk"/></svg><span>Dusk</span>
+        </button>
+        <button class="phase-button" type="button" data-phase="night" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg><span>Night</span>
+        </button>
+        <button class="phase-button" type="button" data-phase="dawn" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#icon-dawn"/></svg><span>Dawn</span>
+        </button>
+        <div class="cycle-track" aria-hidden="true"><span id="cycle-progress"></span></div>
+      </div>
+
+      <div class="playback" role="group" aria-label="Playback">
+        <button class="speed-button" type="button" id="speed-button" aria-label="Double cycle speed" aria-pressed="false" title="Cycle speed (F)">1×</button>
+        <button class="pause-button" type="button" id="pause-button" aria-label="Pause sky cycle" title="Pause sky cycle (Space)">
+          <svg class="icon" aria-hidden="true"><use id="pause-icon" href="#icon-pause"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="guide" id="guide" aria-labelledby="guide-title">
+    <form method="dialog">
+      <div class="guide-title">
+        <h2 id="guide-title">Explore the island</h2>
+        <button class="header-button close-button" aria-label="Close guide">
+          <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+      <p>Drag or swipe sideways to look around. You can also focus the scene and use the arrow keys.</p>
+      <p>Choose a sky phase to jump to that time of day. The leaves keep falling while the sky is paused.</p>
+      <dl class="shortcuts">
+        <dt><kbd>Space</kbd></dt><dd>Pause or resume the sky</dd>
+        <dt><kbd>F</kbd></dt><dd>Change cycle speed</dd>
+        <dt><kbd>R</kbd></dt><dd>Reset the view</dd>
+        <dt><kbd>D</kbd></dt><dd>Show or hide FPS and leaf count</dd>
+      </dl>
+    </form>
+  </dialog>
+</body>
+</html>

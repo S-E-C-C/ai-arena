@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e5a58f">
+  <title>Tokyo in the Sky</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="experience" aria-label="Animated floating Tokyo island">
+    <div id="scene" aria-label="A floating island with Tokyo Tower, Mount Fuji and a torii gate. Drag to rotate the view."></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Tokyo in the Sky home"><span class="brand-mark">✳</span><span>TOKYO <i>IN THE</i> SKY<small>A LITTLE WORLD ABOVE THE CLOUDS</small></span></a>
+      <div class="edition"><span class="edition-dot"></span> A MOMENT IN JAPAN <span class="edition-number"> / 01</span></div>
+    </header>
+    <section class="intro" aria-label="Introduction">
+      <div class="eyebrow"><span></span> A FLOATING ESCAPE</div>
+      <h1>Tokyo<br><em>in the sky.</em></h1>
+      <p>A little island, a thousand stories.<br>Take a moment to drift away.</p>
+      <div class="stamp"><span>東京</span><small>35° 41′ N<br>139° 41′ E</small></div>
+    </section>
+    <aside class="scene-note"><span class="note-line"></span><span>AN ISLAND IN TIME<small>東京の空に浮かぶ島</small></span><b>01 — 04</b></aside>
+    <footer class="bottom-bar">
+      <div class="drag-hint"><span class="drag-icon">↔</span><span>DRAG TO EXPLORE<small>Take a look around</small></span></div>
+      <div class="cycle"><span class="sun-icon">☼</span><div><span id="phase">DAYLIGHT</span><div class="track"><div id="progress"></div></div></div><span class="moon-icon">☾</span></div>
+      <button id="speed" type="button" aria-label="Speed up day and night cycle" title="Speed up day and night cycle">1×</button>
+      <div class="counter"><span>LEAVES IN THE WIND</span><strong>120 <small>✳</small></strong></div>
+    </footer>
+    <div class="corner-label">A SMALL WORLD, MADE TO WANDER <span>✳</span> EST. 2025</div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
