@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e4d7">
+  <title>Savannah — A living landscape</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Savannah home"><span class="brand-mark">✳</span><span>SAVANNAH<span class="brand-dot">.</span></span></a>
+      <div class="top-center"><span class="live-dot"></span> AN INTERACTIVE ECOSYSTEM</div>
+      <div class="top-right">A LITTLE WORLD, ALIVE <span>↗</span></div>
+    </header>
+    <section class="experience" aria-label="Interactive savannah ecosystem">
+      <div class="scene-wrap">
+        <canvas id="scene" aria-label="Animated African savannah with lions, elephants and leopards"></canvas>
+        <div class="scene-shade"></div>
+        <div class="scene-heading"><div class="eyebrow"><span></span> THE LIVING LANDSCAPE <span> / </span> 01</div><h1>Life on the <em>savannah.</em></h1><p>A world in motion, shaped by the skies.</p></div>
+        <div class="scene-meta"><span class="meta-icon">✳</span><div><small>FIELD NOTES&nbsp; / &nbsp;01</small><strong>Where every day<br>takes its own course.</strong></div></div>
+        <div class="scene-bottom"><span><i></i> LIVE ECOSYSTEM</span><span id="sceneWeather">☀ &nbsp; SUNNY SKIES</span><span>EST. 02° 19′ S</span></div>
+      </div>
+      <div class="control-area">
+        <div class="control-intro"><span class="section-number">01 / OBSERVE</span><h2>Set the scene<span>.</span></h2><p>Change the weather and watch<br>the landscape come to life.</p></div>
+        <div class="weather-controls"><div class="control-label"><span>WEATHER CONDITIONS</span><span class="label-hint">SELECT ONE</span></div><div class="weather-list" role="group" aria-label="Weather conditions">
+          <button class="weather active" data-weather="sunny" aria-pressed="true"><span class="weather-icon">☀</span><span>Sunny</span></button>
+          <button class="weather" data-weather="rain" aria-pressed="false"><span class="weather-icon">☂</span><span>Rain</span></button>
+          <button class="weather" data-weather="heavy" aria-pressed="false"><span class="weather-icon">☔</span><span>Heavy rain</span></button>
+          <button class="weather" data-weather="snow" aria-pressed="false"><span class="weather-icon">❄</span><span>Snow</span></button>
+          <button class="weather" data-weather="thunder" aria-pressed="false"><span class="weather-icon">ϟ</span><span>Thunder</span></button>
+          <button class="weather" data-weather="tornado" aria-pressed="false"><span class="weather-icon">≋</span><span>Tornado</span></button>
+        </div></div>
+        <div class="season-control"><div class="control-label"><span>SEASON</span><span class="label-hint">AUTO · 60S</span></div><button id="seasonButton" class="season-button" aria-label="Switch season"><span class="season-symbol">✺</span><span><small>CURRENT SEASON</small><strong id="seasonName">Dry season</strong></span><span class="switch-arrow">↗</span></button><div class="season-progress"><span id="seasonProgress"></span></div></div>
+      </div>
+    </section>
+    <footer><span>AN ECOSYSTEM IN MOTION <b>✳</b></span><span>TAKE A MOMENT TO WANDER.</span><span>DESIGNED BY NATURE &nbsp; © 2025</span></footer>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>

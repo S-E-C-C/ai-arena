@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "openai",
+  "model": "GPT-6.2 Sol",
+  "modelId": "gpt-6.2-sol",
+  "effort": "max",
+  "client": "codex",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-11-29T06:03:57.982Z",
+  "metrics": {
+    "durationMs": 1817255,
+    "inputTokens": 155877,
+    "outputTokens": 84551,
+    "cachedInputTokens": 3911552,
+    "totalTokens": 4151980
+  }
+}

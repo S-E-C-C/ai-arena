@@ -3441,6 +3441,69 @@
       "displayName": "OpenAI: GPT-6.1 Sol",
       "cachedInput": 0.1,
       "context": 1050000
+    },
+    "gpt-6.2-sol": {
+      "input": 2,
+      "output": 10,
+      "cachedInput": 0.1,
+      "source": "OpenAI official API pricing (developers.openai.com/api/docs/models/gpt-6.2-sol + /api/docs/pricing), Standard tier",
+      "verifiedAt": "2026-11-29",
+      "displayName": "OpenAI: GPT-6.2 Sol",
+      "context": 1050000,
+      "aliasFor": "openai/gpt-6.2-sol",
+      "note": "Standard-tier short-context list rate ($2/$0.10/$10 per 1M in/cached/out). Not modeled: >272K-input requests (2x in/cached, 1.5x out), cache writes ($2.50/1M 30m), Fast/Batch tiers, tool fees."
+    },
+    "openai/gpt-6.2-sol": {
+      "input": 2,
+      "output": 10,
+      "cachedInput": 0.1,
+      "source": "OpenAI official API pricing (developers.openai.com/api/docs/models/gpt-6.2-sol + /api/docs/pricing), Standard tier",
+      "verifiedAt": "2026-11-29",
+      "displayName": "OpenAI: GPT-6.2 Sol",
+      "context": 1050000,
+      "note": "Standard-tier short-context list rate ($2/$0.10/$10 per 1M in/cached/out). Not modeled: >272K-input requests (2x in/cached, 1.5x out), cache writes ($2.50/1M 30m), Fast/Batch tiers, tool fees."
+    },
+    "gpt-6.2-astra": {
+      "input": 8,
+      "output": 40,
+      "cachedInput": 0.4,
+      "source": "OpenAI official API pricing (developers.openai.com/api/docs/models/gpt-6.2-astra + /api/docs/pricing), Standard tier",
+      "verifiedAt": "2026-11-29",
+      "displayName": "OpenAI: GPT-6.2 Astra",
+      "context": 1050000,
+      "aliasFor": "openai/gpt-6.2-astra",
+      "note": "Standard-tier short-context list rate ($8/$0.40/$40 per 1M in/cached/out). Not modeled: >272K-input requests (2x in/cached, 1.5x out), cache writes ($10/1M 30m), Fast/Batch tiers, tool fees."
+    },
+    "openai/gpt-6.2-astra": {
+      "input": 8,
+      "output": 40,
+      "cachedInput": 0.4,
+      "source": "OpenAI official API pricing (developers.openai.com/api/docs/models/gpt-6.2-astra + /api/docs/pricing), Standard tier",
+      "verifiedAt": "2026-11-29",
+      "displayName": "OpenAI: GPT-6.2 Astra",
+      "context": 1050000,
+      "note": "Standard-tier short-context list rate ($8/$0.40/$40 per 1M in/cached/out). Not modeled: >272K-input requests (2x in/cached, 1.5x out), cache writes ($10/1M 30m), Fast/Batch tiers, tool fees."
+    },
+    "gpt-6.1-terra": {
+      "input": 1,
+      "output": 5,
+      "cachedInput": 0.05,
+      "source": "OpenAI official API pricing (developers.openai.com/api/docs/models/gpt-6.1-terra + /api/docs/pricing), Standard tier",
+      "verifiedAt": "2026-11-29",
+      "displayName": "OpenAI: GPT-6.1 Terra",
+      "context": 1050000,
+      "aliasFor": "openai/gpt-6.1-terra",
+      "note": "Standard-tier short-context list rate ($1/$0.05/$5 per 1M in/cached/out). Not modeled: >272K-input requests (2x in/cached, 1.5x out), cache writes ($1.25/1M 30m), Fast/Batch/Flex tiers, tool fees."
+    },
+    "openai/gpt-6.1-terra": {
+      "input": 1,
+      "output": 5,
+      "cachedInput": 0.05,
+      "source": "OpenAI official API pricing (developers.openai.com/api/docs/models/gpt-6.1-terra + /api/docs/pricing), Standard tier",
+      "verifiedAt": "2026-11-29",
+      "displayName": "OpenAI: GPT-6.1 Terra",
+      "context": 1050000,
+      "note": "Standard-tier short-context list rate ($1/$0.05/$5 per 1M in/cached/out). Not modeled: >272K-input requests (2x in/cached, 1.5x out), cache writes ($1.25/1M 30m), Fast/Batch/Flex tiers, tool fees."
     }
   }
 }

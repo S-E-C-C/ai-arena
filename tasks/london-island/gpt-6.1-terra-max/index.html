@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c3e3df">
+  <title>Little London — A city in the clouds</title>
+  <meta name="description" content="A little floating London with four seasons of its own.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="experience" id="experience">
+    <div class="sky" aria-hidden="true">
+      <div class="sky-halo"></div>
+      <div class="stars"></div>
+    </div>
+    <canvas id="scene" aria-label="Interactive 3D floating island of London. Drag left or right to rotate, or use the arrow keys." tabindex="0"></canvas>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Little London, back to the starting view" id="brand-reset">
+        <span class="brand-mark" aria-hidden="true"><span>✳</span></span>
+        <span class="brand-name"><span>THE LITTLE</span><strong>LONDON</strong></span>
+      </a>
+      <div class="topbar-right">
+        <span class="coordinates">A LITTLE WORLD OF WONDER <i></i> 51° 30′ N</span>
+        <button class="time-button" id="time-button" type="button" aria-label="Advance the time of day" title="Advance the time of day">
+          <span class="time-icon" id="time-icon" aria-hidden="true">☀</span>
+          <span id="time-label">DAYTIME</span>
+          <span class="time-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="intro" aria-live="off">
+      <div class="eyebrow"><span></span> A CITY IN THE CLOUDS</div>
+      <h1>A little<br>London<span class="title-dot">.</span><br><em>A lot of wonder.</em></h1>
+      <p>Take a moment to get lost in a little world that changes with the seasons.</p>
+      <div class="intro-rule"><span></span> MADE FOR DAYDREAMING</div>
+    </main>
+
+    <aside class="season-story" aria-live="polite">
+      <div class="story-top"><span>THE WEATHER REPORT</span><span id="season-number">01 / 04</span></div>
+      <div class="story-rule"><span id="story-progress"></span></div>
+      <div class="story-icon" id="story-icon" aria-hidden="true">✳</div>
+      <div class="story-kicker">CURRENTLY IN LONDON</div>
+      <h2 id="season-title">Spring</h2>
+      <p id="season-description">A little mist, fresh blooms, and new beginnings.</p>
+    </aside>
+
+    <div class="bottom-bar">
+      <section class="season-selector" aria-label="Choose a season">
+        <div class="selector-heading"><span>THE SEASONS</span><span class="selector-subtitle">A YEAR IN A LITTLE WHILE</span></div>
+        <div class="season-buttons">
+          <button class="season-button active" type="button" data-season="0" aria-label="Spring" aria-pressed="true" title="Spring"><span class="season-glyph">✿</span><span class="season-name">Spring</span></button>
+          <button class="season-button" type="button" data-season="1" aria-label="Summer" aria-pressed="false" title="Summer"><span class="season-glyph">☀</span><span class="season-name">Summer</span></button>
+          <button class="season-button" type="button" data-season="2" aria-label="Autumn" aria-pressed="false" title="Autumn"><span class="season-glyph leaf-glyph">✦</span><span class="season-name">Autumn</span></button>
+          <button class="season-button" type="button" data-season="3" aria-label="Winter" aria-pressed="false" title="Winter"><span class="season-glyph">❄</span><span class="season-name">Winter</span></button>
+        </div>
+      </section>
+      <div class="bottom-right">
+        <div class="drag-copy"><span class="drag-symbol" aria-hidden="true">↔</span><span><strong>TAKE A LOOK AROUND</strong><small>Drag to explore the island</small></span></div>
+        <button class="reset-button" id="reset-view" type="button" aria-label="Reset the view" title="Reset the view">↺</button>
+      </div>
+    </div>
+    <div class="loading" id="loading"><span class="loading-mark">✳</span><span>MAKING A LITTLE MAGIC</span></div>
+    <div class="fallback" id="fallback" hidden>Our little island couldn’t be loaded. Please check your connection and WebGL support, then refresh.</div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

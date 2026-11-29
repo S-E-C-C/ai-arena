@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "openai",
+  "model": "GPT-6.1 Terra",
+  "modelId": "gpt-6.1-terra",
+  "effort": "high",
+  "client": "codex",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-11-29T10:06:11.405Z",
+  "metrics": {
+    "durationMs": 191258,
+    "inputTokens": 5269,
+    "outputTokens": 9870,
+    "cachedInputTokens": 100480,
+    "totalTokens": 115619
+  }
+}
