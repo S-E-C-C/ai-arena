@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "openai",
+  "model": "GPT-6.2 Astra",
+  "modelId": "gpt-6.2-astra",
+  "effort": "high",
+  "client": "codex",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-11-30T00:25:34.128Z",
+  "metrics": {
+    "durationMs": 1073088,
+    "inputTokens": 32622,
+    "outputTokens": 43499,
+    "cachedInputTokens": 2400256,
+    "totalTokens": 2476377
+  }
+}
