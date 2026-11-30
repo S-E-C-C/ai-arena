@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2a5e">
+  <title>Floating Tokyo Island · 浮空東京島 — Three.js</title>
+  <meta name="description" content="A cartoon floating island with Tokyo Tower, Mt. Fuji, a torii gate, a pagoda, falling maple leaves and a 15-second day/night cycle. Native HTML + Three.js.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript>This 3D scene needs JavaScript (and WebGL) to run.</noscript>
+  <!-- SVG icon sprite (inline: no emoji fonts / external files needed) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M5.4 18.6l1.9-1.9M16.7 7.3l1.9-1.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-dusk" viewBox="0 0 24 24"><path d="M6.4 17a5.6 5.6 0 0 1 11.2 0z" fill="currentColor"/><path d="M2.6 20h18.8M4.4 12.4l1.7 1.5M19.6 12.4l-1.7 1.5M9.3 5.6l2.7 2.7 2.7-2.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+      <symbol id="i-dawn" viewBox="0 0 24 24"><path d="M6.4 17a5.6 5.6 0 0 1 11.2 0z" fill="currentColor"/><path d="M2.6 20h18.8M4.4 12.4l1.7 1.5M19.6 12.4l-1.7 1.5M9.3 8.3l2.7-2.7 2.7 2.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.4 14.8A8.6 8.6 0 0 1 9.2 3.6a8.6 8.6 0 1 0 11.2 11.2z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.4v13.2L19 12z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.8v14H7zM13.2 5H17v14h-3.8z"/></symbol>
+      <symbol id="i-fast" viewBox="0 0 24 24"><path d="M5.5 6l6 6-6 6M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+      <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M19.2 12.2a7.2 7.2 0 1 1-2.3-5.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M19.6 3.6v4.6h-4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M3.6 9.6h3.7L12 5.5v13L7.3 14.4H3.6z"/><path d="M15.4 9.3a4 4 0 0 1 0 5.4M18 6.7a7.6 7.6 0 0 1 0 10.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M3.6 9.6h3.7L12 5.5v13L7.3 14.4H3.6z"/><path d="M15.6 9.6l5 5M20.6 9.6l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.7 2.3c-.8.5-1.2 1-1.2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app" class="is-loading">
+    <canvas id="scene" tabindex="0" aria-label="Interactive 3D scene: a floating island with Tokyo Tower. Drag left or right to rotate."></canvas>
+
+    <!-- ================= HUD (all elements are small & collapsible, see style.css) ================= -->
+    <div id="hud" class="hud">
+      <!-- 15-second day cycle: four coloured segments + a moving marker -->
+      <div class="cycle" id="cycle" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="cycle-track">
+          <i class="seg seg-day"></i><i class="seg seg-dusk"></i><i class="seg seg-night"></i><i class="seg seg-dawn"></i>
+        </div>
+        <div class="cycle-marker" id="cycle-marker"></div>
+      </div>
+
+      <header class="brand">
+        <h1>Floating <b>Tokyo</b> Island</h1>
+        <p>浮空東京島 · maple sky</p>
+      </header>
+
+      <div class="clock" id="clock" aria-live="off">
+        <svg class="clock-icon" aria-hidden="true"><use id="phase-icon" href="#i-sun"/></svg>
+        <span class="clock-name" id="phase-name">Day</span>
+        <span class="clock-time" id="phase-time">08:00</span>
+      </div>
+
+      <div class="stats" id="stats" aria-label="Performance">
+        <span class="stat"><b id="s-fps">60</b> fps</span>
+        <span class="stat"><b id="s-leaves">900</b> leaves</span>
+        <span class="stat wide"><b id="s-calls">0</b> calls</span>
+        <span class="stat wide"><b id="s-tris">0</b> tris</span>
+        <span class="stat wide">res <b id="s-res">1.0</b>×</span>
+      </div>
+
+      <div class="toast" id="toast" role="status"></div>
+      <div class="hint" id="hint"><span class="arrows">&#9664;</span> drag to rotate <span class="arrows">&#9654;</span></div>
+
+      <nav class="controls" id="controls" aria-label="Scene controls">
+        <button type="button" id="btn-pause" class="icon-btn" title="Pause / resume the day cycle (Space)" aria-label="Pause or resume the day cycle" aria-pressed="false">
+          <svg aria-hidden="true"><use id="ico-pause" href="#i-pause"/></svg>
+        </button>
+        <button type="button" id="btn-speed" class="icon-btn txt" title="Cycle speed: 1× / 2× / 4× / 8× (keys 1-4, + / -)" aria-label="Change cycle speed">
+          <span id="speed-label">1×</span>
+        </button>
+        <button type="button" id="btn-rotate" class="icon-btn is-on" title="Auto camera sway (R)" aria-label="Toggle automatic camera sway" aria-pressed="true">
+          <svg aria-hidden="true"><use href="#i-orbit"/></svg>
+        </button>
+        <button type="button" id="btn-sound" class="icon-btn" title="Ambient sound (M)" aria-label="Toggle ambient sound" aria-pressed="false">
+          <svg aria-hidden="true"><use id="ico-sound" href="#i-mute"/></svg>
+        </button>
+        <button type="button" id="btn-help" class="icon-btn extra" title="Keyboard shortcuts (?)" aria-label="Show keyboard shortcuts">
+          <svg aria-hidden="true"><use href="#i-help"/></svg>
+        </button>
+      </nav>
+
+      <section class="help" id="help" hidden>
+        <h2>Controls · 操作</h2>
+        <dl>
+          <dt>Drag ◀ ▶</dt><dd>rotate the view (touch / mouse), ▲ ▼ tilts</dd>
+          <dt>Wheel / pinch</dt><dd>zoom</dd>
+          <dt>← → ↑ ↓</dt><dd>rotate / tilt with the keyboard</dd>
+          <dt>Space</dt><dd>pause / resume the day cycle</dd>
+          <dt>1 2 3 4 · + −</dt><dd>cycle speed ×1 ×2 ×4 ×8</dd>
+          <dt>N</dt><dd>jump to the next phase</dd>
+          <dt>R · M · D · H</dt><dd>auto sway · sound · debug stats · hide HUD</dd>
+        </dl>
+        <button type="button" id="help-close" class="close">close</button>
+      </section>
+    </div>
+
+    <div id="fallback" class="fallback" hidden>
+      <div>
+        <h2>The 3D scene could not start</h2>
+        <p id="fallback-msg">WebGL or Three.js is not available in this browser.</p>
+      </div>
+    </div>
+    <div id="loader" class="loader" aria-hidden="true"><span></span></div>
+  </div>
+
+  <!--
+    Three.js r152 (UMD build, classic <script>, no bundler / no ES modules so index.html also works
+    when opened straight from disk).  Three independent CDNs are tried in order.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.152.2/build/three.min.js"><\/script>');</script>
+  <script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"><\/script>');</script>
+
+  <!-- application modules (each attaches itself to window.TokyoIsland) -->
+  <script src="util.js"></script>
+  <script src="environment.js"></script>
+  <script src="landmarks.js"></script>
+  <script src="tokyo-tower.js"></script>
+  <script src="island.js"></script>
+  <script src="maple-leaves.js"></script>
+  <script src="day-night.js"></script>
+  <script src="camera-rig.js"></script>
+  <script src="audio.js"></script>
+  <script src="hud.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

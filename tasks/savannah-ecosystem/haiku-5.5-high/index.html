@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Savannah Ecosystem · African Grassland</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="scene" role="img" aria-label="Animated African savannah with lions, elephants and leopards"></canvas>
+      <div id="hud" aria-live="polite">
+        <span id="hud-season">Dry Season</span><span class="sep">·</span><span id="hud-weather">Sunny</span><span class="sep">·</span><span id="hud-timer">60s</span>
+      </div>
+      <pre id="debug" hidden></pre>
+    </div>
+
+    <nav id="controls" aria-label="Weather and season controls">
+      <div id="weather-buttons" role="group" aria-label="Weather"></div>
+      <button id="season-btn" type="button" aria-pressed="false" aria-label="Toggle season">
+        <span class="icon" aria-hidden="true">🌵</span><span class="lbl">Dry</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Classic scripts in dependency order (no modules, no bundler). -->
+  <script src="utils.js"></script>
+  <script src="particles.js"></script>
+  <script src="animals.js"></script>
+  <script src="weather.js"></script>
+  <script src="background.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+/*
+ * style.css — layout and controls.
+ *
+ * Layout: the page is a column. The stage (canvas) takes the remaining height and
+ * the controls bar has its own row, so the bar never covers the scene. This works
+ * from 320x200 (the gallery iframe) up to full screen.
+ */
+
+:root {
+  --ui-bg: rgba(14, 18, 26, 0.82);
+  --ui-line: rgba(255, 255, 255, 0.12);
+  --ui-text: #eef4ff;
+  --ui-muted: #a9b6c9;
+  --accent: #f5b93d;
+  --accent-ink: #1d1407;
+  --accent-2: #5fd0b5;
+  --bar-h: 56px;
+  --btn-h: 38px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0d1119;
+}
+
+body {
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans TC", sans-serif;
+  color: var(--ui-text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hidden SVG sprite that holds the icon symbols. */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ stage */
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(#3d7cc2, #f7d9a2);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 22, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chip .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Toast: appears at the top of the scene for a few seconds. It never covers the animals. */
+.toast {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(10, 14, 22, 0.8);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.noscript {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--ui-text);
+}
+
+/* --------------------------------------------------------------- controls */
+
+.controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--bar-h);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--ui-bg);
+  border-top: 1px solid var(--ui-line);
+}
+
+.weather-group {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wbtn {
+  flex: 1 1 0;
+  min-width: 34px;
+  height: var(--btn-h);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.wbtn .ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wbtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ui-text);
+}
+
+.wbtn.is-active {
+  background: linear-gradient(180deg, #ffd273, var(--accent));
+  color: var(--accent-ink);
+  border-color: rgba(255, 255, 255, 0.35);
+  font-weight: 600;
+}
+
+/* Unavailable options stay clickable so they can explain why (see the toast). */
+.wbtn.is-unavailable {
+  opacity: 0.42;
+}
+
+.season-btn {
+  flex: 0 0 auto;
+  height: var(--btn-h);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.season-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.season-btn .ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.season-btn .ico-wet {
+  display: none;
+}
+
+.season-btn.is-wet {
+  border-color: rgba(95, 208, 181, 0.6);
+}
+
+.season-btn.is-wet .ico-wet {
+  display: block;
+  color: var(--accent-2);
+}
+
+.season-btn.is-wet .ico-dry {
+  display: none;
+}
+
+.season-text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.season-text #season-label {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.season-text .timer {
+  color: var(--ui-muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------- responsive sizes */
+
+/* Wide screens: labels and a slightly taller bar. */
+@media (min-width: 640px) {
+  :root {
+    --bar-h: 60px;
+    --btn-h: 42px;
+  }
+  .wbtn {
+    font-size: 12px;
+    flex-direction: row;
+    gap: 6px;
+    padding: 2px 8px;
+  }
+  .wbtn .ico {
+    width: 17px;
+    height: 17px;
+  }
+  .chip {
+    font-size: 13px;
+  }
+}
+
+/* Small embeds (gallery cards): icons only, every control stays >= 34 px wide. */
+@media (max-width: 460px) {
+  .wbtn .lbl,
+  .season-text .timer {
+    display: none;
+  }
+  .chip {
+    display: none;
+  }
+  .season-btn {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .controls {
+    gap: 6px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .weather-group {
+    gap: 4px;
+  }
+}
+
+/* Very short embeds (e.g. 320x200 iframes): tighter bar, still fully usable. */
+@media (max-height: 240px) {
+  :root {
+    --bar-h: 42px;
+    --btn-h: 32px;
+  }
+  .controls {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .toast {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .wbtn,
+  .season-btn {
+    transition: none;
+  }
+}

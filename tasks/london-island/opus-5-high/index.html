@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Floating London — Four Seasons Sky Island</title>
+<meta name="description" content="Cartoon 3D floating London island with Big Ben, the London Eye and Tower Bridge, a 15-second day/night cycle and a four-season weather system. Built with plain HTML, CSS and Three.js.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="scene"></canvas>
+
+  <!-- ===================== HUD (pointer-transparent container) ========== -->
+  <div id="hud">
+
+    <!-- status badge: season · time of day · clock · fps -->
+    <div id="badge" class="glass">
+      <span class="chip"><span id="bSeason">☀️</span><span id="bSeasonText" class="label">Summer</span></span>
+      <span class="div"></span>
+      <span class="chip"><span id="bTime">🌤️</span><span id="bTimeText" class="label">Day</span></span>
+      <span id="bClock" class="mono">12:00</span>
+      <span id="bFps" class="mono dim">60 fps</span>
+    </div>
+
+    <!-- icon toolbar -->
+    <div id="toolbar">
+      <button id="btnPanel" class="icon glass" title="Controls (C)" aria-label="Controls">☰</button>
+      <button id="btnStats" class="icon glass" title="Debug stats (D)" aria-label="Stats">📊</button>
+      <button id="btnSound" class="icon glass" title="Ambient sound (M)" aria-label="Sound">🔈</button>
+      <a id="btnOpen" class="icon glass" href="./index.html" target="_blank" rel="noopener"
+         title="Open full size" aria-label="Open full size" hidden>⧉</a>
+    </div>
+
+    <!-- collapsible control sheet -->
+    <section id="panel" class="glass" aria-hidden="true">
+      <header>
+        <strong>Weather &amp; Time</strong>
+        <button id="btnClose" class="x" aria-label="Close">✕</button>
+      </header>
+
+      <div class="groups">
+        <div class="group">
+          <span class="gt">Season</span>
+          <div id="seasonRow" class="row">
+            <button data-season="0" title="Spring (1)">🌧️<em>Spring</em></button>
+            <button data-season="1" title="Summer (2)">☀️<em>Summer</em></button>
+            <button data-season="2" title="Autumn (3)">🍁<em>Autumn</em></button>
+            <button data-season="3" title="Winter (4)">❄️<em>Winter</em></button>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="gt">Time of day</span>
+          <div id="timeRow" class="row">
+            <button data-time="day" title="Day">🌤️<em>Day</em></button>
+            <button data-time="dusk" title="Dusk">🌆<em>Dusk</em></button>
+            <button data-time="night" title="Night">🌙<em>Night</em></button>
+            <button data-time="dawn" title="Dawn">🌄<em>Dawn</em></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group wides">
+        <button id="btnAutoSeason" class="wide active">Auto seasons: ON</button>
+        <button id="btnAutoTime" class="wide active">Auto day/night: ON</button>
+        <button id="btnReset" class="wide">Reset view</button>
+      </div>
+
+      <p class="keys">
+        <b>1-4</b> season · <b>N</b> next · <b>Q/E</b> scrub time · <b>T</b> time preset ·
+        <b>Space</b> pause · <b>D</b> stats · <b>M</b> sound · <b>R</b> reset · <b>H</b> hide UI
+      </p>
+    </section>
+
+    <!-- debug readout -->
+    <div id="stats" class="glass mono"><div id="statLines">—</div></div>
+
+    <!-- first-run hint -->
+    <div id="hint">drag to rotate · scroll to zoom</div>
+  </div>
+
+  <div id="loading"><div class="spinner"></div><span>Loading the island…</span></div>
+  <div id="error" class="glass" hidden></div>
+</div>
+
+<!-- =========================================================== loader ====
+     Three.js is pulled from a CDN (UMD build, classic script) so the page also
+     works when opened directly from the file system. Three mirrors are tried in
+     order, then the project modules are loaded sequentially and LD.boot() runs.
+================================================================== -->
+<script>
+(function () {
+  'use strict';
+  var THREE_CDNS = [
+    'https://cdn.jsdelivr.net/npm/three@0.137.5/build/three.min.js',
+    'https://unpkg.com/three@0.137.5/build/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.137.0/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r137/three.min.js'
+  ];
+  var MODULES = ['utils.js', 'daynight.js', 'island.js', 'landmarks.js',
+                 'weather.js', 'ui.js', 'main.js'];
+
+  function load(src, ok, bad) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = false;          // preserve execution order
+    s.onload = ok;
+    s.onerror = bad;
+    document.head.appendChild(s);
+  }
+
+  function fail(msg) {
+    var l = document.getElementById('loading');
+    var e = document.getElementById('error');
+    if (l) l.hidden = true;
+    if (e) { e.hidden = false; e.innerHTML = msg; }
+  }
+
+  function loadModules(i) {
+    if (i >= MODULES.length) {
+      if (window.LD && window.LD.boot) window.LD.boot();
+      else fail('<b>Scripts loaded but the app did not start.</b>');
+      return;
+    }
+    load(MODULES[i], function () { loadModules(i + 1); }, function () {
+      fail('<b>Could not load <code>' + MODULES[i] + '</code>.</b><br>' +
+           'Keep all project files in the same folder.');
+    });
+  }
+
+  function loadThree(i) {
+    if (i >= THREE_CDNS.length) {
+      fail('<b>Three.js could not be downloaded.</b><br>' +
+           'This demo needs one-time CDN access for <code>three@0.137.5</code>.');
+      return;
+    }
+    load(THREE_CDNS[i], function () { loadModules(0); }, function () { loadThree(i + 1); });
+  }
+
+  loadThree(0);
+})();
+</script>
+</body>
+</html>

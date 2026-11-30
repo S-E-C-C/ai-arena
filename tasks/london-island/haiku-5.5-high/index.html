@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Floating London · Four Seasons</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Floating London island. Drag to orbit the camera."></canvas>
+
+    <div id="hud-title" class="hud">
+      <h1>Floating London</h1>
+      <p id="status">Spring · Day</p>
+    </div>
+
+    <div id="hint" class="hud">⇆ Drag to orbit</div>
+
+    <nav id="hud-controls" aria-label="Scene controls">
+      <button type="button" data-season="0" title="Spring (key 1)" aria-label="Spring">🌸</button>
+      <button type="button" data-season="1" title="Summer (key 2)" aria-label="Summer">☀️</button>
+      <button type="button" data-season="2" title="Autumn (key 3)" aria-label="Autumn">🍁</button>
+      <button type="button" data-season="3" title="Winter (key 4)" aria-label="Winter">❄️</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="btn-pause" title="Pause (Space)" aria-label="Pause">⏸</button>
+      <button type="button" id="btn-sound" title="Ambient sound (M)" aria-label="Sound">🔈</button>
+      <button type="button" id="btn-debug" title="Debug info (D)" aria-label="Debug info">i</button>
+    </nav>
+
+    <pre id="debug" class="hud hidden" aria-live="off"></pre>
+    <div id="error" class="hidden" role="alert"></div>
+  </div>
+
+  <!-- Three.js r134 (classic build, exposes global THREE) -->
+  <script src="https://unpkg.com/three@0.134.0/build/three.min.js"></script>
+  <script src="utils.js"></script>
+  <script src="weather.js"></script>
+  <script src="world.js"></script>
+  <script src="environment.js"></script>
+  <script src="audio.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

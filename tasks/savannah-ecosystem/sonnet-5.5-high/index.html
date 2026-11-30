@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>African Savannah Ecosystem — Canvas 2D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <main id="stage">
+      <canvas id="scene" role="img" aria-label="Animated 2D African savannah with lions, elephants and leopards"></canvas>
+
+      <!-- thin season countdown bar (60 s per season) -->
+      <div id="seasonBar" aria-hidden="true"><span id="seasonFill"></span></div>
+
+      <!-- compact HUD: icons only on tiny embeds -->
+      <div id="hud" aria-live="polite">
+        <span class="pill" id="hudW"><span class="e">☀️</span><span class="n">Sunny</span></span>
+        <span class="pill" id="hudS"><span class="e">🌾</span><span class="n">Dry</span><span id="hudT"></span></span>
+      </div>
+
+      <pre id="debug" hidden aria-hidden="true"></pre>
+    </main>
+
+    <nav id="controls" aria-label="Weather and season controls">
+      <div class="group weather" role="radiogroup" aria-label="Weather">
+        <button type="button" class="wbtn" data-weather="sunny"   role="radio" aria-checked="true"  title="Sunny [1]"><span class="ic">☀️</span><span class="lb">Sunny</span></button>
+        <button type="button" class="wbtn" data-weather="rain"    role="radio" aria-checked="false" title="Rain [2]"><span class="ic">🌦️</span><span class="lb">Rain</span></button>
+        <button type="button" class="wbtn" data-weather="heavy"   role="radio" aria-checked="false" title="Heavy Rain [3]"><span class="ic">🌧️</span><span class="lb">Heavy Rain</span></button>
+        <button type="button" class="wbtn" data-weather="snow"    role="radio" aria-checked="false" title="Snow [4]"><span class="ic">❄️</span><span class="lb">Snow</span></button>
+        <button type="button" class="wbtn" data-weather="thunder" role="radio" aria-checked="false" title="Thunderstorm [5]"><span class="ic">⛈️</span><span class="lb">Thunderstorm</span></button>
+        <button type="button" class="wbtn" data-weather="tornado" role="radio" aria-checked="false" title="Tornado [6]"><span class="ic">🌪️</span><span class="lb">Tornado</span></button>
+      </div>
+      <div class="group tools">
+        <button type="button" id="seasonBtn" class="sbtn" title="Switch season [S]"><span class="ic">🌾</span><span class="lb keep">Dry</span></button>
+        <button type="button" id="autoBtn" class="opt" aria-pressed="false" title="Auto weather [A]"><span class="ic">🎲</span><span class="lb">Auto</span></button>
+        <button type="button" id="dbgBtn" class="opt" aria-pressed="false" title="Debug overlay [D]"><span class="ic">📊</span><span class="lb">Debug</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- plain scripts (no modules) so the page also works when opened via file:// -->
+  <script src="utils.js"></script>
+  <script src="particles.js"></script>
+  <script src="environment.js"></script>
+  <script src="animals.js"></script>
+  <script src="weather.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

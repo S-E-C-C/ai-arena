@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "anthropic",
+  "model": "Haiku 5.5",
+  "modelId": "claude-haiku-5-5",
+  "effort": "high",
+  "client": "claude-code",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-11-29T20:52:59Z",
+  "metrics": {
+    "durationMs": 707559,
+    "inputTokens": 178829,
+    "outputTokens": 168481,
+    "cachedInputTokens": 2325979,
+    "totalTokens": 2673289
+  }
+}

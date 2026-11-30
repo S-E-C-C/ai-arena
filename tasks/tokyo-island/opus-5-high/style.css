@@ -1,0 +1,294 @@
+/* =============================================================
+ * style.css — 版面與 HUD
+ * -------------------------------------------------------------
+ * 版面策略（Responsive Embed）
+ *  · #app 填滿 viewport，canvas 100% 不留白
+ *  · HUD 為 overlay：左上狀態晶片、底部置中 icon 控制列
+ *  · JS 依實際尺寸加上 .compact / .tiny class
+ *      compact : w<620 或 h<440 → 字級縮小、按鈕文字隱藏
+ *      tiny    : w<420 或 h<280 → 320×200 預覽用的極精簡模式
+ *  · 說明面板預設關閉，開啟時也限制高度 + 可捲動，不會蓋住主場景
+ * ============================================================= */
+
+:root {
+  --ink: #10131f;
+  --glass: rgba(16, 19, 33, 0.46);
+  --glass-strong: rgba(14, 17, 30, 0.78);
+  --line: rgba(255, 255, 255, 0.16);
+  --fg: #f4f1ea;
+  --accent: #ff7a45;
+  --accent2: #ffd079;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1026;
+  color: var(--fg);
+  font-family: "Hiragino Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei",
+               system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#scene.grabbing { cursor: grabbing; }
+
+/* ---------------- HUD 容器 ---------------- */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.35;
+}
+#app.hud-hidden #hud > *:not(#loader) { opacity: 0; pointer-events: none; }
+
+/* ---------------- 左上狀態晶片 ---------------- */
+.chip {
+  position: absolute;
+  top: 10px; left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  max-width: calc(100% - 20px);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  backdrop-filter: blur(9px) saturate(120%);
+  -webkit-backdrop-filter: blur(9px) saturate(120%);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chip .p-ico { font-size: 13px; line-height: 1; }
+.chip .p-name { font-weight: 700; letter-spacing: .04em; }
+.chip .p-bar {
+  position: relative;
+  display: inline-block;
+  width: 44px; height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  flex: none;
+}
+.chip .p-bar i {
+  position: absolute; inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  border-radius: 999px;
+}
+.chip .p-metric { opacity: .78; font-size: 10.5px; }
+.chip .p-leaf { color: var(--accent2); opacity: .95; }
+
+/* ---------------- Debug 區塊 ---------------- */
+.debug {
+  position: absolute;
+  top: 44px; left: 10px;
+  max-width: calc(100% - 20px);
+  padding: 6px 9px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 10.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.debug b { color: var(--accent2); font-weight: 700; }
+
+/* ---------------- 底部控制列 ---------------- */
+.toolbar {
+  position: absolute;
+  bottom: 10px; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  pointer-events: auto;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--fg);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(9px) saturate(120%);
+  -webkit-backdrop-filter: blur(9px) saturate(120%);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.26);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .16s, transform .12s, border-color .16s;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.17); }
+.btn:active { transform: translateY(1px) scale(.97); }
+.btn.active {
+  border-color: rgba(255, 160, 90, 0.75);
+  background: rgba(255, 122, 69, 0.26);
+  color: #fff3e6;
+}
+.btn .ico { font-size: 14px; line-height: 1; }
+.btn .lbl { font-size: 11.5px; opacity: .92; }
+.btn:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* ---------------- 說明面板 ---------------- */
+.panel {
+  position: absolute;
+  right: 10px; bottom: 54px;
+  width: min(300px, calc(100% - 20px));
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  padding: 12px 14px 12px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
+}
+.panel h1 { margin: 0 0 6px; font-size: 14px; letter-spacing: .04em; }
+.panel p { margin: 0 0 8px; font-size: 11.5px; opacity: .86; }
+.panel ul { margin: 0 0 8px; padding-left: 18px; font-size: 11.5px; }
+.panel li { margin-bottom: 3px; opacity: .9; }
+.panel b { color: var(--accent2); }
+.panel .hint { color: var(--accent2); opacity: 1; }
+.panel .tiny { font-size: 10.5px; opacity: .7; margin: 0; }
+.panel-close {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+.panel-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+/* ---------------- 載入 / 錯誤 overlay ---------------- */
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, #17254e 0%, #090d22 75%);
+  font-size: 12px;
+  pointer-events: auto;
+  z-index: 10;
+}
+.loader[hidden] { display: none; }
+.loader .leaf-spin {
+  font-size: 34px;
+  animation: spin 2.4s linear infinite;
+}
+.loader.error .leaf-spin { animation: none; }
+@keyframes spin {
+  0% { transform: rotate(0) translateY(0); }
+  50% { transform: rotate(180deg) translateY(6px); }
+  100% { transform: rotate(360deg) translateY(0); }
+}
+
+/* =============================================================
+ * compact：中小尺寸（隱藏按鈕文字、縮小元件）
+ * ============================================================= */
+#app.compact .chip { top: 7px; left: 7px; gap: 6px; padding: 4px 8px; font-size: 11px; }
+#app.compact .chip .p-bar { width: 34px; }
+#app.compact .btn { height: 29px; padding: 0 8px; }
+#app.compact .btn .lbl { display: none; }
+#app.compact .btn .ico { font-size: 13.5px; }
+#app.compact .toolbar { bottom: 7px; gap: 5px; }
+#app.compact .debug { top: 38px; left: 7px; font-size: 9.5px; }
+#app.compact .panel {
+  right: 7px; left: 7px; bottom: 44px;
+  width: auto;
+  max-height: calc(100% - 60px);
+  padding: 10px 12px;
+}
+
+/* =============================================================
+ * tiny：320×200 等極小 iframe 預覽
+ *  - 只保留 icon + 進度條 + fps + 楓葉數
+ *  - 控制列單列置中，不溢出、不與狀態晶片重疊
+ * ============================================================= */
+#app.tiny .chip {
+  top: 5px; left: 5px;
+  gap: 5px;
+  padding: 3px 7px;
+  font-size: 9.5px;
+  border-radius: 999px;
+}
+#app.tiny .chip .p-ico { font-size: 11px; }
+#app.tiny .chip .p-name { display: none; }
+#app.tiny .chip .p-bar { width: 26px; height: 3px; }
+#app.tiny .chip .p-metric { font-size: 9px; }
+#app.tiny .toolbar { bottom: 5px; gap: 4px; max-width: calc(100% - 10px); }
+#app.tiny .btn {
+  height: 25px;
+  width: 27px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 8px;
+}
+#app.tiny .btn .ico { font-size: 12.5px; }
+#app.tiny .debug {
+  top: 28px; left: 5px;
+  font-size: 8.5px;
+  padding: 4px 6px;
+  max-width: calc(100% - 10px);
+}
+#app.tiny .panel {
+  left: 5px; right: 5px; bottom: 34px; top: 24px;
+  max-height: none;
+  padding: 8px 10px;
+  font-size: 10px;
+}
+#app.tiny .panel h1 { font-size: 11.5px; margin-bottom: 4px; }
+#app.tiny .panel p, #app.tiny .panel ul, #app.tiny .panel li { font-size: 9.5px; }
+#app.tiny .panel .tiny { font-size: 9px; }
+#app.tiny .loader { font-size: 10px; }
+#app.tiny .loader .leaf-spin { font-size: 24px; }
+
+/* 降低動態偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .loader .leaf-spin { animation: none; }
+}

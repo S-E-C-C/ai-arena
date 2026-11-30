@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>African Savannah Ecosystem — Canvas 2D</title>
+  <meta name="description" content="A living 2D African savannah: lions, elephants and leopards, six weather systems, dry and wet seasons. Pure HTML5 Canvas, no libraries.">
+  <meta name="theme-color" content="#1b150f">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- icon sprite (inline SVG => no external assets, works from file://) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M18.6 5.4l-2 2M7.4 16.6l-2 2"/></symbol>
+      <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7.2 13.6h9.6a3.6 3.6 0 0 0 .5-7.2A5 5 0 0 0 7.7 5.2a4.2 4.2 0 0 0-.5 8.4z"/><path d="M8.4 16.4l-1.1 2.8M12.4 16.4l-1.1 2.8M16.4 16.4l-1.1 2.8"/></symbol>
+      <symbol id="i-heavy" viewBox="0 0 24 24"><path d="M7.2 12.6h9.6a3.6 3.6 0 0 0 .5-7.2A5 5 0 0 0 7.7 4.2a4.2 4.2 0 0 0-.5 8.4z"/><path d="M6.6 15.2l-1.4 3.6M10 15.2l-1.4 3.6M13.4 15.2L12 18.8M16.8 15.2l-1.4 3.6M8.3 19.4l-.9 2.2M11.7 19.4l-.9 2.2M15.1 19.4l-.9 2.2"/></symbol>
+      <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.6"/><path d="M9.6 4.6L12 6.6l2.4-2M9.6 19.4L12 17.4l2.4 2M5.2 10.8l2.9-.5-.9-2.9M18.8 13.2l-2.9.5.9 2.9M5.2 13.2l2.9.5-.9 2.9M18.8 10.8l-2.9-.5.9-2.9"/></symbol>
+      <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7.2 12.8h9.6a3.6 3.6 0 0 0 .5-7.2A5 5 0 0 0 7.7 4.4a4.2 4.2 0 0 0-.5 8.4z"/><path d="M13.4 12.6l-3.4 4.6h2.8l-1.3 4.4 4.6-5.8h-2.9z" fill="#ffd23f" stroke="#b8860b" stroke-width="1"/></symbol>
+      <symbol id="i-tornado" viewBox="0 0 24 24"><path d="M3.5 4.6h17M5.5 8.6h13M7.6 12.6h9M9.6 16.6h5M11.4 20.4h2"/></symbol>
+      <symbol id="i-dry" viewBox="0 0 24 24"><path d="M6.4 15.6a5.6 5.6 0 0 1 11.2 0"/><path d="M12 5.6v2.2M4.8 8.6l1.6 1.4M19.2 8.6l-1.6 1.4M2.6 15.6h1.8M19.6 15.6h1.8"/><path d="M3 19h18"/></symbol>
+      <symbol id="i-wet" viewBox="0 0 24 24"><path d="M12 3c3.4 4.4 5.8 7.4 5.8 10.6a5.8 5.8 0 0 1-11.6 0C6.2 10.4 8.6 7.4 12 3z"/><path d="M9.2 14.4a3 3 0 0 0 2.4 2.6"/></symbol>
+      <symbol id="i-auto" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.8-6.1"/><path d="M20.4 3.8v4.6h-4.6"/></symbol>
+      <symbol id="i-auto-w" viewBox="0 0 24 24"><path d="M7 15.5h10a3.4 3.4 0 0 0 .4-6.8 4.6 4.6 0 0 0-8.8-.9A3.9 3.9 0 0 0 7 15.5z"/><path d="M12 18v3.2M10.2 19.6L12 21.4l1.8-1.8"/></symbol>
+      <symbol id="i-debug" viewBox="0 0 24 24"><path d="M5 19.5V12M10 19.5V5M15 19.5v-9M20 19.5V8"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app" data-season="dry">
+    <main id="stage">
+      <canvas id="scene" role="img" aria-label="Animated African savannah with lions, elephants and leopards"></canvas>
+
+      <!-- HUD: season + weather chips (tiny in small embeds) -->
+      <div id="hud">
+        <span class="chip season"><svg class="ico" aria-hidden="true"><use id="seasonIcon" href="#i-dry"/></svg><b id="seasonName">Dry</b><i id="seasonTimer">60s</i></span>
+        <span class="chip weather"><b id="weatherName">Sunny</b></span>
+      </div>
+
+      <!-- debug overlay (FPS / particle pool / lightning audit) : toggle with D -->
+      <pre id="debug" hidden></pre>
+
+      <!-- toast / first-run hint -->
+      <div id="hint" role="status">Tap an animal to inspect it · keys 1-6 weather · S season · D debug · Z safe-zones</div>
+    </main>
+
+    <nav id="controls" aria-label="Weather and season controls">
+      <div class="grp weather" role="radiogroup" aria-label="Weather">
+        <button type="button" class="btn" role="radio" aria-checked="true" data-weather="sunny" title="Sunny · 晴天 [1]" aria-label="Sunny"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span class="lbl">Sunny</span><i class="dot"></i></button>
+        <button type="button" class="btn" role="radio" aria-checked="false" data-weather="rain" title="Rain · 下雨 [2]" aria-label="Rain"><svg class="ico" aria-hidden="true"><use href="#i-rain"/></svg><span class="lbl">Rain</span><i class="dot"></i></button>
+        <button type="button" class="btn" role="radio" aria-checked="false" data-weather="heavy" title="Heavy Rain · 大雨 [3]" aria-label="Heavy Rain"><svg class="ico" aria-hidden="true"><use href="#i-heavy"/></svg><span class="lbl">Heavy Rain</span><i class="dot"></i></button>
+        <button type="button" class="btn" role="radio" aria-checked="false" data-weather="snow" title="Snow · 下雪 [4]" aria-label="Snow"><svg class="ico" aria-hidden="true"><use href="#i-snow"/></svg><span class="lbl">Snow</span><i class="dot"></i></button>
+        <button type="button" class="btn" role="radio" aria-checked="false" data-weather="storm" title="Thunderstorm · 雷暴 [5]" aria-label="Thunderstorm"><svg class="ico" aria-hidden="true"><use href="#i-storm"/></svg><span class="lbl">Thunderstorm</span><i class="dot"></i></button>
+        <button type="button" class="btn" role="radio" aria-checked="false" data-weather="tornado" title="Tornado · 龍捲風 [6]" aria-label="Tornado"><svg class="ico" aria-hidden="true"><use href="#i-tornado"/></svg><span class="lbl">Tornado</span><i class="dot"></i></button>
+      </div>
+
+      <span class="sep" aria-hidden="true"></span>
+
+      <div class="grp season" role="radiogroup" aria-label="Season">
+        <button type="button" class="btn s-dry" role="radio" aria-checked="true" data-season="dry" title="Dry Season · 乾季 [S]" aria-label="Dry season"><svg class="ico" aria-hidden="true"><use href="#i-dry"/></svg><span class="lbl">Dry</span></button>
+        <button type="button" class="btn s-wet" role="radio" aria-checked="false" data-season="wet" title="Wet Season · 濕季 [S]" aria-label="Wet season"><svg class="ico" aria-hidden="true"><use href="#i-wet"/></svg><span class="lbl">Wet</span></button>
+        <i class="prog" id="seasonProg" aria-hidden="true"></i>
+      </div>
+
+      <div class="grp tools">
+        <button type="button" class="btn tool" id="btnAuto" aria-pressed="true" title="Auto-rotate season every 60 s [A]" aria-label="Auto season"><svg class="ico" aria-hidden="true"><use href="#i-auto"/></svg><span class="lbl">Auto</span></button>
+        <button type="button" class="btn tool" id="btnAutoWeather" aria-pressed="false" title="Auto weather director (season aware) [W]" aria-label="Auto weather"><svg class="ico" aria-hidden="true"><use href="#i-auto-w"/></svg><span class="lbl">Auto Wx</span></button>
+        <button type="button" class="btn tool" id="btnDebug" aria-pressed="false" title="FPS / particle pool overlay [D]" aria-label="Debug overlay"><svg class="ico" aria-hidden="true"><use href="#i-debug"/></svg><span class="lbl">Debug</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;background:#222;margin:0">This demo needs JavaScript (Canvas 2D).</p></noscript>
+
+  <!-- classic scripts (no modules) so index.html also runs straight from file:// -->
+  <script src="utils.js"></script>
+  <script src="pool.js"></script>
+  <script src="particles.js"></script>
+  <script src="season.js"></script>
+  <script src="drawkit.js"></script>
+  <script src="environment.js"></script>
+  <script src="animal.js"></script>
+  <script src="lion.js"></script>
+  <script src="elephant.js"></script>
+  <script src="leopard.js"></script>
+  <script src="weather.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

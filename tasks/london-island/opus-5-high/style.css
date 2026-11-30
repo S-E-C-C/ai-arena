@@ -1,0 +1,363 @@
+/* =============================================================================
+ * style.css — full-bleed canvas + responsive HUD.
+ *
+ * Responsive strategy (AI Arena iframe preview, target 320x200 @ 16:10):
+ *   default      : desktop layout, panel is a card under the toolbar
+ *   body.compact : < 560px wide or < 420px tall  -> panel becomes a bottom sheet
+ *   body.micro   : < 430px wide or < 300px tall  -> badge/buttons shrink to
+ *                  icons, panel labels collapse, hint + stats hide when the
+ *                  sheet is open so the 3D scene is never fully covered.
+ * ========================================================================== */
+
+:root {
+  --glass: rgba(14, 20, 38, 0.62);
+  --glass-strong: rgba(12, 18, 34, 0.86);
+  --edge: rgba(255, 255, 255, 0.16);
+  --text: #eef4ff;
+  --dim: rgba(222, 234, 255, 0.62);
+  --accent: #ffcf5a;
+  --accent2: #6fd0ff;
+  --radius: 12px;
+  --pad: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1026;
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The canvas owns every pointer gesture (orbit / zoom). */
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#scene:active { cursor: grabbing; }
+
+/* --------------------------------------------------------------- HUD ----- */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;      /* drags fall through to the canvas */
+  z-index: 5;
+  transition: opacity .25s ease;
+}
+#hud.hidden { opacity: 0; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  backdrop-filter: blur(9px) saturate(1.15);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+}
+
+/* ------------------------------------------------------------- badge ----- */
+#badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1;
+  max-width: calc(100% - 180px);
+  /* Purely informational: let orbit drags pass straight through to the canvas. */
+  pointer-events: none;
+}
+#badge .chip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#badge .label { font-weight: 600; letter-spacing: .01em; }
+#badge .div { width: 1px; height: 13px; background: var(--edge); }
+#badge .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#badge #bClock { color: var(--accent); font-weight: 700; }
+#badge .dim { color: var(--dim); }
+
+/* ----------------------------------------------------------- toolbar ---- */
+#toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .12s ease, background .18s ease, border-color .18s ease;
+}
+.icon:hover { background: rgba(32, 44, 76, .8); transform: translateY(-1px); }
+.icon:active { transform: translateY(0) scale(.96); }
+.icon.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255, 207, 90, .45) inset; }
+
+/* ------------------------------------------------------------- panel ---- */
+#panel {
+  position: absolute;
+  top: 50px;
+  right: 8px;
+  width: 252px;
+  max-height: calc(100% - 70px);
+  overflow: auto;
+  padding: 10px 11px 12px;
+  display: none;
+  pointer-events: auto;
+}
+#panel.open { display: block; }
+#panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+#panel header strong { color: var(--text); }
+#panel .x {
+  width: 22px; height: 22px;
+  background: transparent; color: var(--dim);
+  border: 1px solid var(--edge); border-radius: 7px;
+  cursor: pointer; font-size: 11px; line-height: 1;
+}
+#panel .x:hover { color: var(--text); }
+
+.group { margin-bottom: 9px; }
+.gt {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--dim);
+  margin-bottom: 5px;
+}
+.row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.row button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 2px 6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text);
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .1s ease;
+}
+.row button em {
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: .02em;
+  color: var(--dim);
+}
+.row button:hover { background: rgba(255, 255, 255, .13); }
+.row button:active { transform: scale(.96); }
+.row button.active {
+  background: linear-gradient(180deg, rgba(255, 207, 90, .26), rgba(255, 207, 90, .09));
+  border-color: var(--accent);
+}
+.row button.active em { color: var(--accent); }
+
+button.wide {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 7px 9px;
+  font-size: 11.5px;
+  text-align: left;
+  color: var(--text);
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  cursor: pointer;
+}
+button.wide:hover { background: rgba(255, 255, 255, .13); }
+button.wide.active { border-color: var(--accent2); color: #dff2ff; }
+
+.keys {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.keys b { color: var(--text); font-weight: 600; }
+
+/* ------------------------------------------------------------- stats ---- */
+#stats {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: none;
+  padding: 7px 9px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--dim);
+  max-width: min(260px, 60%);
+  pointer-events: none;
+}
+#stats.open { display: block; }
+#stats b { color: var(--text); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* -------------------------------------------------------------- hint ---- */
+#hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 5px 11px;
+  font-size: 11px;
+  letter-spacing: .02em;
+  color: rgba(255, 255, 255, .78);
+  background: rgba(10, 16, 32, .42);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: opacity .8s ease;
+}
+#hint.fade { opacity: 0; }
+
+/* ------------------------------------------------- loading / errors ----- */
+#loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: #cfe0ff;
+  background: radial-gradient(120% 90% at 50% 25%, #1d3a6b 0%, #0b1026 70%);
+}
+#loading[hidden] { display: none; }
+.spinner {
+  width: 26px; height: 26px;
+  border: 2px solid rgba(255, 255, 255, .18);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#error {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(420px, 86%);
+  padding: 14px 16px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+  background: var(--glass-strong);
+}
+#error code { color: var(--accent); font-size: 11px; }
+
+/* =========================================================================
+   COMPACT  (<560px wide or <420px tall) — panel turns into a bottom sheet
+   ========================================================================= */
+body.compact #panel {
+  top: auto;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: auto;
+  max-height: 58%;
+  padding: 9px 10px 10px;
+}
+body.compact .keys { display: none; }
+body.compact #hint { bottom: 8px; font-size: 10px; padding: 4px 9px; }
+body.compact.panel-on #hint,
+body.compact.panel-on #stats { display: none; }
+body.compact.stats-on #hint { display: none; }
+
+/* =========================================================================
+   MICRO  (<430px wide or <300px tall) — 320x200 gallery preview
+   ========================================================================= */
+body.micro #badge {
+  top: 5px; left: 5px;
+  gap: 5px;
+  padding: 4px 7px;
+  font-size: 10px;
+  border-radius: 9px;
+  max-width: calc(100% - 140px);   /* always clears the 4-icon toolbar */
+}
+body.micro #badge .label,
+body.micro #badge .div,
+body.micro #badge #bFps { display: none; }
+
+body.micro #toolbar { top: 5px; right: 5px; gap: 4px; }
+body.micro .icon { width: 26px; height: 26px; font-size: 12px; border-radius: 8px; }
+
+body.micro #panel {
+  left: 5px; right: 5px; bottom: 5px;
+  max-height: 60%;
+  padding: 7px 8px 8px;
+  border-radius: 10px;
+}
+body.micro #panel header { font-size: 10px; margin-bottom: 5px; }
+/* Season + time rows sit side by side, labels drop out: the whole sheet is
+   then only ~90px tall, so the island stays visible behind it. */
+body.micro .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+body.micro .group { margin-bottom: 5px; }
+body.micro .gt { display: none; }
+body.micro .row { gap: 4px; }
+body.micro .row button { padding: 5px 1px; font-size: 13px; min-height: 30px; }
+body.micro .row button em { display: none; }
+body.micro .wides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 0; }
+body.micro button.wide {
+  margin-top: 0; padding: 6px 2px; font-size: 9.5px;
+  text-align: center; white-space: nowrap; overflow: hidden;
+}
+body.micro #stats { font-size: 8.5px; padding: 5px 7px; max-width: 70%; left: 5px; bottom: 5px; }
+body.micro #hint { font-size: 9px; padding: 3px 8px; bottom: 5px; }
+body.micro #loading { font-size: 10px; }
+
+/* Ultra-short viewports: drop the time-of-day row's labels entirely and keep
+   the sheet from eating the scene. */
+@media (max-height: 240px) {
+  body.micro #panel { max-height: 70%; }
+  body.micro #hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.4s; }
+  #hint { transition: none; }
+}

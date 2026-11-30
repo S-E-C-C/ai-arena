@@ -1,0 +1,473 @@
+/* =====================================================================
+ * style.css — chrome for the savannah simulation
+ * ---------------------------------------------------------------------
+ * Layout rules that matter for the 320x200 (16:10) gallery embed:
+ *   - the canvas always fills the stage; nothing is cropped away
+ *   - HUD lives in the two top corners + one bottom dock, never centre
+ *   - labels/keycaps/panel progressively appear as space allows
+ *   - every control keeps a >=26px touch target even at 320px wide
+ * ===================================================================== */
+
+:root {
+  --ink: #e9f1fb;
+  --ink-dim: #a8bdd4;
+  --glass: rgba(10, 16, 26, 0.46);
+  --glass-strong: rgba(8, 13, 22, 0.72);
+  --edge: rgba(190, 215, 245, 0.16);
+  --edge-hi: rgba(210, 232, 255, 0.34);
+  --dry: #f0b64a;
+  --wet: #4fc07a;
+  --accent: #ffd27a;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --r: 10px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1018;
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+/* ------------------------------------------------------------------ *
+ * shared chip / button look
+ * ------------------------------------------------------------------ */
+.chip,
+.wbtn,
+.mini,
+#seasonChip {
+  font: inherit;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  backdrop-filter: blur(9px) saturate(130%);
+  -webkit-backdrop-filter: blur(9px) saturate(130%);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease;
+}
+.chip:hover, .mini:hover { border-color: var(--edge-hi); background: var(--glass-strong); }
+.chip:active, .wbtn:active, .mini:active, #seasonChip:active { transform: translateY(1px) scale(.98); }
+.chip:focus-visible, .wbtn:focus-visible, .mini:focus-visible, #seasonChip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ *
+ * top HUD
+ * ------------------------------------------------------------------ */
+#hudTop {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+#hudTop > *, .topRight > * { pointer-events: auto; }
+.topRight { display: flex; gap: 5px; align-items: center; }
+
+#statsChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+#statsChip .pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #58e28f;
+  box-shadow: 0 0 6px #58e28f;
+  animation: beat 2.4s ease-in-out infinite;
+}
+#statsChip.warn .pulse { background: #ffb25c; box-shadow: 0 0 6px #ffb25c; }
+#statsChip .unit { color: var(--ink-dim); font-size: 9px; }
+@keyframes beat { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+/* season toggle — lives in the bottom dock next to the weather group */
+#seasonChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 30px;
+  padding: 0 8px 0 5px;
+  border-radius: 10px;
+  border-color: transparent;
+  background: rgba(255, 255, 255, .05);
+  box-shadow: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--dry);
+}
+#seasonChip:hover { background: rgba(255, 255, 255, .12); }
+#seasonChip.wet { color: var(--wet); }
+#seasonChip .ring { width: 15px; height: 15px; transform: rotate(-90deg); flex: none; }
+#seasonChip .ring .track { fill: none; stroke: rgba(255,255,255,.17); stroke-width: 3.4; }
+#seasonChip .ring .prog {
+  fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round;
+  transition: stroke-dashoffset .25s linear;
+}
+
+#popBtn.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--ink-dim);
+}
+#popBtn.icon svg { width: 12px; height: 12px; }
+#popBtn.icon:hover { color: var(--ink); }
+
+/* ------------------------------------------------------------------ *
+ * telemetry panel
+ * ------------------------------------------------------------------ */
+#panel {
+  position: absolute;
+  top: 34px; left: 6px;
+  width: 232px;
+  max-height: calc(100% - 92px);
+  overflow: auto;
+  padding: 0 0 8px;
+  background: var(--glass-strong);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  box-shadow: 0 8px 26px rgba(0,0,0,.45);
+  font-size: 11px;
+  line-height: 1.45;
+  z-index: 6;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#panel[hidden] { display: none; }
+#panel header {
+  position: sticky; top: 0;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: linear-gradient(180deg, rgba(12,18,28,.95), rgba(12,18,28,.75));
+  border-bottom: 1px solid var(--edge);
+  border-radius: var(--r) var(--r) 0 0;
+}
+#panel .sec {
+  margin: 7px 10px 3px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: .85;
+}
+#panel .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 10px;
+  color: var(--ink-dim);
+}
+#panel .row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+#panel .row small { color: #7f93aa; font-size: 9px; }
+#panel .behav {
+  margin: 4px 10px 2px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: rgba(255,255,255,.05);
+  font-size: 10px;
+  color: var(--ink);
+}
+#panel .keys { padding: 2px 10px; color: var(--ink-dim); font-size: 9.5px; }
+#panel kbd {
+  display: inline-block;
+  min-width: 13px;
+  padding: 0 3px;
+  margin: 0 1px;
+  font: 600 9px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+  color: var(--ink);
+  background: rgba(255,255,255,.1);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+#panel .btns { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px 10px 2px; }
+.mini {
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+.mini.on { color: #08121c; background: var(--accent); border-color: transparent; }
+
+/* ------------------------------------------------------------------ *
+ * bottom dock — weather radio group
+ * ------------------------------------------------------------------ */
+#dock {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 6px max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  z-index: 5;
+}
+/* one glass bar holding the weather radio group + the season toggle.
+   Both wrap instead of overflowing if the viewport gets extremely narrow. */
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  max-width: 100%;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+#weatherBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+#controls .divider {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background: rgba(220, 235, 255, .18);
+}
+.wbtn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 4px;
+  border-radius: 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-dim);
+}
+.wbtn svg { width: 17px; height: 17px; flex: none; }
+.wbtn .lbl {
+  display: none;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  line-height: 1;
+}
+.wbtn .kbd {
+  display: none;
+  position: absolute;
+  top: 2px; right: 4px;
+  font: 600 8px/1 ui-monospace, Menlo, monospace;
+  color: var(--ink-dim);
+  opacity: .5;
+}
+.wbtn:hover { color: var(--ink); background: rgba(255,255,255,.07); }
+.wbtn.on {
+  color: #0b1118;
+  background: linear-gradient(180deg, #ffe4a8, #f6bf63);
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(246,191,99,.3), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.wbtn.on .kbd { color: #0b1118; opacity: .55; }
+/* "rare in this season" marker (snow during the dry season) */
+.wbtn.rare::after {
+  content: "";
+  position: absolute;
+  top: 3px; right: 3px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #7fd4ff;
+  box-shadow: 0 0 5px #7fd4ff;
+}
+.wbtn.rare:not(.on) { opacity: .62; }
+
+/* season tint on the active weather pill */
+.wet-season .wbtn.on {
+  background: linear-gradient(180deg, #d9f3b8, #8fd46a);
+  box-shadow: 0 2px 10px rgba(143,212,106,.3), inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* ------------------------------------------------------------------ *
+ * toast
+ * ------------------------------------------------------------------ */
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translate(-50%, 8px);
+  max-width: min(78%, 420px);
+  padding: 5px 11px;
+  text-align: center;
+  background: var(--glass-strong);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+  z-index: 4;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast b { display: block; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+#toast i {
+  display: block;
+  font-size: 9.5px;
+  font-style: normal;
+  color: var(--ink-dim);
+  margin-top: 1px;
+}
+
+.nojs {
+  position: absolute;
+  inset: auto 0 50% 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* hide-all-UI mode (H) */
+.hud-off #hudTop,
+.hud-off #dock,
+.hud-off #panel,
+.hud-off #toast { opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------------ *
+ * progressive enhancement: more room -> more UI
+ * ------------------------------------------------------------------ */
+@media (min-width: 560px) and (min-height: 340px) {
+  .wbtn { min-width: 46px; height: 38px; padding: 0 7px; }
+  .wbtn svg { width: 18px; height: 18px; }
+  .wbtn .lbl { display: block; }
+  #controls { gap: 5px; padding: 5px; border-radius: 16px; }
+  #weatherBar { gap: 5px; }
+  #controls .divider { height: 24px; }
+  #toast { bottom: 58px; }
+  #statsChip { height: 26px; font-size: 11.5px; }
+  #seasonChip {
+    height: 38px; font-size: 10.5px; padding: 0 11px 0 7px;
+    gap: 6px; border-radius: 12px;
+  }
+  #popBtn.icon { width: 26px; height: 26px; }
+  #popBtn.icon svg { width: 13px; height: 13px; }
+  #seasonChip .ring { width: 18px; height: 18px; }
+}
+@media (min-width: 760px) and (min-height: 420px) {
+  .wbtn { min-width: 58px; height: 42px; }
+  #seasonChip { height: 42px; font-size: 11px; }
+  .wbtn .lbl { font-size: 10px; }
+  .wbtn .kbd { display: block; }
+  #hudTop { padding: 9px; }
+  #dock { padding: 9px; }
+  #toast { bottom: 64px; }
+  #toast b { font-size: 12.5px; }
+  #toast i { font-size: 10.5px; }
+  #panel { top: 44px; left: 9px; font-size: 11.5px; }
+}
+
+/* ------------------------------------------------------------------ *
+ * tiny embeds (the 320x200 gallery card) — squeeze, never overlap
+ * ------------------------------------------------------------------ */
+@media (max-width: 400px), (max-height: 260px) {
+  #hudTop { padding: 4px; gap: 4px; }
+  #dock { padding: 4px; }
+  #statsChip { height: 19px; padding: 0 6px; font-size: 9.5px; gap: 3px; }
+  #statsChip .pulse { width: 5px; height: 5px; }
+  #statsChip .unit { display: none; }
+  #seasonChip {
+    height: 27px; padding: 0 6px 0 3px; font-size: 8.5px;
+    gap: 3px; letter-spacing: .05em; border-radius: 8px;
+  }
+  #seasonChip .ring { width: 13px; height: 13px; }
+  #popBtn.icon { width: 19px; height: 19px; border-radius: 6px; }
+  #popBtn.icon svg { width: 10px; height: 10px; }
+  #controls { gap: 3px; padding: 3px; border-radius: 11px; }
+  #weatherBar { gap: 3px; }
+  #controls .divider { height: 15px; }
+  .wbtn { min-width: 28px; height: 27px; padding: 0 2px; border-radius: 8px; }
+  .wbtn svg { width: 15px; height: 15px; }
+  #toast { bottom: 44px; padding: 4px 9px; max-width: 86%; }
+  #toast b { font-size: 9.5px; }
+  #toast i { display: none; }
+  #panel {
+    top: 27px; left: 4px;
+    width: min(186px, 64vw);
+    max-height: calc(100% - 74px);
+    font-size: 9.5px;
+    border-radius: 8px;
+  }
+  #panel header { padding: 5px 8px; font-size: 8.5px; }
+  #panel .row, #panel .keys { padding-left: 8px; padding-right: 8px; }
+  #panel .sec { margin: 5px 8px 2px; font-size: 8px; }
+  #panel .behav { font-size: 9px; margin: 3px 8px; }
+}
+
+/* ultra short (letterbox) — drop the label row entirely */
+@media (max-height: 200px) {
+  .wbtn { height: 25px; min-width: 26px; }
+  .wbtn svg { width: 14px; height: 14px; }
+  #seasonChip { height: 25px; }
+  #toast { bottom: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip, .wbtn, .mini, #toast { transition: none; }
+  #statsChip .pulse { animation: none; }
+}

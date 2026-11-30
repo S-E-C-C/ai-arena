@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="卡通風格 3D 浮空東京島：東京鐵塔、富士山、鳥居、楓葉飄落與 15 秒日夜循環。">
+  <title>浮空東京島 · Floating Tokyo Island</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 3D 場景（Three.js WebGLRenderer 繪製於此） -->
+    <canvas id="scene" aria-label="卡通浮空東京島 3D 場景，可左右拖曳旋轉視角"></canvas>
+
+    <!-- 上方 HUD：標題 + 除錯開關 -->
+    <header class="hud hud-top">
+      <div class="brand" title="浮空東京島">
+        <span class="brand-icon" aria-hidden="true">🗼</span>
+        <span class="brand-text">浮空東京島</span>
+      </div>
+      <button id="debugBtn" class="btn" type="button" aria-pressed="false" aria-label="顯示或隱藏除錯資訊" title="除錯資訊 (D)">i</button>
+    </header>
+
+    <pre id="debug" class="debug" hidden></pre>
+
+    <!-- 下方 HUD：時間顯示 + 控制按鈕 -->
+    <footer class="hud hud-bottom">
+      <div class="clock" aria-live="off">
+        <span id="phaseIcon" aria-hidden="true">☀️</span>
+        <span id="phase">白天</span>
+        <span id="clock">0.0/15</span>
+      </div>
+      <div class="btns">
+        <button id="pauseBtn" class="btn" type="button" aria-pressed="false" aria-label="暫停或繼續日夜循環 (Space)" title="暫停 (Space)">⏸</button>
+        <button id="speedBtn" class="btn" type="button" aria-label="切換循環速度 (+/-)" title="循環速度 (+/-)">×1</button>
+        <button id="soundBtn" class="btn" type="button" aria-pressed="false" aria-label="開啟或關閉環境音效 (M)" title="環境音效 (M)">🔈</button>
+      </div>
+    </footer>
+
+    <!-- 大視窗才顯示的操作提示（小嵌入預覽時隱藏，避免遮擋場景） -->
+    <div id="hint" class="hint">拖曳左右旋轉 · Space 暫停 · +/- 變速 · M 音效</div>
+
+    <div id="fallback" class="fallback" hidden>無法啟動 WebGL，請確認瀏覽器已啟用硬體加速或網路可連到 CDN。</div>
+  </div>
+
+  <!-- Three.js r134（經典 script 載入，提供全域 THREE） -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

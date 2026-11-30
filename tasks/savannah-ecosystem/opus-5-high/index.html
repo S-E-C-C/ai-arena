@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>African Savannah Ecosystem — Dynamic Wildlife</title>
+<meta name="description" content="A living 2D African savannah: lions, elephants and leopards under six weather systems and two rotating seasons. Canvas 2D, no libraries.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-size="lg" data-season="dry">
+
+<div id="stage">
+  <canvas id="scene" aria-label="Animated African savannah scene with lions, elephants and leopards"></canvas>
+
+  <!-- compact HUD: weather · season · season countdown -->
+  <div id="hud">
+    <span id="hud-weather">Sunny</span>
+    <span class="sep"></span>
+    <span id="hud-season">DRY</span>
+    <span id="hud-bar-wrap"><i id="hud-bar"></i></span>
+  </div>
+
+  <div id="debug" aria-live="off"></div>
+  <div id="toast"></div>
+
+  <div id="title-card">
+    <strong>African Savannah Ecosystem</strong>
+    <span>Lions · elephants · leopards — 6 weather systems, dry/wet seasons rotating every 60s</span>
+    <span class="keys">keys: 1-6 weather · S season · M moods · D debug · P pause · H hide UI</span>
+  </div>
+
+  <!-- ------------------------------------------------------------ controls -->
+  <nav id="controls" aria-label="Scene controls">
+    <div class="group" role="group" aria-label="Weather">
+      <button class="btn" data-weather="sunny" title="Sunny (1)" aria-label="Sunny">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><g class="rays"><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></g></svg>
+        <em>Sunny</em>
+      </button>
+      <button class="btn" data-weather="rain" title="Rain (2)" aria-label="Rain">
+        <svg viewBox="0 0 24 24"><path d="M6.4 14.2h11a3 3 0 0 0 0-6 4.6 4.6 0 0 0-8.7-1.3 3.2 3.2 0 0 0-2.3 7.3Z"/><path d="M9 17v2.6M13 17v3M17 17v2.2"/></svg>
+        <em>Rain</em>
+      </button>
+      <button class="btn" data-weather="heavyrain" title="Heavy Rain (3)" aria-label="Heavy Rain">
+        <svg viewBox="0 0 24 24"><path d="M6.4 13.4h11a3 3 0 0 0 0-6 4.6 4.6 0 0 0-8.7-1.3 3.2 3.2 0 0 0-2.3 7.3Z"/><path d="M8 16.4l-1.2 3.4M11.4 16.4l-1.2 3.9M14.8 16.4l-1.2 3.4M18.2 16.4 17 19.6"/></svg>
+        <em>Heavy</em>
+      </button>
+      <button class="btn" data-weather="snow" title="Snow — dry season only (4)" aria-label="Snow">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M12 6.4 10.2 4.6M12 6.4l1.8-1.8M12 17.6l-1.8 1.8M12 17.6l1.8 1.8"/></svg>
+        <em>Snow</em>
+      </button>
+      <button class="btn" data-weather="thunderstorm" title="Thunderstorm (5)" aria-label="Thunderstorm">
+        <svg viewBox="0 0 24 24"><path d="M6.4 12.8h11a3 3 0 0 0 0-6 4.6 4.6 0 0 0-8.7-1.3 3.2 3.2 0 0 0-2.3 7.3Z"/><path d="M13.4 14.6 9.8 19h2.9l-1.1 3.2 4-4.6h-2.8z" class="fill"/></svg>
+        <em>Storm</em>
+      </button>
+      <button class="btn" data-weather="tornado" title="Tornado (6)" aria-label="Tornado">
+        <svg viewBox="0 0 24 24"><path d="M3.4 5h17.2M5 8.3h14M7 11.6h10.4M9 14.9h6.6M10.6 18.2h3.6"/><path d="M12.6 18.4c-.4 1.6-1.3 2.6-2.6 3.1"/></svg>
+        <em>Tornado</em>
+      </button>
+    </div>
+
+    <div class="group tools" role="group" aria-label="Scene options">
+      <button class="btn wide" id="btn-season" data-season="dry" title="Toggle season (S)" aria-label="Toggle season">
+        <svg viewBox="0 0 24 24" class="ico-dry"><circle cx="12" cy="9" r="3.4"/><path d="M12 1.8v2M4.6 9h2M17.4 9h2M6.4 3.4 7.8 4.8M17.6 3.4 16.2 4.8"/><path d="M3 17.5c2-1.6 3.4 1.2 5.2 0 1.8-1.2 2.6 1.4 4.4.2 1.8-1.2 3 1.2 4.6 0 1-.8 1.8-.4 2.8.2"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-wet"><path d="M12 2.6c3.4 4.2 5.4 7 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-2.6 2-5.4 5.4-9.6Z"/><path d="M3 20.4c2-1.4 3.4 1 5.2 0 1.8-1 2.6 1.2 4.4.2 1.8-1 3 1 4.6 0"/></svg>
+        <em id="season-label">DRY</em>
+      </button>
+      <button class="btn" id="btn-mood" title="Animal moods (M)" aria-label="Toggle animal moods">
+        <svg viewBox="0 0 24 24"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H13l-4 3.4V16.5H4.5A1.5 1.5 0 0 1 3 15V7a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M8.4 10.2h.01M12 10.2h.01M15.6 10.2h.01" class="dots"/></svg>
+        <em>Moods</em>
+      </button>
+      <button class="btn" id="btn-debug" title="Debug overlay (D)" aria-label="Toggle debug overlay">
+        <svg viewBox="0 0 24 24"><path d="M3 19h18"/><path d="M5 19V12M9.5 19V7.5M14 19v-5M18.5 19V4.5"/></svg>
+        <em>Debug</em>
+      </button>
+      <button class="btn" id="btn-pause" title="Pause (P)" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><path d="M9 4.5v15M15 4.5v15"/></svg>
+        <em>Pause</em>
+      </button>
+      <a class="btn" id="btn-expand" href="index.html" target="_blank" rel="noopener" title="Open full size" aria-label="Open full size">
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7.5 7.5M10 20H4v-6M4 20l7.5-7.5"/></svg>
+        <em>Expand</em>
+      </a>
+    </div>
+  </nav>
+</div>
+
+<script src="core.js"></script>
+<script src="world.js"></script>
+<script src="weather.js"></script>
+<script src="animals.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

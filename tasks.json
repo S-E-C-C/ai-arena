@@ -677,6 +677,132 @@
         "id": "grok-4.7-high",
         "costUsd": 6.49222,
         "path": "tasks/savannah-ecosystem/grok-4.7-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Haiku 5.5",
+        "modelId": "claude-haiku-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T19:00:25Z",
+        "metrics": {
+          "durationMs": 1198904,
+          "inputTokens": 173206,
+          "outputTokens": 277223,
+          "cachedInputTokens": 3084717,
+          "totalTokens": 3535146
+        },
+        "id": "haiku-5.5-high",
+        "costUsd": 0.186779,
+        "path": "tasks/savannah-ecosystem/haiku-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Haiku 5.5",
+        "modelId": "claude-haiku-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T21:26:25Z",
+        "metrics": {
+          "durationMs": 2005243,
+          "inputTokens": 347003,
+          "outputTokens": 457490,
+          "cachedInputTokens": 12536360,
+          "totalTokens": 13340853
+        },
+        "id": "haiku-5.5-max",
+        "costUsd": 0.388809,
+        "path": "tasks/savannah-ecosystem/haiku-5.5-max/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5",
+        "modelId": "claude-opus-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T16:12:30Z",
+        "metrics": {
+          "durationMs": 4313205,
+          "inputTokens": 374332,
+          "outputTokens": 296416,
+          "cachedInputTokens": 65844603,
+          "totalTokens": 66515351
+        },
+        "id": "opus-5-high",
+        "costUsd": 42.204362,
+        "path": "tasks/savannah-ecosystem/opus-5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5",
+        "modelId": "claude-opus-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T18:13:11Z",
+        "metrics": {
+          "durationMs": 2972472,
+          "inputTokens": 261268,
+          "outputTokens": 231636,
+          "cachedInputTokens": 16387585,
+          "totalTokens": 16880489
+        },
+        "id": "opus-5-max",
+        "costUsd": 15.291033,
+        "path": "tasks/savannah-ecosystem/opus-5-max/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Sonnet 5.5",
+        "modelId": "claude-sonnet-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T23:24:03Z",
+        "metrics": {
+          "durationMs": 1505949,
+          "inputTokens": 223915,
+          "outputTokens": 206289,
+          "cachedInputTokens": 4364160,
+          "totalTokens": 4794364
+        },
+        "id": "sonnet-5.5-high",
+        "costUsd": 2.947136,
+        "path": "tasks/savannah-ecosystem/sonnet-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Sonnet 5.5",
+        "modelId": "claude-sonnet-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T12:22:02Z",
+        "metrics": {
+          "durationMs": 4823181,
+          "inputTokens": 589957,
+          "outputTokens": 516211,
+          "cachedInputTokens": 45143515,
+          "totalTokens": 46249683
+        },
+        "id": "sonnet-5.5-max",
+        "costUsd": 10.856376,
+        "path": "tasks/savannah-ecosystem/sonnet-5.5-max/"
       }
     ]
   },
@@ -1231,6 +1357,90 @@
         "id": "grok-4.7-high",
         "costUsd": 8.194304,
         "path": "tasks/tokyo-island/grok-4.7-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Haiku 5.5",
+        "modelId": "claude-haiku-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T19:58:46Z",
+        "metrics": {
+          "durationMs": 540150,
+          "inputTokens": 136127,
+          "outputTokens": 125471,
+          "cachedInputTokens": 1651353,
+          "totalTokens": 1912951
+        },
+        "id": "haiku-5.5-high",
+        "costUsd": 0.092862,
+        "path": "tasks/tokyo-island/haiku-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5",
+        "modelId": "claude-opus-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T16:40:01Z",
+        "metrics": {
+          "durationMs": 1649857,
+          "inputTokens": 167627,
+          "outputTokens": 128658,
+          "cachedInputTokens": 8506708,
+          "totalTokens": 8802993
+        },
+        "id": "opus-5-high",
+        "costUsd": 8.307939,
+        "path": "tasks/tokyo-island/opus-5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Sonnet 5.5",
+        "modelId": "claude-sonnet-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T06:27:03Z",
+        "metrics": {
+          "durationMs": 889910,
+          "inputTokens": 141598,
+          "outputTokens": 124881,
+          "cachedInputTokens": 2349320,
+          "totalTokens": 2615799
+        },
+        "id": "sonnet-5.5-high",
+        "costUsd": 1.766938,
+        "path": "tasks/tokyo-island/sonnet-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Sonnet 5.5",
+        "modelId": "claude-sonnet-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T13:29:11Z",
+        "metrics": {
+          "durationMs": 4027806,
+          "inputTokens": 613348,
+          "outputTokens": 561920,
+          "cachedInputTokens": 38439759,
+          "totalTokens": 39615027
+        },
+        "id": "sonnet-5.5-max",
+        "costUsd": 10.689872,
+        "path": "tasks/tokyo-island/sonnet-5.5-max/"
       }
     ]
   },
@@ -1722,6 +1932,111 @@
         "id": "grok-4.7-high",
         "costUsd": 6.961062,
         "path": "tasks/london-island/grok-4.7-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Haiku 5.5",
+        "modelId": "claude-haiku-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T20:52:59Z",
+        "metrics": {
+          "durationMs": 707559,
+          "inputTokens": 178829,
+          "outputTokens": 168481,
+          "cachedInputTokens": 2325979,
+          "totalTokens": 2673289
+        },
+        "id": "haiku-5.5-high",
+        "costUsd": 0.125383,
+        "path": "tasks/london-island/haiku-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Haiku 5.5",
+        "modelId": "claude-haiku-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-29T22:58:56Z",
+        "metrics": {
+          "durationMs": 2041577,
+          "inputTokens": 498043,
+          "outputTokens": 462684,
+          "cachedInputTokens": 20807804,
+          "totalTokens": 21768531
+        },
+        "id": "haiku-5.5-max",
+        "costUsd": 0.489224,
+        "path": "tasks/london-island/haiku-5.5-max/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5",
+        "modelId": "claude-opus-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T17:23:37Z",
+        "metrics": {
+          "durationMs": 2615153,
+          "inputTokens": 252074,
+          "outputTokens": 209614,
+          "cachedInputTokens": 22225616,
+          "totalTokens": 22687304
+        },
+        "id": "opus-5-high",
+        "costUsd": 17.613528,
+        "path": "tasks/london-island/opus-5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Sonnet 5.5",
+        "modelId": "claude-sonnet-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T06:50:05Z",
+        "metrics": {
+          "durationMs": 1381482,
+          "inputTokens": 200587,
+          "outputTokens": 190507,
+          "cachedInputTokens": 4426932,
+          "totalTokens": 4818026
+        },
+        "id": "sonnet-5.5-high",
+        "costUsd": 2.748937,
+        "path": "tasks/london-island/sonnet-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Sonnet 5.5",
+        "modelId": "claude-sonnet-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T15:00:36Z",
+        "metrics": {
+          "durationMs": 5483524,
+          "inputTokens": 796575,
+          "outputTokens": 724430,
+          "cachedInputTokens": 77885032,
+          "totalTokens": 79406037
+        },
+        "id": "sonnet-5.5-max",
+        "costUsd": 16.625953,
+        "path": "tasks/london-island/sonnet-5.5-max/"
       }
     ]
   }

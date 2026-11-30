@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="3D 卡通風格浮空東京島 — Three.js 日夜循環與楓葉粒子場景">
+<title>浮空東京島 · Floating Tokyo Island 🍁</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 3D 畫布 -->
+  <canvas id="scene"></canvas>
+
+  <!-- HUD：全部 pointer-events:none，只有按鈕可點 -->
+  <div id="hud">
+    <!-- 左上角狀態晶片（極小尺寸會自動縮成 icon + 進度條） -->
+    <div id="statusChip" class="chip">
+      <span id="phaseIcon" class="p-ico">☀️</span>
+      <span id="phaseName" class="p-name">白天</span>
+      <span class="p-bar"><i id="phaseBar"></i></span>
+      <span class="p-metric" id="fpsLabel">-- fps</span>
+      <span class="p-metric p-leaf" id="leafLabel">🍁 0</span>
+    </div>
+
+    <!-- debug 資訊（按 D 開關，極小尺寸預設隱藏） -->
+    <div id="debug" class="debug" hidden></div>
+
+    <!-- 底部控制列：icon 按鈕，小尺寸自動隱藏文字 -->
+    <div id="toolbar" class="toolbar">
+      <button id="btnSpeed" class="btn" type="button" title="日夜循環速度 (F)" aria-label="日夜循環速度">
+        <span class="ico">⏩</span><span class="lbl">×1</span>
+      </button>
+      <button id="btnPause" class="btn" type="button" title="暫停／繼續日夜循環 (空白鍵)" aria-label="暫停日夜循環">
+        <span class="ico">⏸</span><span class="lbl">循環</span>
+      </button>
+      <button id="btnLeaves" class="btn" type="button" title="楓葉數量 (L)" aria-label="楓葉數量">
+        <span class="ico">🍁</span><span class="lbl">中</span>
+      </button>
+      <button id="btnAudio" class="btn" type="button" title="環境音效 (M)" aria-label="環境音效">
+        <span class="ico">🔇</span><span class="lbl">音效</span>
+      </button>
+      <button id="btnReset" class="btn" type="button" title="重設視角 (R)" aria-label="重設視角">
+        <span class="ico">🎯</span><span class="lbl">視角</span>
+      </button>
+      <button id="btnInfo" class="btn" type="button" title="說明 (I)" aria-label="說明">
+        <span class="ico">ℹ️</span><span class="lbl">說明</span>
+      </button>
+      <button id="btnOpen" class="btn" type="button" title="在新分頁開啟完整版" aria-label="在新分頁開啟" hidden>
+        <span class="ico">⤢</span><span class="lbl">放大</span>
+      </button>
+    </div>
+
+    <!-- 說明面板：預設關閉，不會遮住主場景 -->
+    <div id="infoPanel" class="panel" hidden>
+      <button id="btnInfoClose" class="panel-close" type="button" aria-label="關閉">✕</button>
+      <h1>浮空東京島 🍁</h1>
+      <p class="hint">左右拖曳旋轉視角 · 上下拖曳調整俯角 · 滾輪／雙指縮放 · 雙擊重設</p>
+      <ul>
+        <li><b>空白鍵</b> 暫停 / 繼續日夜循環</li>
+        <li><b>F</b> 循環速度 ×1 → ×4 → ×12</li>
+        <li><b>L</b> 楓葉密度 低 / 中 / 高</li>
+        <li><b>D</b> FPS / Draw call 偵錯資訊</li>
+        <li><b>M</b> 日夜環境音效 · <b>R</b> 重設視角 · <b>H</b> 隱藏 HUD</li>
+      </ul>
+      <p class="tiny">每 15 秒完成一次「白天 → 黃昏 → 夜晚 → 黎明」輪轉，黃昏自動亮燈、黎明前自動熄燈。</p>
+    </div>
+
+    <!-- 載入 / 錯誤 overlay -->
+    <div id="loader" class="loader">
+      <div class="leaf-spin">🍁</div>
+      <div id="loaderText">載入 Three.js…</div>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="color:#fff;font:14px sans-serif;padding:16px">此作品需要啟用 JavaScript 與 WebGL。</p></noscript>
+
+<!-- boot.js：以多個 CDN 容錯方式載入 Three.js，並提供 window.ThreeReady Promise -->
+<script src="boot.js"></script>
+<!-- 以下模組僅宣告類別，實際使用 THREE 的程式都在函式內，因此可先行載入 -->
+<script src="orbit.js"></script>
+<script src="world.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "anthropic",
+  "model": "Sonnet 5.5",
+  "modelId": "claude-sonnet-5-5",
+  "effort": "high",
+  "client": "claude-code",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-11-30T06:27:03Z",
+  "metrics": {
+    "durationMs": 889910,
+    "inputTokens": 141598,
+    "outputTokens": 124881,
+    "cachedInputTokens": 2349320,
+    "totalTokens": 2615799
+  }
+}

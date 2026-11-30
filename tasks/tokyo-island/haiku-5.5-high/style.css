@@ -1,0 +1,191 @@
+/* =====================================================================
+ * 浮空東京島 — style.css
+ * 設計重點：
+ *  - 3D 場景佔滿整個視窗；HUD 只佔上下兩條細列，中間區域留給場景
+ *  - HUD 容器 pointer-events:none，只有按鈕可點，拖曳不會被 UI 攔截
+ *  - 320×200 嵌入預覽時：標題縮為圖示、提示列隱藏、按鈕縮小，互不重疊
+ * ===================================================================== */
+
+:root {
+  --ui-bg: rgba(16, 20, 44, 0.55);
+  --ui-bg-hover: rgba(40, 46, 90, 0.72);
+  --ui-border: rgba(255, 255, 255, 0.28);
+  --ui-fg: #ffffff;
+  --ui-muted: rgba(255, 255, 255, 0.85);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #7cc8ff;          /* 場景載入前的備用天空色 */
+  color: var(--ui-fg);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC",
+               "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---------- 3D 畫布 ---------- */
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  cursor: grab;
+  touch-action: none;           /* 讓水平拖曳不被瀏覽器當成捲動 */
+}
+#scene.dragging { cursor: grabbing; }
+
+/* ---------- HUD 版面 ---------- */
+.hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px;
+  pointer-events: none;          /* 讓拖曳穿透到畫布 */
+  z-index: 2;
+}
+.hud-top    { top: 0; }
+.hud-bottom { bottom: 0; }
+
+/* 通用的膠囊狀面板外觀 */
+.brand,
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.brand { font-size: 13px; }
+.brand-icon { font-size: 15px; line-height: 1; }
+.clock #phase { color: var(--ui-muted); }
+.clock #clock { font-variant-numeric: tabular-nums; opacity: 0.9; }
+
+.btns { display: flex; gap: 4px; }
+
+/* 按鈕：觸控目標至少 32px */
+.btn {
+  pointer-events: auto;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+  color: var(--ui-fg);
+  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  touch-action: manipulation;
+}
+.btn:hover,
+.btn:focus-visible { background: var(--ui-bg-hover); outline: none; }
+.btn:active { transform: scale(0.94); }
+.btn[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1b1f3a;
+}
+
+/* ---------- 除錯面板（預設隱藏） ---------- */
+.debug {
+  position: absolute;
+  top: 46px;
+  left: 6px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #e9f3ff;
+  font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---------- 大視窗才顯示的操作提示 ---------- */
+.hint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 14, 34, 0.45);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 故障提示 */
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background: #1b1f3a;
+  font-size: 14px;
+  line-height: 1.6;
+  z-index: 5;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- 大視窗：顯示提示列 ---------- */
+@media (min-width: 600px) and (min-height: 380px) {
+  .hint { display: block; }
+  .brand-text { font-size: 13px; }
+}
+
+/* ---------- 小嵌入預覽（例如 320×200 iframe card）---------- */
+@media (max-width: 420px), (max-height: 260px) {
+  .brand-text { display: none; }      /* 標題縮為圖示 */
+  .brand { padding: 0 8px; }
+  .clock { padding: 0 8px; }
+  .btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .btns { gap: 3px; }
+  .hud { padding: 4px; }
+  .debug { top: 40px; font-size: 10px; }
+}
