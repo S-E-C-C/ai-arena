@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A 2D African savannah with dynamic wildlife, weather and seasons. Pure HTML, CSS and Canvas 2D.">
+  <title>Savannah Ecosystem · Canvas 2D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Icon sprite: 24x24 line icons, referenced with <use>. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.2"/>
+      <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+    </symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24">
+      <path d="M7 14.2a4.6 4.6 0 0 1 .5-9.1A5.6 5.6 0 0 1 18 7a3.7 3.7 0 0 1-.6 7.2H7z"/>
+      <path d="M8 17.5l-1 2.5M12 17.5l-1 2.5M16 17.5l-1 2.5"/>
+    </symbol>
+    <symbol id="i-heavy" viewBox="0 0 24 24">
+      <path d="M7 12.2a4.6 4.6 0 0 1 .5-9.1A5.6 5.6 0 0 1 18 5a3.7 3.7 0 0 1-.6 7.2H7z"/>
+      <path d="M6 15.5l-1.2 3M10 15.5l-1.2 3M14 15.5l-1.2 3M18 15.5l-1.2 3M8 19.5l-.8 1.5M16 19.5l-.8 1.5"/>
+    </symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24">
+      <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>
+      <path d="M9.5 4.6L12 6.6l2.5-2M9.5 19.4L12 17.4l2.5 2"/>
+    </symbol>
+    <symbol id="i-storm" viewBox="0 0 24 24">
+      <path d="M7 13.2a4.6 4.6 0 0 1 .5-9.1A5.6 5.6 0 0 1 18 6a3.7 3.7 0 0 1-.6 7.2H7z"/>
+      <path d="M12.8 12.5l-2.6 4.2h3.2l-2.6 4.8"/>
+    </symbol>
+    <symbol id="i-tornado" viewBox="0 0 24 24">
+      <path d="M3.5 5h17M6 9h12M8.5 13h7M10.5 17h3.2M11.5 21h1"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24">
+      <path d="M5 19C5 10 10 5 20 4c0 9-5 15-15 15z"/>
+      <path d="M5 19l8-8"/>
+    </symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24">
+      <path d="M12 3.5c3.2 4.1 5.2 7.2 5.2 10.1a5.2 5.2 0 0 1-10.4 0C6.8 10.7 8.8 7.6 12 3.5z"/>
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <div class="stage" id="stage">
+      <canvas id="scene" role="img" aria-label="Animated savannah with lions, elephants and leopards. Weather and season change the scene."></canvas>
+
+      <div class="chip" aria-live="polite">
+        <span id="chip-weather">Sunny</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span id="chip-season">Dry season</span>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <noscript><p class="noscript">This scene needs JavaScript.</p></noscript>
+    </div>
+
+    <nav class="controls" aria-label="Weather and season">
+      <div class="weather-group" role="group" aria-label="Weather">
+        <button type="button" class="wbtn" data-weather="sunny" aria-label="Sunny" aria-pressed="true">
+          <svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span class="lbl">Sunny</span>
+        </button>
+        <button type="button" class="wbtn" data-weather="rain" aria-label="Rain" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-rain"/></svg><span class="lbl">Rain</span>
+        </button>
+        <button type="button" class="wbtn" data-weather="heavyRain" aria-label="Heavy rain" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-heavy"/></svg><span class="lbl">Heavy</span>
+        </button>
+        <button type="button" class="wbtn" data-weather="snow" aria-label="Snow" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-snow"/></svg><span class="lbl">Snow</span>
+        </button>
+        <button type="button" class="wbtn" data-weather="thunderstorm" aria-label="Thunderstorm" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-storm"/></svg><span class="lbl">Storm</span>
+        </button>
+        <button type="button" class="wbtn" data-weather="tornado" aria-label="Tornado" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-tornado"/></svg><span class="lbl">Tornado</span>
+        </button>
+      </div>
+
+      <button type="button" id="season-btn" class="season-btn" aria-label="Dry season. Switch season.">
+        <svg class="ico ico-dry" aria-hidden="true"><use href="#i-leaf"/></svg>
+        <svg class="ico ico-wet" aria-hidden="true"><use href="#i-drop"/></svg>
+        <span class="season-text">
+          <span id="season-label">Dry</span>
+          <span id="season-timer" class="timer">60s</span>
+        </span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- Classic scripts (no modules), so the page also works from file://. Load order matters. -->
+  <script src="js/core.js"></script>
+  <script src="js/season.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/ecology.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/lightning.js"></script>
+  <script src="js/tornado.js"></script>
+  <script src="js/animals/animal.js"></script>
+  <script src="js/animals/lion.js"></script>
+  <script src="js/animals/elephant.js"></script>
+  <script src="js/animals/leopard.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/landscape.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

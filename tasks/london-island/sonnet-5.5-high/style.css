@@ -1,0 +1,129 @@
+/* ==========================================================================
+ * style.css — full-viewport canvas + compact, embed-friendly HUD.
+ * Default (large) layout shows labels and the debug panel; the compact
+ * layout (<= 520 px wide OR <= 340 px tall, e.g. a 320×200 gallery iframe)
+ * collapses everything into small icon buttons and two tiny chips.
+ * ======================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #8ec9ff;
+  font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+
+#app { position: fixed; inset: 0; overflow: hidden; }
+
+#scene {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; cursor: grab; touch-action: none;
+}
+#scene.grabbing { cursor: grabbing; }
+
+/* ---- atmosphere overlays ------------------------------------------------ */
+.fx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s linear; }
+.fx-warm { background: radial-gradient(ellipse at 88% -5%, rgba(255, 214, 120, .55), rgba(255, 160, 60, .12) 45%, rgba(255, 160, 60, 0) 70%); mix-blend-mode: screen; }
+.fx-cold { box-shadow: inset 0 0 90px 12px rgba(170, 205, 255, .5); background: linear-gradient(to bottom, rgba(200, 225, 255, .10), rgba(200, 225, 255, 0) 40%); }
+.fx-mist { background: linear-gradient(to top, rgba(236, 246, 240, .75), rgba(236, 246, 240, 0) 58%); }
+
+/* ---- top bar -------------------------------------------------------------- */
+#timeline {
+  position: absolute; left: 0; right: 0; top: 0; height: 3px; display: flex; gap: 2px;
+  pointer-events: none; z-index: 3;
+}
+#timeline i { flex: 1; background: rgba(255, 255, 255, .25); }
+#timeline b { display: block; height: 100%; width: 0; }
+#timeline i:nth-child(1) b { background: #ff9ec4; }
+#timeline i:nth-child(2) b { background: #ffd23f; }
+#timeline i:nth-child(3) b { background: #ff7a2f; }
+#timeline i:nth-child(4) b { background: #bfe4ff; }
+
+#hud {
+  position: absolute; left: 0; right: 0; top: 6px; padding: 0 8px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+  pointer-events: none; z-index: 2;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 10px; border-radius: 14px;
+  font-size: 13px; font-weight: 600; letter-spacing: .2px; color: #fff; white-space: nowrap;
+  background: rgba(14, 26, 54, .42); border: 1px solid rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+#stats { font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+#debug {
+  position: absolute; right: 8px; top: 42px; margin: 0; z-index: 2; pointer-events: none;
+  padding: 8px 10px; border-radius: 10px; min-width: 190px;
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e8f4ff;
+  background: rgba(10, 18, 40, .5); border: 1px solid rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); white-space: pre;
+}
+
+/* ---- hint ------------------------------------------------------------------ */
+#hint {
+  position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 2;
+  padding: 5px 12px; border-radius: 12px; font-size: 12px; color: #fff; white-space: nowrap;
+  background: rgba(14, 26, 54, .45); border: 1px solid rgba(255, 255, 255, .2);
+  pointer-events: none; transition: opacity .8s ease; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+}
+#hint.gone { opacity: 0; }
+#hint .short { display: none; }
+
+/* ---- control bar -------------------------------------------------------------- */
+#controls {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3;
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px; max-width: calc(100% - 12px);
+  border-radius: 24px; background: rgba(14, 26, 54, .5); border: 1px solid rgba(255, 255, 255, .25);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .25);
+}
+#controls button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 38px; height: 38px; padding: 0 10px; border-radius: 19px;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .12); color: #fff;
+  font: inherit; font-size: 18px; line-height: 1; cursor: pointer; touch-action: manipulation;
+  transition: background .15s, transform .1s, border-color .15s;
+}
+#controls button .lbl { font-size: 12px; font-weight: 600; }
+#controls button:hover { background: rgba(255, 255, 255, .26); }
+#controls button:active { transform: scale(.92); }
+#controls button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 1px; }
+#controls button.on { background: rgba(255, 224, 138, .38); border-color: rgba(255, 224, 138, .9); }
+#controls .sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .3); margin: 0 2px; }
+
+/* ---- loading / error ------------------------------------------------------------ */
+#loading, #fail {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 16px; color: #fff; font-size: 15px; font-weight: 600; z-index: 10;
+  background: linear-gradient(#5aa6f0, #bfe2ff); transition: opacity .5s ease;
+}
+#loading.gone { opacity: 0; pointer-events: none; }
+#fail { background: #243b63; }
+
+/* ---- medium screens: icon only season buttons ---------------------------------------- */
+@media (max-width: 760px) {
+  #controls button .lbl { display: none; }
+  #controls button { min-width: 36px; padding: 0 8px; }
+}
+
+/* ---- compact / embedded preview (e.g. 320×200 iframe) ------------------------------------ */
+@media (max-width: 520px), (max-height: 340px) {
+  #hud { top: 5px; padding: 0 5px; }
+  .chip { font-size: 10px; padding: 2px 6px; gap: 5px; border-radius: 10px; }
+  #stats { font-size: 9px; }
+  #debug { display: none; }
+  #hint { bottom: 40px; font-size: 9px; padding: 2px 8px; }
+  #hint .long { display: none; }
+  #hint .short { display: inline; }
+  #controls { bottom: 5px; gap: 3px; padding: 3px 6px; border-radius: 16px; }
+  #controls button { min-width: 26px; height: 26px; padding: 0; font-size: 14px; border-radius: 13px; }
+  #controls .sep { height: 16px; margin: 0 1px; }
+}
+@media (max-height: 340px) and (min-width: 521px) {
+  #hint { display: none; }
+}

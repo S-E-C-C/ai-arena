@@ -1,0 +1,352 @@
+/* ============================================================================
+ * style.css — chrome for the savannah canvas.
+ * Everything is sized so the whole UI stays usable (and never overlaps the
+ * stage content) down to a 320 x 200 / 16:10 iframe preview.
+ * ==========================================================================*/
+:root {
+  --ink: #f4efe2;
+  --panel: rgba(12, 16, 22, 0.44);
+  --panel-solid: rgba(10, 14, 20, 0.72);
+  --edge: rgba(255, 255, 255, 0.16);
+  --accent: #ffc247;
+  --accent-wet: #5fd3a6;
+  --btn: 30px;
+  --gap: 5px;
+  --pad: 6px;
+  --radius: 9px;
+  --font: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0e1116;
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------- HUD */
+#hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  /* HUD (left) + debug panel (right) widths always sum under 100% */
+  max-width: 46%;
+  padding: 3px 8px 3px 7px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(7px) saturate(1.1);
+  -webkit-backdrop-filter: blur(7px) saturate(1.1);
+  font-size: var(--font);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.25s;
+}
+
+#hud .sep {
+  width: 1px;
+  height: 0.85em;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+#hud-season {
+  font-size: 0.86em;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--accent);
+}
+body[data-season="wet"] #hud-season { color: var(--accent-wet); }
+
+#hud-bar-wrap {
+  position: relative;
+  display: inline-block;
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+#hud-bar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--accent);
+  transition: background 0.5s;
+}
+body[data-season="wet"] #hud-bar { background: var(--accent-wet); }
+
+/* ---------------------------------------------------------------- debug */
+#debug {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  max-width: 44%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--edge);
+  font: 500 10.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: #d9f2ff;
+  white-space: nowrap;
+  overflow: hidden;
+  display: none;
+  pointer-events: none;
+  z-index: 5;
+}
+#debug.show { display: block; }
+#debug b { color: var(--accent); }
+
+/* ---------------------------------------------------------- title card */
+#title-card {
+  position: absolute;
+  left: 8px;
+  bottom: calc(var(--btn) + var(--pad) * 2 + 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* kept narrow so it can never reach the centred toast */
+  max-width: 32%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(244, 239, 226, 0.82);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.25s;
+}
+#title-card strong {
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  color: #fff;
+}
+#title-card .keys { opacity: 0.65; font-size: 10px; }
+
+/* ---------------------------------------------------------------- toast */
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--btn) + var(--pad) * 2 + 8px);
+  transform: translate(-50%, 6px);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  border: 1px solid var(--edge);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 6;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------------------------------------- controls */
+#controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--gap) * 2);
+  padding: var(--pad) calc(var(--pad) + 2px);
+  background: linear-gradient(to top, rgba(6, 9, 14, 0.62), rgba(6, 9, 14, 0.22) 62%, rgba(6, 9, 14, 0));
+  transition: opacity 0.25s;
+}
+
+#controls .group {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.btn {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: var(--btn);
+  height: var(--btn);
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, transform 0.12s, border-color 0.18s, box-shadow 0.18s;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.btn svg {
+  width: 64%;
+  height: 64%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+.btn svg .fill { fill: currentColor; stroke-width: 1; }
+.btn svg .dots { stroke-width: 2.4; }
+.btn em {
+  display: none;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+  padding-right: 3px;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.34); }
+.btn:active { transform: translateY(1px) scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn.active {
+  background: linear-gradient(180deg, #ffd97a, #ffb02e);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #30210a;
+  box-shadow: 0 0 0 1px rgba(255, 196, 71, 0.45), 0 3px 12px rgba(255, 170, 40, 0.3);
+}
+.btn.on {
+  background: rgba(95, 211, 166, 0.26);
+  border-color: rgba(95, 211, 166, 0.6);
+  color: #d7fff0;
+}
+.btn.locked { opacity: 0.4; }
+.btn.locked::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 50%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: rgba(255, 120, 120, 0.85);
+  transform: rotate(-32deg);
+}
+
+/* season button carries a text label at every size — it is the one control
+   whose current value must always be readable */
+#btn-season {
+  width: auto;
+  min-width: var(--btn);
+  padding: 0 7px 0 5px;
+  gap: 3px;
+}
+#btn-season svg { width: 17px; height: 17px; }
+#btn-season em {
+  display: inline;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding-right: 1px;
+}
+#btn-season[data-season="dry"] { color: #ffd98a; border-color: rgba(255, 196, 71, 0.45); background: rgba(255, 184, 70, 0.16); }
+#btn-season[data-season="wet"] { color: #a8f0d4; border-color: rgba(95, 211, 166, 0.5); background: rgba(95, 211, 166, 0.16); }
+#btn-season[data-season="dry"] .ico-wet,
+#btn-season[data-season="wet"] .ico-dry { display: none; }
+
+/* -------------------------------------------------- responsive tiers ---- */
+/* lg (default): full labels on the weather row */
+body[data-size="lg"] { --btn: 32px; --font: 13px; }
+body[data-size="lg"] .btn[data-weather] { width: auto; padding: 0 9px 0 7px; }
+body[data-size="lg"] .btn[data-weather] em { display: inline; }
+body[data-size="lg"] .btn[data-weather] svg { width: 18px; height: 18px; }
+
+/* md: icons only, comfortable hit targets */
+body[data-size="md"] { --btn: 30px; --font: 12px; }
+
+/* sm: tighter, no title card */
+body[data-size="sm"] {
+  --btn: 27px;
+  --gap: 4px;
+  --pad: 4px;
+  --radius: 8px;
+  --font: 11px;
+}
+body[data-size="sm"] #title-card { display: none; }
+body[data-size="sm"] #debug { font-size: 9.5px; max-width: 46%; }
+
+/* xs — the 320x200 embed target.
+   Icons only, 24px targets, pause button folded away (P still works),
+   HUD shrunk to a single short chip, debug panel compact. */
+body[data-size="xs"] {
+  --btn: 24px;
+  --gap: 3px;
+  --pad: 3px;
+  --radius: 7px;
+  --font: 9.5px;
+}
+body[data-size="xs"] #title-card { display: none; }
+body[data-size="xs"] #controls { gap: 7px; padding: 3px 4px; }
+/* HUD 50% + debug 46% + gutters: the two chips can never overlap */
+body[data-size="xs"] #hud { top: 4px; left: 4px; gap: 4px; padding: 2px 6px; max-width: 50%; }
+body[data-size="xs"] #hud-bar-wrap { width: 18px; height: 2.5px; }
+body[data-size="xs"] #btn-pause { display: none; }
+body[data-size="xs"] #btn-season { padding: 0 5px 0 4px; }
+body[data-size="xs"] #btn-season svg { width: 13px; height: 13px; }
+body[data-size="xs"] #btn-season em { font-size: 8.5px; letter-spacing: 0.4px; }
+body[data-size="xs"] #toast { bottom: calc(var(--btn) + 10px); font-size: 10px; padding: 3px 8px; }
+body[data-size="xs"] #debug {
+  top: 3px; right: 3px; max-width: 46%; padding: 3px 5px;
+  font-size: 8px; line-height: 1.45;
+}
+
+/* H key: clear the stage completely */
+body.hide-ui #controls,
+body.hide-ui #hud,
+body.hide-ui #debug,
+body.hide-ui #title-card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, #toast, #hud { transition: none; }
+}

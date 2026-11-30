@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A cartoon floating London island — Big Ben, London Eye, Tower Bridge — with four seasons of weather and a 15-second day/night cycle. Built with Three.js.">
+  <meta name="theme-color" content="#0b1630">
+  <title>Floating London Island · 四季浮空倫敦島</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app">
+
+    <!-- ===================== 3D stage (canvas + HUD overlays) ===================== -->
+    <main id="stage" class="stage">
+      <canvas id="scene" tabindex="0" role="img" aria-label="Interactive 3D floating London island. Drag left or right to rotate the view."></canvas>
+
+      <div id="topbar" class="topbar">
+        <div id="status" class="chip status" aria-live="polite">
+          <span id="st-icon" class="st-icon">🌸</span>
+          <span id="st-name" class="st-name">Spring 春</span>
+          <span class="sep">·</span>
+          <span id="st-clock" class="st-clock">09:00</span>
+          <span id="st-phase" class="st-phase" title="">☀️</span>
+        </div>
+        <div id="debug" class="chip debug" hidden></div>
+      </div>
+
+      <div id="hint" class="hint" aria-hidden="true"><span class="hint-icon">⟷</span><span class="hint-text">拖曳旋轉 · Drag to orbit</span></div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <div id="loader" class="loader" role="status">
+        <div class="loader-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="loader-title">Floating London</div>
+          <div class="loader-sub">Building the island… 正在建造浮空島</div>
+        </div>
+      </div>
+
+      <div id="fatal" class="fatal" hidden>
+        <div class="fatal-card">
+          <div class="fatal-title">Something went wrong</div>
+          <div class="fatal-detail"></div>
+        </div>
+      </div>
+      <noscript><div class="fatal"><div class="fatal-card"><div class="fatal-title">JavaScript is required</div></div></div></noscript>
+    </main>
+
+    <!-- ===================== controls (overlay on big screens, docked bar in tiny embeds) ===================== -->
+    <nav id="toolbar" class="toolbar" aria-label="Scene controls">
+      <div class="group" role="group" aria-label="Season · 季節">
+        <button class="btn season" data-season="0" aria-pressed="false" title="Spring 春 — misty &amp; humid (1)" aria-label="Spring">🌸</button>
+        <button class="btn season" data-season="1" aria-pressed="false" title="Summer 夏 — hot &amp; sunny (2)" aria-label="Summer">☀️</button>
+        <button class="btn season" data-season="2" aria-pressed="false" title="Autumn 秋 — falling maple leaves (3)" aria-label="Autumn">🍁</button>
+        <button class="btn season" data-season="3" aria-pressed="false" title="Winter 冬 — snow (4)" aria-label="Winter">❄️</button>
+      </div>
+      <div class="group" role="group" aria-label="Time · 時間">
+        <button id="btn-pause" class="btn" title="Pause day cycle · 暫停 (Space)" aria-label="Pause or resume the day cycle">⏸</button>
+        <button id="btn-time" class="btn" title="Jump: dawn → noon → dusk → night (T)" aria-label="Jump to next time of day">🌓</button>
+      </div>
+      <div class="group" role="group" aria-label="Options · 選項">
+        <button id="btn-sound" class="btn" aria-pressed="false" title="Sound · 音效 (M)" aria-label="Toggle sound">🔇</button>
+        <button id="btn-menu" class="btn" aria-expanded="false" aria-controls="drawer" title="Settings · 設定 (S)" aria-label="Open settings">⚙️</button>
+      </div>
+    </nav>
+
+    <!-- ===================== settings drawer ===================== -->
+    <aside id="drawer" class="drawer" hidden aria-label="Settings">
+      <h2><span>🕰️ Floating London · 設定</span><button id="dr-close" class="btn mini" aria-label="Close settings">✕</button></h2>
+
+      <div class="row"><label for="dr-auto">↻ Auto seasons · 自動換季 <small>(32 s each)</small></label><input id="dr-auto" type="checkbox" checked></div>
+
+      <div class="block">
+        <div class="row tight"><label for="dr-time">Time of day · 時間</label><span id="dr-time-label" class="val">09:00</span></div>
+        <input id="dr-time" type="range" min="0" max="999" value="120" aria-label="Time of day">
+        <div class="row"><label for="dr-pause">⏸ Pause day cycle · 暫停日夜</label><input id="dr-pause" type="checkbox"></div>
+      </div>
+
+      <div class="row"><label for="dr-rotate">⟳ Auto-rotate camera · 自動旋轉</label><input id="dr-rotate" type="checkbox" checked></div>
+      <div class="row"><label for="dr-sound">🔊 Sound · 音效</label><input id="dr-sound" type="checkbox"></div>
+      <div class="row"><label for="dr-debug">📈 FPS / particles · 偵錯資訊</label><input id="dr-debug" type="checkbox"></div>
+      <div class="row">
+        <label for="dr-quality">Quality · 畫質</label>
+        <select id="dr-quality">
+          <option value="auto" selected>Auto 自動</option>
+          <option value="high">High 高</option>
+          <option value="medium">Medium 中</option>
+          <option value="low">Low 低</option>
+        </select>
+      </div>
+      <div class="row"><button id="dr-reset" class="pill">⟲ Reset camera · 重設視角</button></div>
+
+      <p class="keys">
+        <b>Drag</b> orbit · <b>Wheel / pinch</b> zoom · <b>← →</b> rotate · <b>1–4</b> season · <b>0</b> auto ·
+        <b>Space</b> pause · <b>T</b> time · <b>M</b> sound · <b>D</b> debug · <b>H</b> hide HUD
+      </p>
+    </aside>
+  </div>
+
+  <!-- Three.js r149 (classic build → also works when index.html is opened straight from disk).
+       jsDelivr first, then unpkg, then cdnjs as synchronous fallbacks. -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>');</script>
+  <script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js"><\/script>');</script>
+
+  <!-- application modules (classic scripts, order = dependency order) -->
+  <script src="src/core.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/toolkit.js"></script>
+  <script src="src/island.js"></script>
+  <script src="src/river.js"></script>
+  <script src="src/bigben.js"></script>
+  <script src="src/landmarks.js"></script>
+  <script src="src/town.js"></script>
+  <script src="src/nature.js"></script>
+  <script src="src/sky.js"></script>
+  <script src="src/daynight.js"></script>
+  <script src="src/weather.js"></script>
+  <script src="src/controls.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

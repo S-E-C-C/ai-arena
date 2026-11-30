@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="Cartoon floating Tokyo island with maple leaves and a 15-second day/night cycle (Three.js).">
+  <title>Floating Tokyo Island · 浮空東京島</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" tabindex="0" aria-label="3D floating Tokyo island. Drag left or right to rotate."></canvas>
+
+    <div id="hud">
+      <!-- time-of-day chip (top-left) -->
+      <div id="chip" title="Time of day">
+        <i id="chipDot"></i><b id="chipTime">12:00</b><span id="chipLabel">Day</span>
+      </div>
+
+      <!-- full-size only: title -->
+      <div id="title">
+        <h1>浮空東京島 <small>Floating Tokyo Island</small></h1>
+      </div>
+
+      <!-- FPS / particles (toggle with D or the i button) -->
+      <pre id="debug" hidden></pre>
+
+      <!-- controls: right column when tiny, bottom row when roomy -->
+      <div id="controls" role="toolbar" aria-label="Controls">
+        <button id="btnPause" type="button" title="Pause / resume day-night (Space)" aria-label="Pause or resume day night cycle">❚❚</button>
+        <button id="btnSpeed" type="button" title="Cycle speed (+ / -)" aria-label="Change cycle speed">1×</button>
+        <button id="btnSound" type="button" class="off" title="Ambient sound (M)" aria-label="Toggle ambient sound"><span class="ico">♪</span></button>
+        <button id="btnDebug" type="button" title="FPS / particle info (D)" aria-label="Toggle debug info">i</button>
+      </div>
+
+      <div id="dragHint">↔ 拖曳旋轉 · drag to rotate</div>
+      <div id="keys">Drag ← → rotate · Wheel zoom · Space pause · + / − speed · 1-4 jump · M sound · D debug</div>
+
+      <!-- day/night progress, click or drag to scrub -->
+      <div id="progress" title="Time of day (click / drag to scrub)"><div class="bar"><i id="marker"></i></div></div>
+    </div>
+
+    <div id="fallback" hidden><p></p></div>
+  </div>
+
+  <!-- Three.js r147 (classic build => also works from file://). Fallbacks: unpkg, then local vendor copy. -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.147.0/build/three.min.js"><\/script>');</script>
+  <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
+
+  <script src="utils.js"></script>
+  <script src="landmarks.js"></script>
+  <script src="island.js"></script>
+  <script src="leaves.js"></script>
+  <script src="environment.js"></script>
+  <script src="daynight.js"></script>
+  <script src="audio.js"></script>
+  <script src="camera.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

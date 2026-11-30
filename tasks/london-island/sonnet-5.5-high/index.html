@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Floating London Island · Four Seasons</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Floating London island – drag left/right to rotate"></canvas>
+
+    <!-- CSS atmosphere layers (opacity driven by the weather system) -->
+    <div class="fx fx-warm"></div>
+    <div class="fx fx-cold"></div>
+    <div class="fx fx-mist"></div>
+
+    <!-- progress of the four seasons (thin bar at the very top) -->
+    <div id="timeline" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+
+    <header id="hud">
+      <div id="status" class="chip"><span id="seasonLabel">🌸 Spring 春</span><span id="todLabel">☀️ 12:00</span></div>
+      <div id="stats" class="chip">-- fps</div>
+    </header>
+    <pre id="debug" hidden></pre>
+
+    <div id="hint"><span class="long">↔ Drag to rotate · 1-4 season · T time · Space pause · M sound</span><span class="short">↔ drag</span></div>
+
+    <nav id="controls" aria-label="Controls">
+      <button data-season="0" title="Spring 春 (1)" aria-label="Spring"><span class="ico">🌸</span><span class="lbl">Spring</span></button>
+      <button data-season="1" title="Summer 夏 (2)" aria-label="Summer"><span class="ico">☀️</span><span class="lbl">Summer</span></button>
+      <button data-season="2" title="Autumn 秋 (3)" aria-label="Autumn"><span class="ico">🍁</span><span class="lbl">Autumn</span></button>
+      <button data-season="3" title="Winter 冬 (4)" aria-label="Winter"><span class="ico">❄️</span><span class="lbl">Winter</span></button>
+      <span class="sep"></span>
+      <button id="btnTime" title="Skip to next time of day (T)" aria-label="Next time of day">🌇</button>
+      <button id="btnPause" title="Pause / resume time (Space)" aria-label="Pause">⏸️</button>
+      <button id="btnSound" title="Ambient sound (M)" aria-label="Sound">🔇</button>
+      <button id="btnDebug" title="Debug info (H)" aria-label="Debug info">📊</button>
+    </nav>
+
+    <div id="loading">Loading London…</div>
+    <div id="fail" hidden></div>
+  </div>
+
+  <!-- Three.js r149 (classic global build). Falls back to a second CDN if the first fails. -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>')</script>
+
+  <script src="js/utils.js"></script>
+  <script src="js/lamprig.js"></script>
+  <script src="js/materials.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/landmarks.js"></script>
+  <script src="js/bigben.js"></script>
+  <script src="js/environment.js"></script>
+  <script src="js/daynight.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

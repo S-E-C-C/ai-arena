@@ -1,0 +1,225 @@
+/* =============================================================================
+ * style.css — 版面與 HUD
+ *  - 版面：上方 .stage（3D 畫布）+ 下方 .controls（控制列），兩者是 flex 的兩個區塊，
+ *          因此控制列「不會」蓋住島。畫布永遠填滿 .stage 的剩餘高度。
+ *  - 嵌入預覽（320×200、16:10）：媒體查詢 (max-width: 480px) 或 (max-height: 300px)
+ *    時，隱藏文字標籤與提示，只保留圖示按鈕；按鈕最小觸控尺寸 ≥ 30px。
+ *  - 所有容器都用 min-width: 0 / min-height: 0，避免 flex 子元素撐破版面。
+ * ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1530;
+  font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+  color: #e8f0ff;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+@supports (height: 100dvh) {
+  .app { height: 100dvh; }
+}
+
+/* ------------------------------------------------------------ 3D 場景區 */
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(#7fb8ea 0%, #cfeaff 60%, #f6e6d4 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;          /* 觸控拖曳時不捲動頁面 */
+  cursor: grab;
+  outline: none;
+}
+#scene:active { cursor: grabbing; }
+
+/* 左上角的狀態標籤（季節 / 時段） */
+.overlay-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 56px;                 /* 留出右側空間，避免與除錯按鈕重疊（按鈕在控制列，此為保險） */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+.chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 20, 45, 0.55);
+  color: #ffffff;
+  font: 600 12px/1.25 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* 右上角的操作提示：幾秒後淡出 */
+.hint {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 20, 45, 0.5);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.8s ease;
+}
+.hint.faded { opacity: 0; }
+
+/* 除錯資訊面板（預設隱藏，按 ⓘ 或 I 鍵開啟） */
+.info-panel {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: 60%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(8, 14, 32, 0.8);
+  color: #e6f0ff;
+  font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  pointer-events: none;
+  z-index: 3;
+}
+.info-panel[hidden] { display: none; }
+.info-title { font-weight: 700; margin-bottom: 4px; color: #ffd166; }
+.info-panel pre { margin: 0; font: inherit; white-space: pre; overflow: hidden; }
+
+/* 載入 / 錯誤遮罩 */
+.loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#1d3b73, #6a86c4);
+  z-index: 5;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+.loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  max-width: 90%;
+  text-align: center;
+  font-size: 14px;
+}
+.loader-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffd166;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+.loader.error .loader-spinner { display: none; }
+.loader.error .loader-text { color: #ffd6d6; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------ 控制列 */
+.controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  min-height: 44px;
+  background: rgba(10, 18, 40, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 4;
+}
+
+.btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.btn {
+  min-width: 36px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #dfe9ff;
+  font: 600 13px/1 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.12); }
+.btn:active { transform: scale(0.96); }
+.btn.active,
+.btn[aria-pressed="true"] {
+  background: #ffd166;
+  color: #1b2440;
+}
+.btn:focus-visible {
+  outline: 2px solid #9ad7ff;
+  outline-offset: 2px;
+}
+.btn .icon { font-size: 15px; line-height: 1; }
+
+/* ------------------------------------------------------------ 小尺寸（嵌入預覽） */
+@media (max-width: 480px), (max-height: 300px) {
+  .overlay-top,
+  .hint { display: none; }
+  .controls { gap: 6px; padding: 4px 6px; min-height: 0; }
+  .btn-group { gap: 2px; padding: 2px; }
+  .btn { min-width: 32px; height: 30px; padding: 0 5px; gap: 0; }
+  .btn .label { display: none; }
+  .btn .icon { font-size: 14px; }
+  .info-panel { font-size: 9px; padding: 4px 6px; right: 4px; bottom: 4px; }
+}
+
+@media (max-width: 360px) {
+  .controls { gap: 4px; }
+  .btn-group { gap: 1px; }
+  .btn { min-width: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-spinner { animation-duration: 3s; }
+  .hint { transition: none; }
+}

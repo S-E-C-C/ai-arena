@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>倫敦浮空島 · London Floating Island — 四季與日夜循環</title>
+  <meta name="description" content="Three.js 卡通風格浮空島：大笨鐘、倫敦眼、倫敦塔橋，四季天氣與 15 秒日夜循環。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- 3D 場景區：canvas 只佔這個區塊，控制列在下方獨立區域，兩者永不重疊 -->
+    <main class="stage" id="stage">
+      <canvas id="scene" role="img" aria-label="卡通風格浮空島，可左右拖曳旋轉視角"></canvas>
+
+      <div class="overlay-top">
+        <span class="chip" id="chip-season">🌸 Spring</span>
+        <span class="chip" id="chip-time">🌅 Dawn · 黎明</span>
+      </div>
+
+      <div class="hint" id="hint">拖曳旋轉 · Drag to rotate</div>
+
+      <aside class="info-panel" id="info-panel" hidden>
+        <div class="info-title">Debug · 除錯資訊</div>
+        <pre id="info-text">—</pre>
+      </aside>
+
+      <div class="loader" id="loader">
+        <div class="loader-card">
+          <div class="loader-spinner" aria-hidden="true"></div>
+          <div class="loader-text">載入中… Loading London Island</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 控制列：獨立於場景之外（不覆蓋島）。小尺寸時文字隱藏，只留圖示 -->
+    <nav class="controls" id="controls" aria-label="控制列 Controls">
+      <div class="btn-group" role="group" aria-label="季節 Season">
+        <button type="button" class="btn season-btn" data-season="0" title="春 Spring · 霧與花 (1)">
+          <span class="icon" aria-hidden="true">🌸</span><span class="label">春</span>
+        </button>
+        <button type="button" class="btn season-btn" data-season="1" title="夏 Summer · 晴朗炎熱 (2)">
+          <span class="icon" aria-hidden="true">☀️</span><span class="label">夏</span>
+        </button>
+        <button type="button" class="btn season-btn" data-season="2" title="秋 Autumn · 楓葉飄落 (3)">
+          <span class="icon" aria-hidden="true">🍂</span><span class="label">秋</span>
+        </button>
+        <button type="button" class="btn season-btn" data-season="3" title="冬 Winter · 大雪 (4)">
+          <span class="icon" aria-hidden="true">❄️</span><span class="label">冬</span>
+        </button>
+      </div>
+      <div class="btn-group" role="group" aria-label="時間與設定 Time and settings">
+        <button type="button" class="btn" id="btn-pause" title="暫停 Pause (Space)" aria-pressed="false">⏸</button>
+        <button type="button" class="btn" id="btn-daynight" title="跳到夜晚 Night (N)">🌙</button>
+        <button type="button" class="btn" id="btn-sound" title="環境音效 Sound (M)" aria-pressed="false">🔈</button>
+        <button type="button" class="btn" id="btn-info" title="除錯資訊 Debug (I)" aria-pressed="false">ⓘ</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Three.js r134（classic 版本，可直接以 file:// 開啟）。CDN 失敗時依序改用備援來源。 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script>if (!window.THREE) document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"><\/script>');</script>
+  <script>if (!window.THREE) document.write('<script src="https://unpkg.com/three@0.134.0/build/three.min.js"><\/script>');</script>
+
+  <!-- 應用程式模組（順序很重要：後面的檔案會使用前面定義的全域名稱） -->
+  <script src="js/core.js"></script>
+  <script src="js/daynight.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/landmarks.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>African Savannah — Living Ecosystem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Procedural 2D African savannah ecosystem: lions, elephants and leopards under six weather systems and two seasons. Vanilla HTML + CSS + Canvas 2D.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- ============ the whole scene lives in one Canvas 2D context ============ -->
+  <canvas id="scene" width="960" height="600" role="img"
+          aria-label="Animated African savannah with lions, elephants and leopards reacting to weather and seasons"></canvas>
+
+  <!-- ============ top HUD: corners only, never over the scene centre ============ -->
+  <div id="hudTop">
+    <button id="statsChip" class="chip" type="button" aria-expanded="false" aria-controls="panel"
+            title="Toggle info panel (I)">
+      <span class="pulse" aria-hidden="true"></span>
+      <span id="fpsVal">60</span><span class="unit">fps</span>
+    </button>
+
+    <div class="topRight">
+      <button id="popBtn" class="chip icon" type="button" title="Open full view in a new tab" aria-label="Open full view in a new tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+          <path d="M14 4h6v6M20 4l-8.5 8.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ expandable info / debug panel (closed by default) ============ -->
+  <section id="panel" hidden aria-label="Simulation statistics">
+    <header><span>Savannah telemetry</span></header>
+    <div id="panelBody"></div>
+  </section>
+
+  <!-- ============ bottom dock: weather radio group + season toggle ============ -->
+  <div id="dock">
+    <div id="controls">
+      <div id="weatherBar" role="radiogroup" aria-label="Weather"></div>
+      <span class="divider" aria-hidden="true"></span>
+      <button id="seasonChip" class="season" type="button" title="Toggle season (S) — auto-rotates every 60 s">
+        <svg class="ring" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="track" cx="12" cy="12" r="9"></circle>
+          <circle id="seasonRing" class="prog" cx="12" cy="12" r="9"></circle>
+        </svg>
+        <span id="seasonLabel">DRY</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="nojs">This simulation needs JavaScript (Canvas 2D) to run.</p>
+  </noscript>
+</div>
+
+<!-- load order matters: each file augments the window.SAV namespace -->
+<script src="core.js"></script>
+<script src="environment.js"></script>
+<script src="weather.js"></script>
+<script src="animals.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+/* ==========================================================================
+   style.css  -  layout, control bar, HUD, debug overlay.
+   Layout = a flex column: [ stage (canvas, flex:1) ] [ control bar (fixed height) ].
+   The bar never overlaps the scene and every control shrinks with `flex: 1 1 0; min-width: 0`
+   so 8 buttons always fit - down to the 320 x 200 (16:10) gallery embed.
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bar-1: #2b2116;
+  --bar-2: #1b150f;
+  --fg: #f6eedf;
+  --line: rgba(255, 255, 255, .15);
+  --accent: #ffb43a;
+  --accent-ink: #1e1305;
+  --btn-h: 38px;
+  --ico: 20px;
+  --fs: 13px;
+}
+#app[data-season="wet"] { --accent: #4cc3ff; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #14100b;
+  color: var(--fg);
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ------------------------------------------------------------------ stage */
+#stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(#6aa9e0, #e9d7a8);
+  touch-action: manipulation;
+}
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* -------------------------------------------------------------------- HUD */
+#hud {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  pointer-events: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(22, 17, 12, .58);
+  border: 1px solid rgba(255, 255, 255, .2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
+.chip b { display: inline-block; font-weight: 700; }
+.chip i { font-style: normal; font-weight: 500; opacity: .8; font-variant-numeric: tabular-nums; }
+.chip .ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
+.pulse { animation: pulse .9s ease-out; }
+@keyframes pulse { 0% { transform: scale(1.4); color: var(--accent); } 100% { transform: scale(1); } }
+
+#debug {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 2;
+  margin: 0;
+  max-width: 56%;
+  padding: 6px 9px;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e2f7e2;
+  background: rgba(8, 8, 8, .6);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+#debug[hidden] { display: none; }
+
+#hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 3;
+  max-width: min(92%, 580px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(18, 14, 10, .74);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity .35s ease, transform .35s ease;
+  pointer-events: none;
+}
+#hint.show { opacity: 1; transform: translate(-50%, 0); }
+.nohud #hud, .nohud #debug { display: none; }
+
+/* ------------------------------------------------------------ control bar */
+#controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, var(--bar-1), var(--bar-2));
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.grp { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.sep { align-self: stretch; width: 1px; margin: 3px 2px; background: var(--line); flex: none; }
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--btn-h);
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .07);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background .15s, transform .1s, border-color .15s, box-shadow .15s;
+}
+.btn:hover { background: rgba(255, 255, 255, .15); }
+.btn:active { transform: translateY(1px) scale(.97); }
+.btn:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 1px; }
+.btn .ico { flex: none; width: var(--ico); height: var(--ico); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn .lbl { display: none; font-size: var(--fs); white-space: nowrap; }
+
+.btn[aria-checked="true"], .btn.on, .btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #ffc863, #f59d1a);
+  border-color: #ffd991;
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 1px rgba(255, 200, 100, .25), 0 2px 8px rgba(255, 160, 30, .25);
+}
+.btn.s-wet[aria-checked="true"] {
+  background: linear-gradient(180deg, #86d4ff, #3d9de2);
+  border-color: #b9e6ff;
+  box-shadow: 0 0 0 1px rgba(120, 200, 255, .25), 0 2px 8px rgba(60, 160, 255, .25);
+}
+.btn.tool:not(.on):not([aria-pressed="true"]) { opacity: .8; }
+
+/* how common this weather is in the current season */
+.dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #6ee07a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; }
+.btn[data-avail="some"] .dot { background: #f2c14e; }
+.btn[data-avail="rare"] .dot { background: #ef7b5a; }
+.btn[data-avail="none"] .dot { background: transparent; border: 1px solid rgba(255, 255, 255, .75); box-shadow: none; }
+
+/* seconds-to-next-season progress bar */
+.prog { position: absolute; left: 3px; right: 3px; bottom: -4px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+
+/* ------------------------------------------------------------ responsive */
+@media (min-width: 600px) and (min-height: 361px) {
+  .btn .ico { --ico: 21px; }
+  .grp.season .btn .lbl { display: inline; }
+}
+@media (min-width: 600px) and (min-height: 361px) and (max-width: 999px) {
+  .btn { padding: 0 10px; }
+}
+@media (min-width: 600px) and (max-width: 719px) and (min-height: 361px) {
+  .grp.tools { display: none; }                  /* not enough room for the secondary toggles yet */
+}
+@media (min-width: 1000px) and (min-height: 361px) {
+  .grp.weather .btn .lbl { display: inline; }    /* full labels once the bar is wide enough (6 labels + season + 3 tools) */
+  .btn { padding: 0 12px; }
+}
+@media (min-width: 1260px) and (min-height: 361px) {
+  .grp.tools .btn .lbl { display: inline; }
+}
+
+/* compact: small iframes / phones in landscape - every control shrinks to an icon and shares the width */
+@media (max-width: 599px), (max-height: 360px) {
+  :root { --btn-h: 30px; --ico: 17px; }
+  #controls { gap: 3px; padding: 3px 4px calc(3px + env(safe-area-inset-bottom, 0px)); }
+  .grp { gap: 2px; }
+  .grp.weather { flex: 6 1 0; }
+  .grp.season { flex: 2 1 0; }
+  .grp.tools { display: none; }
+  .sep { margin: 2px 0; }
+  .btn { flex: 1 1 0; padding: 0; border-radius: 7px; }
+  .dot { top: 2px; right: 2px; width: 4px; height: 4px; }
+  .prog { bottom: -3px; left: 2px; right: 2px; }
+  #hud { left: 4px; top: 4px; gap: 4px; }
+  .chip { height: 18px; padding: 0 6px; gap: 3px; font-size: 10px; }
+  .chip .ico { width: 11px; height: 11px; }
+  #debug { font-size: 9px; top: 4px; right: 4px; padding: 3px 5px; }
+  #hint { font-size: 10px; padding: 3px 8px; bottom: 4px; border-radius: 7px; }
+}
+@media (max-width: 340px) {
+  .chip.weather { display: none; }                /* keep the HUD tiny in a 320 px embed */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, #hint { transition: none; }
+  .pulse { animation: none; }
+}
