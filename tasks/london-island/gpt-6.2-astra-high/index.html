@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5eb" />
+    <title>London Island · The Floating Atlas</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="atlas" viewBox="0 0 46 44">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+          <path d="m3 24 10-5 6-1 6-3 13 5 5 5-8 6-6 1-7 8-5-6-6-2z" />
+          <path
+            d="m3 24 14 4 10-1 16-2M10 27l7 5 5 8 3-12m4 4 6-5M9 23l8-2m9 2 7-2M19 19V9l3-4 3 4v10m-7-9h8m-6-4 2-5 2 5"
+          />
+          <path d="m9 19 3-6 3 5m-9 3 3-5 3 5m18-4 3-7 3 7m-3-1v4m-19-3v4" />
+        </g>
+      </symbol>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M4 9h4l5-4v14l-5-4H4zM17 9c2 2 2 4 0 6m3-9c4 4 4 8 0 12" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></symbol>
+      <symbol id="leaf" viewBox="0 0 24 24">
+        <path d="M4 20c6-8 8-11 15-16M6 16C1 8 11 5 20 3c-1 12-5 18-14 13z" />
+      </symbol>
+      <symbol id="cloud" viewBox="0 0 24 24">
+        <path d="M5 16a4 4 0 0 1-.5-8 6 6 0 0 1 11.3-.6A4.4 4.4 0 1 1 19 16zM6 20h9" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+      </symbol>
+      <symbol id="rotate" viewBox="0 0 24 24"><path d="M5 8c4-4 14-2 15 2s-4 7-12 6M5 12l-3 4 5 3" /></symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z" />
+        <circle cx="12" cy="10" r="2.3" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7z" /></symbol>
+    </svg>
+    <header class="masthead">
+      <div class="brand">
+        <svg><use href="#atlas" /></svg><span class="brand-name">The Floating Atlas</span><span class="compact-brand">London Island</span>
+      </div>
+      <div class="header-tools">
+        <button id="soundBtn" aria-pressed="false" title="Toggle ambient sound (M)">
+          <svg class="icon"><use href="#mute" /></svg><span>Sound off</span></button
+        ><i></i
+        ><button id="fullBtn" aria-label="Enter full screen" title="Full screen">
+          <svg class="icon"><use href="#expand" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="study">
+        <div class="intro">
+          <div class="eyebrow plate"><span></span> FIELD PLATE Nº 001</div>
+          <h1>London<br /><em>Island</em></h1>
+          <div class="location">
+            <svg class="icon"><use href="#pin" /></svg> ENGLAND, UK
+          </div>
+          <p class="description">
+            A little London, adrift in the sky. Explore its landmarks through the turning of the seasons.
+          </p>
+          <div class="conditions">
+            <h2 class="eyebrow">Field conditions</h2>
+            <dl>
+              <div>
+                <dt>
+                  <svg class="icon"><use href="#leaf" /></svg>Season
+                </dt>
+                <dd id="seasonText">Spring</dd>
+              </div>
+              <div>
+                <dt>
+                  <svg class="icon"><use href="#cloud" /></svg>Weather
+                </dt>
+                <dd id="weatherText">Soft mist</dd>
+              </div>
+              <div>
+                <dt>
+                  <svg class="icon"><use href="#sun" /></svg>Daylight
+                </dt>
+                <dd>
+                  <button id="dayBtn" title="Change time of day (D)">
+                    <span id="dayText">Daytime</span> <span class="cycle-arrow">↻</span>
+                  </button>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div
+          class="viewport"
+          id="viewport"
+          aria-label="Animated floating London island. Drag or use left and right arrows to orbit."
+          tabindex="0"
+        >
+          <canvas id="map" aria-hidden="true"></canvas><canvas id="model" aria-hidden="true"></canvas
+          ><canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="scene-status"><b></b> LIVE SCENE</div>
+          <div class="scene-tools">
+            <button id="pauseBtn" title="Pause time (Space)" aria-label="Pause time" aria-pressed="false">
+              <svg class="icon"><use href="#pause" /></svg>
+            </button>
+          </div>
+          <div class="orientation" title="Orientation">
+            <span>N</span
+            ><svg id="compass" viewBox="0 0 52 52" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width=".8">
+                <circle cx="26" cy="26" r="16" />
+                <path d="M2 26h48M26 2v48M12 12l28 28m0-28L12 40" />
+              </g>
+              <path d="m26 2 5 24-5-3-5 3z" fill="#465343" />
+              <path d="m26 50 5-24-5 3-5-3z" fill="#f7f5e9" stroke="#465343" stroke-width="1" />
+            </svg>
+          </div>
+          <div class="drag-tip">
+            <svg class="icon"><use href="#rotate" /></svg> Drag to rotate
+          </div>
+        </div>
+      </section>
+      <section class="seasons" aria-label="Season selector">
+        <div class="section-head">
+          <h2>Season index</h2>
+          <span class="section-rule"></span
+          ><button id="autoBtn" aria-pressed="true" title="Toggle automatic season changes (A)">
+            <span class="switch"><b></b></span>Auto-cycle
+          </button>
+        </div>
+        <div class="season-grid" id="seasonGrid"></div>
+      </section>
+    </main>
+    <footer>
+      <span><i>✧</i> INTERACTIVE FIELD ATLAS</span><span>51°30′26″N &nbsp; 0°07′39″W</span>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>
