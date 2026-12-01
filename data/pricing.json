@@ -3567,6 +3567,27 @@
       "displayName": "Anthropic: Claude Opus 5",
       "context": 1000000,
       "note": "Standard rates ($5/$0.50/$25 per 1M in/cache-hit/out; full 1M context at standard pricing). Not modeled: cache writes ($6.25 5m / $10 1h), fast mode, Batch, US-only inference (1.1x)."
+    },
+    "claude-opus-5-5": {
+      "input": 4,
+      "output": 20,
+      "cachedInput": 0.2,
+      "source": "Anthropic official API pricing (platform.claude.com/docs/en/about-claude/pricing), standard rates",
+      "verifiedAt": "2026-11-30",
+      "displayName": "Anthropic: Claude Opus 5.5",
+      "context": 1000000,
+      "aliasFor": "anthropic/claude-opus-5.5",
+      "note": "Standard rates ($4/$0.20/$20 per 1M in/cache-hit/out; cache hits at 0.05x input; full 1M context at standard pricing). Not modeled: cache writes ($5 5m / $8 1h), fast mode, Batch, US-only inference (1.1x)."
+    },
+    "anthropic/claude-opus-5.5": {
+      "input": 4,
+      "output": 20,
+      "cachedInput": 0.2,
+      "source": "Anthropic official API pricing (platform.claude.com/docs/en/about-claude/pricing), standard rates",
+      "verifiedAt": "2026-11-30",
+      "displayName": "Anthropic: Claude Opus 5.5",
+      "context": 1000000,
+      "note": "Standard rates ($4/$0.20/$20 per 1M in/cache-hit/out; cache hits at 0.05x input; full 1M context at standard pricing). Not modeled: cache writes ($5 5m / $8 1h), fast mode, Batch, US-only inference (1.1x)."
     }
   }
 }

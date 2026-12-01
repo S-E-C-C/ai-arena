@@ -1,0 +1,267 @@
+/* =========================================================================
+   Floating London · Four Seasons — UI styles
+   The 3D canvas always fills the viewport; HUD elements are small floating
+   pills that shrink further for tiny iframe previews (320×200).
+   ========================================================================= */
+
+:root {
+  --ui-bg: rgba(255, 252, 245, 0.78);
+  --ui-bg-strong: rgba(255, 252, 245, 0.94);
+  --ui-fg: #2b2440;
+  --ui-dim: #6a6380;
+  --accent: #ff7a59;
+  --accent-2: #5aa9e6;
+  --btn: 36px;
+  --gap: 6px;
+  --fs: 13px;
+  --edge: 10px;
+  --radius: 999px;
+  --shadow: 0 4px 14px rgba(30, 20, 60, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #9fd3f5;
+  font-family: "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ui-fg);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;          /* we handle drag / pinch ourselves */
+  cursor: grab;
+}
+#stage.dragging { cursor: grabbing; }
+#stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+/* ---------- top HUD ---------- */
+.hud-top {
+  position: absolute;
+  top: var(--edge);
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;        /* only the pills themselves catch input */
+  z-index: 2;
+}
+
+.status {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 8px;
+  border-radius: 14px;
+  background: var(--ui-bg);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+  font-size: var(--fs);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  max-width: 60%;
+}
+.st-item { display: inline-flex; align-items: center; gap: 4px; }
+.ico { font-size: 1.15em; line-height: 1; }
+.clock { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; min-width: 3.1em; }
+
+.bars {
+  position: absolute;
+  left: 10px; right: 10px; bottom: 3px;
+  display: flex; gap: 4px;
+}
+.bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(43, 36, 64, 0.15);
+  overflow: hidden;
+}
+.bar i { display: block; height: 100%; width: 0%; border-radius: 3px; }
+.bar.day i { background: linear-gradient(90deg, #ffd25a, #ff8a5c, #5b5fc7, #ff9ec0); }
+.bar.season i { background: linear-gradient(90deg, #ff9ec0, #ffc94a, #f07a2a, #9fd8ff); }
+
+.debug {
+  pointer-events: none;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(20, 16, 40, 0.62);
+  color: #e9f3ff;
+  font: 11px/1.35 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  box-shadow: var(--shadow);
+  text-align: right;
+  white-space: nowrap;
+}
+.debug b { color: #ffe08a; }
+.debug .dim { opacity: 0.7; }
+.debug[hidden] { display: none; }
+
+/* ---------- hint ---------- */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--btn) + var(--edge) + 18px);
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  background: rgba(20, 16, 40, 0.45);
+  color: #fff;
+  font-size: calc(var(--fs) - 1px);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  white-space: nowrap;
+  z-index: 2;
+}
+.hint.gone { opacity: 0; }
+
+/* ---------- toolbar ---------- */
+.toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--edge);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 5px;
+  border-radius: var(--radius);
+  background: var(--ui-bg);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+  max-width: calc(100% - 8px);
+  z-index: 3;
+}
+.seg { display: flex; gap: var(--gap); }
+.divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 1px;
+  background: rgba(43, 36, 64, 0.2);
+}
+
+.tb {
+  flex: 0 0 auto;
+  width: var(--btn);
+  height: var(--btn);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ui-fg);
+  font: 700 calc(var(--btn) * 0.48) / 1 "Trebuchet MS", system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
+}
+.tb:hover { background: #fff; transform: translateY(-1px); }
+.tb:active { transform: scale(0.92); }
+.tb:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.tb.season[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 10px rgba(255, 122, 89, 0.45);
+}
+#btnSound[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-2); }
+#btnAuto[aria-pressed="false"] { box-shadow: inset 0 0 0 2px #c9a227; background: #fff6d6; }
+
+/* ---------- help drawer ---------- */
+.drawer {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--btn) + var(--edge) + 18px);
+  width: min(290px, calc(100% - 2 * var(--edge)));
+  max-height: calc(100% - var(--btn) - 2 * var(--edge) - 60px);
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--ui-bg-strong);
+  box-shadow: var(--shadow);
+  font-size: var(--fs);
+  z-index: 4;
+}
+.drawer[hidden] { display: none; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.drawer .x {
+  border: 0; background: transparent; cursor: pointer;
+  font-size: 1.1em; color: var(--ui-dim); padding: 2px 4px;
+}
+.drawer p { margin: 6px 0; }
+.drawer .small { color: var(--ui-dim); }
+.keys { margin: 6px 0; padding-left: 16px; }
+.keys li { margin: 3px 0; }
+kbd {
+  display: inline-block;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+  background: #fff;
+  border: 1px solid rgba(43, 36, 64, 0.2);
+  font: 0.85em ui-monospace, Menlo, Consolas, monospace;
+}
+.toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; margin-top: 4px; }
+
+/* ---------- fallback ---------- */
+.fallback {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  text-align: center; padding: 16px;
+  background: linear-gradient(#7fc4f2, #fbd3b0);
+  font-size: 15px; z-index: 10;
+}
+.fallback[hidden] { display: none; }
+
+/* =========================================================================
+   Compact mode — small embeds such as the 320×200 gallery iframe.
+   Labels collapse to icons, buttons shrink, debug is hidden by default.
+   ========================================================================= */
+@media (max-width: 640px), (max-height: 420px) {
+  :root { --btn: 30px; --gap: 4px; --fs: 12px; --edge: 7px; }
+  .status { gap: 7px; padding: 4px 9px 7px; }
+}
+
+@media (max-width: 420px), (max-height: 300px) {
+  :root { --btn: 26px; --gap: 3px; --fs: 11px; --edge: 5px; }
+  .status { gap: 6px; padding: 3px 8px 6px; border-radius: 10px; max-width: 55%; }
+  .status .lbl { display: none; }       /* season name → icon only */
+  .bars { left: 7px; right: 7px; bottom: 2px; }
+  .bar { height: 2px; }
+  .toolbar { padding: 3px; }
+  .divider { margin: 3px 0; }
+  .debug { font-size: 9px; padding: 3px 6px; border-radius: 7px; }
+  .drawer { padding: 7px 9px; font-size: 10.5px; border-radius: 10px; }
+  .drawer .small { display: none; }
+  .hint { bottom: calc(var(--btn) + var(--edge) + 12px); font-size: 10px; padding: 2px 9px; }
+}
+
+@media (max-height: 240px) {
+  .hint { display: none; }
+  .drawer { bottom: calc(var(--btn) + var(--edge) + 10px); max-height: calc(100% - var(--btn) - 2 * var(--edge) - 34px); }
+  .keys { margin: 3px 0; }
+  .keys li { margin: 1px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb, .hint { transition: none; }
+}

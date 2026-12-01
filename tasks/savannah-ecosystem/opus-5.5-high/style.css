@@ -1,0 +1,279 @@
+/* =====================================================================
+ * Savannah Ecosystem — UI styles
+ * Canvas fills the viewport; UI floats above it. Breakpoints shrink the
+ * control bar to icon-only 30px buttons so everything fits a 320×200
+ * iframe preview without overlapping or overflowing.
+ * ===================================================================== */
+:root {
+  --btn: 42px;
+  --gap: 6px;
+  --fs: 13px;
+  --ico: 18px;
+  --radius: 12px;
+  --glass: rgba(30, 22, 12, 0.55);
+  --glass-brd: rgba(255, 236, 200, 0.2);
+  --ink: #fbf3e2;
+  --accent-a: #f6cf72;
+  --accent-b: #d9952f;
+  --bar-space: 64px;
+}
+body[data-season="wet"] {
+  --accent-a: #a9e07a;
+  --accent-b: #4f9c3a;
+  --glass: rgba(14, 30, 20, 0.55);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1f1a12;
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app { position: fixed; inset: 0; overflow: hidden; }
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+
+/* ------------------------------ controls ------------------------------ */
+.controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 5px;
+  max-width: calc(100% - 8px);
+  background: var(--glass);
+  border: 1px solid var(--glass-brd);
+  border-radius: calc(var(--radius) + 4px);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  z-index: 5;
+  transition: background 1.2s;
+}
+.wgroup { display: flex; gap: var(--gap); }
+.sep { width: 1px; align-self: stretch; margin: 4px 1px; background: var(--glass-brd); }
+
+.controls button {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--btn);
+  min-width: var(--btn);
+  padding: 0 11px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, transform 0.12s, box-shadow 0.2s, opacity 0.2s;
+}
+.controls button:hover { background: rgba(255, 255, 255, 0.18); }
+.controls button:active { transform: scale(0.94); }
+.controls button:focus-visible { outline: 2px solid var(--accent-a); outline-offset: 2px; }
+.controls .ico { font-size: var(--ico); line-height: 1; }
+
+.wbtn[aria-checked="true"] {
+  background: linear-gradient(180deg, var(--accent-a), var(--accent-b));
+  color: #2a1a05;
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+/* weather not native to this season: still clickable (it switches season) */
+.wbtn.unavail { opacity: 0.6; }
+.wbtn.unavail::after {
+  content: "";
+  position: absolute;
+  top: 3px; right: 3px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #8fd0ff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+.sbtn { background: rgba(246, 207, 114, 0.22) !important; }
+.sbtn.wet { background: rgba(130, 210, 110, 0.25) !important; }
+.pbtn.on { background: rgba(255, 255, 255, 0.28) !important; }
+
+/* --------------------------------- HUD -------------------------------- */
+.hud {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  max-width: calc(100% - 16px);
+  background: var(--glass);
+  border: 1px solid var(--glass-brd);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  line-height: 1.15;
+  pointer-events: none;
+  z-index: 4;
+  transition: background 1.2s;
+}
+.hud-ico { font-size: 20px; }
+.hud-txt { display: flex; flex-direction: column; }
+.hud-txt b { font-weight: 700; letter-spacing: 0.02em; }
+.hud-sub { opacity: 0.85; font-size: 11px; }
+.hud-time { display: flex; align-items: center; gap: 6px; }
+.hud-bar {
+  display: block;
+  width: 54px; height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+.hud-bar i {
+  display: block;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.25s linear;
+}
+.hud-time em { font-style: normal; font-variant-numeric: tabular-nums; opacity: 0.9; min-width: 2.4em; }
+
+/* ------------------------------- debug -------------------------------- */
+.debug {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  margin: 0;
+  padding: 6px 8px;
+  max-width: min(360px, 48%);
+  max-height: calc(100% - var(--bar-space) - 16px);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.55);
+  color: #c9ffbf;
+  border-radius: 8px;
+  font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ------------------------------- toast -------------------------------- */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bar-space) + 4px);
+  transform: translate(-50%, 8px);
+  max-width: calc(100% - 24px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(20, 14, 6, 0.78);
+  color: var(--ink);
+  font-size: 12px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 6;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------- panel -------------------------------- */
+.panel {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: var(--bar-space);
+  width: min(300px, calc(100% - 16px));
+  max-height: calc(100% - var(--bar-space) - 12px);
+  overflow: auto;
+  padding: 10px 12px 12px;
+  background: rgba(28, 21, 12, 0.86);
+  border: 1px solid var(--glass-brd);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font-size: 12.5px;
+  z-index: 7;
+}
+.panel header { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; }
+.panel .x {
+  appearance: none; border: 0; background: rgba(255, 255, 255, 0.1); color: var(--ink);
+  width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px;
+}
+.panel h3 { margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+.panel dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+.panel dt { opacity: 0.75; }
+.panel dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.panel .sec { margin-top: 6px; }
+.panel .opts { display: grid; gap: 5px; }
+.panel label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.panel input { accent-color: var(--accent-b); width: 15px; height: 15px; margin: 0; }
+.panel .keys p { margin: 0; line-height: 1.7; opacity: 0.85; }
+kbd {
+  display: inline-block; min-width: 1.5em; padding: 0 4px; text-align: center;
+  border-radius: 4px; background: rgba(255, 255, 255, 0.14); font: 11px/1.5 ui-monospace, monospace;
+}
+
+/* ---------------------------- breakpoints ----------------------------- */
+/* medium: icon-only buttons */
+@media (max-width: 820px) {
+  .controls .lbl { display: none; }
+  .controls button { padding: 0; width: var(--btn); }
+}
+
+/* small: compact everything (iframe previews ≈ 320×200) */
+@media (max-width: 480px), (max-height: 340px) {
+  :root { --btn: 30px; --gap: 3px; --ico: 15px; --radius: 8px; }
+  .controls { padding: 3px; bottom: 4px; border-radius: 11px; }
+  .controls .lbl { display: none; }
+  .controls button { padding: 0; width: var(--btn); }
+  .sep { margin: 3px 0; }
+  .hud { top: 4px; left: 4px; padding: 3px 7px 3px 5px; gap: 5px; font-size: 10px; }
+  .hud-ico { font-size: 14px; }
+  .hud-sub { display: none; }
+  .hud-bar { width: 30px; height: 4px; }
+  .debug { top: 4px; right: 4px; font-size: 9px; padding: 4px 6px; max-width: 52%; }
+  .panel { right: 4px; width: min(250px, calc(100% - 8px)); padding: 7px 9px 9px; font-size: 10.5px; border-radius: 10px; }
+  .panel header { font-size: 12px; }
+  .panel h3 { margin: 6px 0 3px; font-size: 9.5px; }
+  .panel .keys { display: none; }
+  .toast { font-size: 10px; padding: 4px 10px; }
+}
+
+/* very short: hide the HUD text entirely, keep icon + timer */
+@media (max-height: 230px) {
+  .hud-txt { display: none; }
+}
+
+/* tiny widths: tighter still */
+@media (max-width: 300px) {
+  :root { --btn: 27px; --gap: 2px; --ico: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button, .toast, .hud-bar i { transition: none; }
+}

@@ -1,0 +1,350 @@
+/* =====================================================================
+   Floating London Island — UI / HUD styling
+   ---------------------------------------------------------------------
+   Layout rules that matter for the 320x200 iframe embed:
+     * #hud is a flex column with a top status row and a bottom toolbar row,
+       so status chips and controls can never overlap each other.
+     * Every size uses clamp()/media queries; on tiny viewports the button
+       labels collapse to icons and the info panel stays closed.
+     * #hud itself is pointer-events:none, only the controls are clickable,
+       so dragging to rotate the camera works across the whole canvas.
+   ===================================================================== */
+
+:root {
+  --ui-font: "Avenir Next", "Nunito", "Segoe UI", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  --glass: rgba(14, 22, 44, 0.46);
+  --glass-strong: rgba(12, 19, 38, 0.78);
+  --stroke: rgba(255, 255, 255, 0.18);
+  --text: #f3f7ff;
+  --text-dim: #b9c7e6;
+  --accent: #ffd271;
+  --accent-2: #6fd2ff;
+  --btn: 34px;
+  --gap: 6px;
+  --pad: 8px;
+  --fs: 12px;
+  --radius: 11px;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1026;
+  color: var(--text);
+  font-family: var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* keeps the canvas from ever showing a scrollbar inside an iframe card */
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;          /* we handle drag / pinch ourselves */
+  cursor: grab;
+}
+#scene.dragging { cursor: grabbing; }
+
+/* soft cinematic vignette over the render. Plain alpha compositing (no
+   mix-blend-mode) so the browser never needs an extra blend layer per frame. */
+#app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(132% 96% at 50% 42%, rgba(4, 7, 20, 0) 54%, rgba(4, 7, 20, 0.34) 100%);
+  z-index: 2;
+}
+
+/* ============================== HUD shell ============================== */
+
+#hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--pad);
+  gap: var(--gap);
+  pointer-events: none;        /* children opt back in */
+}
+#hud.hidden { opacity: 0; visibility: hidden; transition: opacity .25s ease; }
+
+.hud-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  min-width: 0;
+  flex: 0 0 auto;
+}
+.hud-bottom { align-items: flex-end; }
+.hud-spacer { flex: 1 1 auto; min-width: 0; }
+
+/* ============================== status chips ============================== */
+
+.chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 44%;
+  padding: 4px 8px;
+  font-size: var(--fs);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .2px;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: 99px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(7px) saturate(140%);
+  -webkit-backdrop-filter: blur(7px) saturate(140%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background .3s ease, color .3s ease;
+}
+.chip .ic { font-size: 1.08em; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+.chip-stats {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+.chip-stats b { color: var(--accent-2); font-weight: 800; }
+.chip-stats .unit { opacity: .62; margin-left: 2px; font-weight: 600; }
+.chip-stats .sep { opacity: .4; margin: 0 4px; }
+.chip-stats.warn b { color: #ff9f6b; }
+
+/* ============================== toolbar ============================== */
+
+.toolbar {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: nowrap;             /* never wrap -> never overflows vertically */
+  align-items: center;
+  gap: var(--gap);
+  padding: 4px;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--btn);
+  min-width: var(--btn);
+  padding: 0 7px;
+  font-family: inherit;
+  font-size: var(--fs);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background .18s ease, transform .12s ease, border-color .18s ease;
+  user-select: none;
+}
+.btn .ic { font-size: 15px; line-height: 1; }
+.btn .ic.mono { font-size: 12px; font-variant-numeric: tabular-nums; }
+.btn:hover { background: rgba(255, 255, 255, .17); }
+.btn:active { transform: translateY(1px) scale(.97); }
+.btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.btn.on { background: rgba(255, 210, 113, .22); border-color: rgba(255, 210, 113, .55); color: #fff4d8; }
+
+/* ============================== info panel ============================== */
+
+.panel {
+  pointer-events: auto;
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(var(--btn) + var(--pad) * 2 + 10px);
+  width: min(330px, calc(100% - var(--pad) * 2));
+  max-height: calc(100% - var(--btn) - 4.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--glass-strong);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  animation: rise .22s ease both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.panel[hidden] { display: none; }
+.panel header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  position: sticky; top: 0;
+  background: linear-gradient(rgba(12, 19, 38, .96), rgba(12, 19, 38, .86));
+}
+.panel h1 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .3px; }
+.panel h1 small { font-weight: 600; opacity: .62; margin-left: 5px; font-size: 11px; }
+.panel .close {
+  margin-left: auto; width: 24px; height: 24px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  font-size: 12px; color: var(--text);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 8px; cursor: pointer;
+}
+.panel-body { padding: 9px 10px 11px; }
+.pgroup { margin-bottom: 9px; }
+.plabel { display: block; font-size: 10px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 5px; }
+.pbtns { display: flex; flex-wrap: wrap; gap: 5px; }
+.pbtns button {
+  flex: 1 1 auto; min-width: 72px; height: 28px;
+  font-family: inherit; font-size: 11px; font-weight: 700; color: var(--text);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 8px; cursor: pointer;
+  transition: background .16s ease;
+}
+.pbtns button:hover { background: rgba(255, 255, 255, .16); }
+.pbtns button.on { background: rgba(111, 210, 255, .22); border-color: rgba(111, 210, 255, .5); }
+.keys { margin: 0; padding-left: 0; list-style: none; font-size: 11px; color: var(--text-dim); line-height: 1.75; }
+kbd {
+  display: inline-block; min-width: 15px; padding: 1px 4px; margin-right: 2px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; color: #fff;
+  background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .2);
+  border-bottom-width: 2px; border-radius: 5px;
+}
+.note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--text-dim); }
+
+/* ============================== drag hint ============================== */
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--btn) + var(--pad) * 2 + 6px);
+  transform: translateX(-50%);
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #eef4ff;
+  background: rgba(10, 16, 34, .5);
+  border: 1px solid var(--stroke);
+  border-radius: 99px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  animation: hintFade 7s ease forwards;
+}
+@keyframes hintFade {
+  0%   { opacity: 0; transform: translate(-50%, 6px); }
+  12%  { opacity: 1; transform: translate(-50%, 0); }
+  72%  { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.hint.gone { display: none; }
+
+/* ============================== overlays ============================== */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+  background: radial-gradient(120% 90% at 50% 40%, #16254c 0%, #080d1f 100%);
+  color: var(--text);
+  font-size: 13px;
+}
+.overlay[hidden] { display: none; }
+.overlay h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.overlay p { margin: 0; max-width: 42ch; line-height: 1.6; color: var(--text-dim); }
+.overlay .small { font-size: 10px; opacity: .55; word-break: break-all; }
+#loader.fade { opacity: 0; transition: opacity .55s ease; pointer-events: none; }
+.spinner {
+  width: 30px; height: 30px;
+  border: 3px solid rgba(255, 255, 255, .18);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =====================================================================
+   Responsive steps — tested at 1440x900, 760x480, 420x320 and 320x200.
+   ===================================================================== */
+
+/* medium embeds: drop the text labels, keep icons */
+@media (max-width: 760px), (max-height: 470px) {
+  :root { --btn: 32px; --fs: 11px; --gap: 5px; --pad: 7px; }
+  .btn .tx { display: none; }
+  .btn { padding: 0 6px; }
+  .hint { font-size: 10px; }
+}
+
+/* small embeds */
+@media (max-width: 480px), (max-height: 380px) {
+  :root { --btn: 29px; --fs: 10px; --gap: 4px; --pad: 6px; --radius: 9px; }
+  .btn .ic { font-size: 14px; }
+  .chip { padding: 3px 7px; }
+  .panel { bottom: calc(var(--btn) + var(--pad) * 2 + 6px); max-height: calc(100% - var(--btn) - 3.6rem); }
+}
+
+/* the 320x200 gallery card: icon-only chips, compact toolbar, no hint text */
+@media (max-width: 400px), (max-height: 300px) {
+  :root { --btn: 27px; --fs: 9.5px; --gap: 3px; --pad: 5px; }
+  .chip .tx { display: none; }           /* season / clock collapse to icons */
+  .chip { padding: 2px 6px; gap: 0; }
+  .chip .ic { font-size: 13px; }
+  .btn { padding: 0 4px; min-width: var(--btn); }
+  .btn .ic { font-size: 13px; }
+  .hint { display: none; }               /* never cover the island in a tiny card */
+  .panel { width: calc(100% - var(--pad) * 2); max-height: calc(100% - var(--btn) - 3rem); font-size: 10px; }
+  .panel-body { padding: 7px 8px 9px; }
+  .pbtns button { min-width: 58px; height: 25px; font-size: 10px; }
+}
+
+/* ultra small / very short: keep only the essential controls visible */
+@media (max-width: 330px), (max-height: 215px) {
+  :root { --btn: 25px; --gap: 3px; --pad: 4px; --fs: 9px; }
+  .chip-stats .unit, .chip-stats .sep { display: none; }
+  .chip-stats b + b::before { content: "·"; opacity: .4; margin: 0 3px; }
+  .btn .ic { font-size: 12px; }
+  .btn[data-act="speed"] { display: none; }   /* speed is still on the T key */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint { animation-duration: 1ms; animation-delay: 5s; }
+  .panel { animation: none; }
+}

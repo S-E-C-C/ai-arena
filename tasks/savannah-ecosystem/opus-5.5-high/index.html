@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a2116">
+  <title>Savannah Ecosystem — Dynamic Wildlife (Canvas 2D)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-season="dry">
+  <div id="app">
+    <canvas id="scene" role="img"
+      aria-label="Animated African savannah: a lion pride, an elephant herd and two leopards roam under changing weather and seasons"></canvas>
+
+    <!-- HUD: season, weather, countdown to the next season -->
+    <div id="hud" class="hud" aria-live="polite">
+      <span class="hud-ico" id="hudSeasonIco" aria-hidden="true">🌾</span>
+      <span class="hud-txt">
+        <b id="hudSeason">Dry Season</b>
+        <span class="hud-sub" id="hudWeather">☀️ Sunny</span>
+      </span>
+      <span class="hud-time" title="Time until the season changes">
+        <span class="hud-bar"><i id="seasonBar"></i></span>
+        <em id="hudTimer">60s</em>
+      </span>
+    </div>
+
+    <!-- FPS / particle debug overlay (toggle: D) -->
+    <pre id="debug" class="debug" hidden></pre>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Drawer panel (toggle: P) -->
+    <aside id="panel" class="panel" hidden aria-label="Ecosystem panel">
+      <header>
+        <span>🦁 Ecosystem</span>
+        <button type="button" id="panelClose" class="x" aria-label="Close panel">✕</button>
+      </header>
+      <section>
+        <h3>Behaviour right now</h3>
+        <dl id="behavior"></dl>
+      </section>
+      <section class="opts">
+        <label><input type="checkbox" id="optAuto" checked> Auto season every 60 s</label>
+        <label><input type="checkbox" id="optMood" checked> Animal mood icons</label>
+        <label><input type="checkbox" id="optDebug"> FPS / particle overlay</label>
+        <label><input type="checkbox" id="optZones"> Show lightning safe zones</label>
+      </section>
+      <section class="keys">
+        <h3>Keyboard</h3>
+        <p><kbd>1</kbd>–<kbd>6</kbd> weather · <kbd>S</kbd> season · <kbd>A</kbd> auto season ·
+          <kbd>M</kbd> moods · <kbd>D</kbd> debug · <kbd>Z</kbd> safe zones · <kbd>P</kbd> panel</p>
+      </section>
+    </aside>
+
+    <!-- Bottom control bar -->
+    <nav id="controls" class="controls" aria-label="Weather and season controls">
+      <div class="wgroup" role="radiogroup" aria-label="Weather">
+        <button type="button" class="wbtn" role="radio" aria-checked="true" data-weather="sunny"><span class="ico" aria-hidden="true">☀️</span><span class="lbl">Sunny</span></button>
+        <button type="button" class="wbtn" role="radio" aria-checked="false" data-weather="rain"><span class="ico" aria-hidden="true">🌦️</span><span class="lbl">Rain</span></button>
+        <button type="button" class="wbtn" role="radio" aria-checked="false" data-weather="heavy"><span class="ico" aria-hidden="true">🌧️</span><span class="lbl">Heavy Rain</span></button>
+        <button type="button" class="wbtn" role="radio" aria-checked="false" data-weather="snow"><span class="ico" aria-hidden="true">❄️</span><span class="lbl">Snow</span></button>
+        <button type="button" class="wbtn" role="radio" aria-checked="false" data-weather="thunder"><span class="ico" aria-hidden="true">⛈️</span><span class="lbl">Thunder</span></button>
+        <button type="button" class="wbtn" role="radio" aria-checked="false" data-weather="tornado"><span class="ico" aria-hidden="true">🌪️</span><span class="lbl">Tornado</span></button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="seasonBtn" class="sbtn" title="Switch season (S)"><span class="ico" id="seasonIco" aria-hidden="true">🌾</span><span class="lbl" id="seasonLbl">Dry</span></button>
+      <button type="button" id="panelBtn" class="pbtn" title="Ecosystem panel (P)" aria-label="Open ecosystem panel" aria-expanded="false" aria-controls="panel"><span class="ico" aria-hidden="true">📊</span></button>
+    </nav>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/pool.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/environment.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/animals.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

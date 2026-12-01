@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1b36" />
+<title>Floating London · 漂浮倫敦島 · Four Seasons</title>
+<meta name="description" content="Cartoon 3D floating London island with Big Ben, the London Eye and Tower Bridge, a four-season weather system and a 15-second day/night cycle. Built with vanilla HTML/CSS and Three.js." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+  <!-- Three.js WebGLRenderer draws here -->
+  <canvas id="scene" aria-label="3D scene: floating cartoon London island"></canvas>
+
+  <!-- ============================= HUD ============================= -->
+  <!-- The HUD is split into a top status row and a bottom toolbar row so the two
+       can never overlap. Labels collapse to icons on small embeds (see style.css). -->
+  <div id="hud">
+
+    <div class="hud-row hud-top">
+      <div class="chip" id="chipSeason" title="Current season">
+        <span class="ic" id="seasonIcon">🌸</span><span class="tx" id="seasonText">Spring</span>
+      </div>
+      <div class="chip" id="chipTime" title="Time of day (15s = one full day)">
+        <span class="ic" id="phaseIcon">☀️</span><span class="tx" id="clockText">08:00</span>
+      </div>
+      <div class="hud-spacer"></div>
+      <div class="chip chip-stats" id="chipStats" title="Performance: frames per second / live weather particles">
+        <b id="fpsText">60</b><span class="unit">fps</span><span class="sep">·</span><b id="partText">0</b><span class="unit">p</span>
+      </div>
+    </div>
+
+    <div class="hud-row hud-bottom">
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Scene controls">
+        <button class="btn" data-act="season" aria-label="Next season"><span class="ic" id="seasonBtnIcon">☀️</span><span class="tx">Season</span></button>
+        <button class="btn" data-act="time" aria-label="Pause or resume time"><span class="ic" id="timeIcon">⏸</span><span class="tx" id="timeText">Pause</span></button>
+        <button class="btn" data-act="speed" aria-label="Time speed"><span class="ic mono" id="speedText">1×</span><span class="tx">Speed</span></button>
+        <button class="btn" data-act="night" aria-label="Jump to night or day"><span class="ic" id="nightIcon">🌙</span><span class="tx">Night</span></button>
+        <button class="btn" data-act="sound" aria-label="Toggle ambient sound"><span class="ic" id="soundIcon">🔇</span><span class="tx">Sound</span></button>
+        <button class="btn" data-act="panel" aria-label="Show information panel" aria-expanded="false"><span class="ic">☰</span><span class="tx">Info</span></button>
+        <a class="btn btn-ext" id="openNew" href="./index.html" target="_blank" rel="noopener" aria-label="Open in a new tab"><span class="ic">⤢</span></a>
+      </div>
+    </div>
+
+    <!-- Info / settings drawer. Closed by default so it never covers the scene in a preview. -->
+    <section id="panel" class="panel" hidden aria-label="Information and settings">
+      <header>
+        <h1>Floating London <small>漂浮倫敦島</small></h1>
+        <button class="close" data-act="panel" aria-label="Close panel">✕</button>
+      </header>
+      <div class="panel-body">
+        <div class="pgroup">
+          <span class="plabel">Season 季節</span>
+          <div class="pbtns" id="seasonBtns">
+            <button data-season="0">🌸 Spring</button>
+            <button data-season="1">☀️ Summer</button>
+            <button data-season="2">🍁 Autumn</button>
+            <button data-season="3">❄️ Winter</button>
+          </div>
+        </div>
+        <div class="pgroup">
+          <span class="plabel">Time 時刻</span>
+          <div class="pbtns" id="timeBtns">
+            <button data-phase="noon">🌞 Day</button>
+            <button data-phase="dusk">🌆 Dusk</button>
+            <button data-phase="night">🌙 Night</button>
+            <button data-phase="dawn">🌅 Dawn</button>
+          </div>
+        </div>
+        <div class="pgroup">
+          <span class="plabel">Keys 快捷鍵</span>
+          <ul class="keys">
+            <li><kbd>drag</kbd> rotate view · <kbd>wheel</kbd> zoom</li>
+            <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> season · <kbd>S</kbd> next season</li>
+            <li><kbd>Space</kbd> pause time · <kbd>T</kbd> speed · <kbd>N</kbd> day/night</li>
+            <li><kbd>M</kbd> sound · <kbd>H</kbd> hide HUD · <kbd>R</kbd> reset camera</li>
+          </ul>
+        </div>
+        <p class="note">
+          Big Ben, the London Eye and Tower Bridge light up at dusk and switch off before dawn.
+          One full day/night rotation takes 15&nbsp;seconds; each season lasts 20&nbsp;seconds and
+          cross-fades into the next. All art is procedural geometry + canvas textures — no external assets.
+        </p>
+      </div>
+    </section>
+
+    <div id="hint" class="hint">🖱️ drag to look around · 拖曳可旋轉視角</div>
+  </div>
+
+  <!-- Boot / error overlays -->
+  <div id="loader" class="overlay">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loaderText">Loading Three.js…</p>
+  </div>
+  <div id="fatal" class="overlay" hidden>
+    <h2>Three.js could not be loaded</h2>
+    <p>This scene loads the Three.js library from a public CDN, so the first load needs an internet connection.<br />
+       請確認網路連線後重新整理頁面。</p>
+    <p class="small" id="fatalDetail"></p>
+  </div>
+</div>
+
+<!-- =====================================================================
+     Three.js loader: tries several CDNs in order (unpkg → jsDelivr → cdnjs)
+     and resolves window.LDN_THREE_READY when window.THREE is available.
+     Classic (UMD) builds are used so the page also works from file://.
+     ===================================================================== -->
+<script>
+window.LDN_THREE_SOURCES = [
+  'https://unpkg.com/three@0.149.0/build/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js',
+  'https://unpkg.com/three@0.137.5/build/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.137.5/build/three.min.js'
+];
+window.LDN_THREE_READY = new Promise(function (resolve, reject) {
+  var i = 0, tried = [];
+  function next() {
+    if (window.THREE) { resolve(window.THREE); return; }
+    if (i >= window.LDN_THREE_SOURCES.length) { reject(new Error('tried: ' + tried.join(', '))); return; }
+    var url = window.LDN_THREE_SOURCES[i++];
+    tried.push(url.replace(/^https:\/\//, ''));
+    var s = document.createElement('script');
+    s.src = url;
+    s.async = false;
+    s.onload = function () { window.THREE ? resolve(window.THREE) : next(); };
+    s.onerror = next;
+    document.head.appendChild(s);
+  }
+  next();
+});
+</script>
+
+<!-- Scene modules (plain classic scripts, executed in order).
+     None of them touch THREE at parse time, so they can load in parallel with the library. -->
+<script src="art.js"></script>
+<script src="controls.js"></script>
+<script src="daynight.js"></script>
+<script src="weather.js"></script>
+<script src="world.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

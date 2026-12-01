@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A cartoon floating Tokyo island with the Tokyo Tower, Mt. Fuji, a pagoda, a torii and Kaminarimon, falling maple leaves and a 15-second day/night cycle — built with three.js.">
+  <meta name="theme-color" content="#1b1f4a">
+  <title>浮空東京 · Floating Tokyo Island</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" class="app">
+    <canvas id="scene" class="scene" tabindex="0"
+      aria-label="3D scene: a floating island with the Tokyo Tower and Japanese landmarks. Drag left or right to rotate the view."></canvas>
+
+    <!-- Loading / error overlay -->
+    <div id="loader" class="loader" role="status" aria-live="polite">
+      <div class="loader-card">
+        <svg class="loader-leaf" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4l5 13 9-6-2 12 13-2-8 10 9 5-14 4 3 9-11-6-4 13-4-13-11 6 3-9-14-4 9-5-8-10 13 2-2-12 9 6z" fill="currentColor"/>
+          <path d="M32 60V30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="loader-title">浮空東京 <span>Floating Tokyo</span></div>
+        <div class="loader-msg" id="loaderMsg">Loading three.js…</div>
+      </div>
+    </div>
+
+    <!-- HUD overlay (pointer-events only on its controls) -->
+    <div id="hud" class="hud" hidden>
+      <section class="hud-tl">
+        <div class="badge" id="timeBadge" title="One full day ↔ night cycle every 15 s">
+          <div class="dial" aria-hidden="true">
+            <svg class="dial-ring" viewBox="0 0 40 40">
+              <circle class="ring-bg" cx="20" cy="20" r="17"></circle>
+              <circle class="ring-fg" id="dialRing" cx="20" cy="20" r="17"></circle>
+            </svg>
+            <div class="dial-sky" id="dialSky">
+              <div class="dial-orbit" id="dialOrbit"><span class="dial-sun"></span><span class="dial-moon"></span></div>
+            </div>
+          </div>
+          <div class="badge-text">
+            <div class="phase"><span id="phaseZh">白天</span><span class="en" id="phaseEn">Day</span></div>
+            <div class="meta"><span id="clockTime">12:00</span><span class="lamp" id="lampState">熄燈 OFF</span></div>
+          </div>
+        </div>
+        <div class="title">
+          <h1>浮空東京 <span>Floating Tokyo</span></h1>
+          <p>東京タワー · 富士山 · 五重塔 · 鳥居 · 雷門</p>
+        </div>
+      </section>
+
+      <section class="stats" id="stats" hidden aria-label="Performance statistics">
+        <div class="row"><b id="sFps">--</b><span>fps</span><span class="muted" id="sMs"></span></div>
+        <div class="row"><i class="leaf-dot" aria-hidden="true"></i><b id="sLeaves">--</b><span class="muted">/ <span id="sPool">--</span> leaves · <span id="sLanded">0</span> resting</span></div>
+        <div class="row extra"><span class="muted">draw</span><b id="sCalls">--</b><span class="muted">tris</span><b id="sTris">--</b><span class="muted">dpr</span><b id="sDpr">--</b></div>
+      </section>
+
+      <div class="hint" id="hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
+        <span><span class="zh">拖曳旋轉</span><span class="en"> · Drag to rotate</span></span>
+      </div>
+
+      <div class="controls">
+        <div class="drawer" id="drawer" role="group" aria-label="More controls">
+          <button type="button" class="tb" id="btnRotate" title="Auto-orbit · 自動環繞 (R)" aria-label="Toggle automatic camera orbit" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+          </button>
+          <button type="button" class="tb" id="btnNext" title="Skip to next phase · 下一時段 (N)" aria-label="Skip to the next time of day">
+            <svg viewBox="0 0 24 24"><path class="fill" d="M5 5l9 7-9 7z"/><path d="M18 5v14"/></svg>
+          </button>
+          <button type="button" class="tb" id="btnGust" title="Wind gust · 起風 (G)" aria-label="Blow a gust of wind through the leaves">
+            <svg viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>
+          </button>
+          <button type="button" class="tb" id="btnReset" title="Reset view · 重設視角 (C / double-click)" aria-label="Reset the camera view">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle class="fill" cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+          <button type="button" class="tb" id="btnStats" title="FPS / particle stats · 效能資訊 (D)" aria-label="Toggle performance stats" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-7"/></svg>
+          </button>
+          <button type="button" class="tb" id="btnHelp" title="Help · 說明 (H)" aria-label="Show help and keyboard shortcuts" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6v.4"/><circle class="fill" cx="12" cy="17" r=".9"/></svg>
+          </button>
+        </div>
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Scene controls">
+          <button type="button" class="tb" id="btnPause" title="Pause time · 暫停 (Space)" aria-label="Pause day-night cycle" aria-pressed="false">
+            <svg class="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24"><path class="fill" d="M7 5l12 7-12 7z"/></svg>
+          </button>
+          <button type="button" class="tb tb-speed" id="btnSpeed" title="Cycle speed · 速度 (F, + / −)" aria-label="Change day-night cycle speed">
+            <span id="speedLabel">1×</span>
+          </button>
+          <button type="button" class="tb" id="btnSound" title="Ambient sound · 音效 (M)" aria-label="Toggle ambient sound" aria-pressed="false">
+            <svg class="i-on" viewBox="0 0 24 24"><path class="fill" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <svg class="i-off" viewBox="0 0 24 24"><path class="fill" d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+          </button>
+          <button type="button" class="tb tb-more" id="btnMore" title="More · 更多" aria-label="More controls" aria-expanded="false" aria-controls="drawer">
+            <svg viewBox="0 0 24 24"><circle class="fill" cx="5" cy="12" r="1.7"/><circle class="fill" cx="12" cy="12" r="1.7"/><circle class="fill" cx="19" cy="12" r="1.7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="help-card">
+          <button type="button" class="help-close" id="helpClose" aria-label="Close help">×</button>
+          <h2 id="helpTitle">浮空東京 <span>Floating Tokyo</span></h2>
+          <p>A full day → dusk → night → dawn cycle every <b>15 s</b>. Lights switch on at dusk and go off before dawn.
+            <br>每 15 秒完成一次日夜輪轉；黃昏亮燈、黎明前熄燈。</p>
+          <ul class="keys">
+            <li><kbd>Drag</kbd><span>Rotate view 旋轉視角 (← →)</span></li>
+            <li><kbd>Pinch</kbd><kbd>Ctrl+Wheel</kbd><span>Zoom 縮放 (Z / X)</span></li>
+            <li><kbd>Space</kbd><span>Pause / resume time 暫停</span></li>
+            <li><kbd>F</kbd><kbd>+</kbd><kbd>−</kbd><span>Cycle speed ½× – 8× 加速</span></li>
+            <li><kbd>N</kbd><span>Skip to next phase 下一時段</span></li>
+            <li><kbd>G</kbd><span>Wind gust 起風</span></li>
+            <li><kbd>R</kbd><span>Auto-orbit 自動環繞</span></li>
+            <li><kbd>M</kbd><span>Ambient sound 音效</span></li>
+            <li><kbd>D</kbd><span>FPS / particle stats 效能資訊</span></li>
+            <li><kbd>C</kbd><span>Reset view 重設視角</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <noscript><div class="noscript">This 3D scene needs JavaScript and WebGL.</div></noscript>
+  </main>
+
+  <script>
+    /* Bootstrap: load three.js (jsDelivr → unpkg fallback), then the app
+       scripts in order (async=false keeps execution order).  Classic scripts
+       on purpose: they also run when index.html is opened from disk. */
+    (function () {
+      'use strict';
+      var THREE_URLS = [
+        'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
+        'https://unpkg.com/three@0.149.0/build/three.min.js'
+      ];
+      var APP_SCRIPTS = [
+        'js/core.js',
+        'js/DayNightCycle.js',
+        'js/Sky.js',
+        'js/Island.js',
+        'js/TokyoTower.js',
+        'js/Landmarks.js',
+        'js/MapleLeafSystem.js',
+        'js/CameraController.js',
+        'js/AmbientAudio.js',
+        'js/HUD.js',
+        'main.js'
+      ];
+      var msg = document.getElementById('loaderMsg');
+      window.__tiFatal = function (text) {
+        var loader = document.getElementById('loader');
+        if (loader) {
+          loader.classList.add('error');
+          loader.classList.remove('done');
+        }
+        if (msg) msg.textContent = text;
+      };
+      function load(src, onload, onerror) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        if (onload) s.onload = onload;
+        s.onerror = onerror;
+        document.body.appendChild(s);
+      }
+      function loadApp() {
+        if (msg) msg.textContent = 'Building the island…';
+        APP_SCRIPTS.forEach(function (src) {
+          load(src, null, function () { window.__tiFatal('Could not load ' + src + '.'); });
+        });
+      }
+      (function loadThree(i) {
+        if (i >= THREE_URLS.length) {
+          window.__tiFatal('three.js could not be loaded from the CDN — please check your connection and reload.');
+          return;
+        }
+        load(THREE_URLS[i], function () {
+          if (window.THREE) loadApp();
+          else loadThree(i + 1);
+        }, function () { loadThree(i + 1); });
+      })(0);
+    })();
+  </script>
+</body>
+</html>

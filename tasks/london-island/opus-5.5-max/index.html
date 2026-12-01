@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A cartoon floating London island with Big Ben, the London Eye and Tower Bridge, four seasons weather and a 15 second day-night cycle. Built with Three.js.">
+  <title>London Floating Island · Four Seasons</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="scene" aria-label="3D cartoon floating London island. Drag to rotate the view."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- top bar: season + clock (left), debug info (right) -->
+    <header class="hud-top">
+      <div class="pill info" role="status" aria-live="off">
+        <span class="ico" id="seasonIco">🌸</span>
+        <span class="season-name" id="seasonName">Spring</span>
+        <span class="mood" id="mood">Humid · morning mist</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="ico" id="phaseIco">☀️</span>
+        <span class="phase-name" id="phaseName">Day</span>
+        <span class="clock" id="clock">07:41</span>
+        <span class="lamp" id="lampIco" aria-hidden="true"></span>
+        <span class="daybar" aria-hidden="true"><i id="dayFill"></i></span>
+      </div>
+      <div class="pill debug" id="debug" hidden>— FPS</div>
+    </header>
+
+    <div class="hint" id="hint" aria-hidden="true">
+      <span class="hint-drag">⟷</span> Drag to rotate · scroll / pinch to zoom
+    </div>
+
+    <!-- bottom bar: seasons (left), time + options (right) -->
+    <nav class="hud-bottom" aria-label="Scene controls">
+      <div class="group seasons" role="group" aria-label="Season">
+        <button class="btn season" data-season="0" title="Spring (1)" aria-label="Spring">🌸</button>
+        <button class="btn season" data-season="1" title="Summer (2)" aria-label="Summer">☀️</button>
+        <button class="btn season" data-season="2" title="Autumn (3)" aria-label="Autumn">🍁</button>
+        <button class="btn season" data-season="3" title="Winter (4)" aria-label="Winter">❄️</button>
+      </div>
+      <div class="group time" role="group" aria-label="Time and options">
+        <button class="btn" id="btnPause" title="Pause / resume the day cycle (Space)" aria-label="Pause day cycle">⏸</button>
+        <button class="btn" id="btnSkip" title="Fast-forward to the next phase (N)" aria-label="Skip to next day phase">⏭</button>
+        <button class="btn wide-only" id="btnAuto" title="Auto season cycle (A)" aria-label="Auto season cycle" aria-pressed="true">🔁</button>
+        <button class="btn wide-only" id="btnSound" title="Ambient sound (M)" aria-label="Ambient sound" aria-pressed="false">🔇</button>
+        <button class="btn" id="btnMore" title="More options &amp; shortcuts (H)" aria-label="More options" aria-expanded="false" aria-controls="panel">⋯</button>
+      </div>
+    </nav>
+
+    <!-- options drawer -->
+    <aside class="panel" id="panel" hidden aria-label="Options and shortcuts">
+      <div class="panel-head">
+        <h2>Floating London</h2>
+        <button class="btn close" id="btnClose" aria-label="Close panel">✕</button>
+      </div>
+      <div class="chips">
+        <button class="chip" id="chipAuto" aria-pressed="true">🔁 Auto seasons</button>
+        <button class="chip" id="chipSound" aria-pressed="false">🔇 Sound</button>
+        <button class="chip" id="chipRotate" aria-pressed="true">🎥 Auto orbit</button>
+        <button class="chip" id="chipDebug" aria-pressed="false">📊 FPS / particles</button>
+      </div>
+      <ul class="keys">
+        <li><kbd>Drag</kbd> rotate · <kbd>Wheel</kbd>/<kbd>Pinch</kbd> zoom</li>
+        <li><kbd>1</kbd>–<kbd>4</kbd> spring · summer · autumn · winter</li>
+        <li><kbd>Space</kbd> pause day · <kbd>N</kbd> next phase</li>
+        <li><kbd>A</kbd> auto seasons · <kbd>M</kbd> sound · <kbd>D</kbd> debug</li>
+        <li><kbd>←</kbd><kbd>→</kbd> spin · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>R</kbd> auto orbit</li>
+      </ul>
+      <p class="about">A full day passes every 15&nbsp;s and each season lasts 30&nbsp;s. At dusk Big Ben, the London Eye and Tower Bridge light up, and the lights go off just before dawn.</p>
+    </aside>
+
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="spinner"></div>
+      <p>Building London…</p>
+    </div>
+    <div class="error" id="error" hidden role="alert"></div>
+  </div>
+
+  <!-- Three.js r149 (classic build, global THREE) from jsDelivr, unpkg as fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>');</script>
+
+  <!-- app modules (classic scripts -> also works from file://) -->
+  <script src="js/core.js"></script>
+  <script src="js/Island.js"></script>
+  <script src="js/BigBen.js"></script>
+  <script src="js/Landmarks.js"></script>
+  <script src="js/City.js"></script>
+  <script src="js/Life.js"></script>
+  <script src="js/Sky.js"></script>
+  <script src="js/DayNightCycle.js"></script>
+  <script src="js/SeasonSystem.js"></script>
+  <script src="js/WeatherSystem.js"></script>
+  <script src="js/CameraRig.js"></script>
+  <script src="js/AudioAmbience.js"></script>
+  <script src="js/HUD.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
