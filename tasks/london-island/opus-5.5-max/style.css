@@ -1,0 +1,330 @@
+/* ==========================================================================
+   London Floating Island — overlay UI
+   The canvas fills the viewport; the HUD is two thin bars (top / bottom)
+   made of compact "glass" pills. JS adds .compact (< 520 x 340) and .tiny
+   (< 380 x 240) to #app so the UI scales down for iframe previews
+   (320 x 200 still shows the scene with every main control reachable).
+   ========================================================================== */
+:root {
+  --glass: rgba(16, 20, 40, 0.46);
+  --glass-strong: rgba(16, 20, 40, 0.72);
+  --line: rgba(255, 255, 255, 0.18);
+  --text: #fdfbf6;
+  --muted: rgba(253, 251, 246, 0.72);
+  --accent: #ffd166;
+  --btn: 36px;
+  --gap: 6px;
+  --edge: 8px;
+  --font: 13px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #8cc2ef;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#5aa6f0, #cfe9ff);
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* we handle drag / pinch ourselves */
+  cursor: grab;
+  outline: none;
+}
+#scene.dragging { cursor: grabbing; }
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(10, 14, 40, 0.28) 100%);
+}
+
+/* ------------------------------------------------------------- bars */
+.hud-top,
+.hud-bottom {
+  position: absolute;
+  left: calc(var(--edge) + env(safe-area-inset-left, 0px));
+  right: calc(var(--edge) + env(safe-area-inset-right, 0px));
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap);
+  pointer-events: none; /* only the pills / buttons catch the pointer */
+  z-index: 5;
+}
+.hud-top { top: calc(var(--edge) + env(safe-area-inset-top, 0px)); align-items: flex-start; }
+.hud-bottom { bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px)); align-items: flex-end; }
+
+.pill,
+.group {
+  pointer-events: auto;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(10, 14, 40, 0.18);
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 12px;
+  font-size: var(--font);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pill .ico { font-size: 1.1em; }
+.season-name { font-weight: 700; letter-spacing: 0.02em; }
+.mood { color: var(--muted); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.phase-name { color: var(--muted); }
+.clock { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lamp:empty { display: none; }
+.sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+
+/* day timeline: day -> dusk -> night -> dawn, marker = current phase */
+.daybar {
+  position: relative;
+  flex: 0 0 auto;
+  width: 54px;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #9ad8ff 0%, #9ad8ff 40%, #ffb36b 47%, #ff7a59 51%, #24306a 58%, #1a2353 90%, #d98ab0 96%, #9ad8ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.daybar i {
+  position: absolute;
+  top: -3px;
+  left: calc(var(--t, 0) * 100%);
+  width: 4px;
+  height: 12px;
+  margin-left: -2px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+.debug {
+  flex: 0 1 auto;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #d9f99d;
+  background: var(--glass-strong);
+}
+.debug[hidden] { display: none; }
+
+/* ----------------------------------------------------------- buttons */
+.group {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+}
+
+.btn {
+  position: relative;
+  width: var(--btn);
+  height: var(--btn);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font: inherit;
+  font-size: calc(var(--btn) * 0.46);
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  touch-action: manipulation;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.24); }
+.btn:active { transform: scale(0.92); }
+.btn:focus-visible,
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.on,
+.btn[aria-pressed="true"] { background: rgba(255, 209, 102, 0.3); }
+
+/* active season: filled background + progress ring of the auto cycle */
+.btn.season.active { background: rgba(255, 255, 255, 0.32); }
+.btn.season.active::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 360deg), rgba(255, 255, 255, 0.35) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- hint */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--btn) + var(--edge) * 2 + 10px);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.8s, transform 0.8s;
+  z-index: 4;
+}
+.hint.hide { opacity: 0; transform: translate(-50%, 8px); }
+.hint-drag { display: inline-block; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateX(4px); } }
+
+/* ------------------------------------------------------------ panel */
+.panel {
+  position: absolute;
+  right: calc(var(--edge) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--btn) + var(--edge) + 14px);
+  width: min(320px, calc(100% - 2 * var(--edge)));
+  max-height: calc(100% - var(--btn) * 2 - 36px);
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(10, 14, 40, 0.35);
+  font-size: 12.5px;
+  line-height: 1.45;
+  z-index: 6;
+  overscroll-behavior: contain;
+}
+.panel[hidden] { display: none; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel h2 { margin: 0; font-size: 15px; letter-spacing: 0.02em; }
+.panel .close { --btn: 26px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: rgba(255, 209, 102, 0.3); border-color: rgba(255, 209, 102, 0.6); }
+.keys { margin: 0; padding: 0; list-style: none; color: var(--muted); }
+.keys li { margin: 3px 0; }
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
+.about { margin: 8px 0 0; color: var(--muted); font-size: 11.5px; }
+
+/* ------------------------------------------------- loader & error */
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: linear-gradient(#4c9ff5, #bfe4ff);
+  z-index: 10;
+  transition: opacity 0.7s;
+}
+.loader p { margin: 0; font-weight: 600; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.loader.hide { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100% - 24px));
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(30, 16, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  z-index: 11;
+}
+.error[hidden] { display: none; }
+
+/* ------------------------------------------------- responsive sizes */
+/* compact: small windows / embeds — secondary toggles move into the drawer */
+.app.compact { --btn: 30px; --edge: 6px; --gap: 5px; --font: 12px; }
+.app.compact .wide-only,
+.app.compact .mood { display: none; }
+.app.compact .pill { padding: 4px 10px; gap: 5px; }
+.app.compact .daybar { width: 40px; }
+.app.compact .hint { font-size: 11px; padding: 4px 10px; }
+
+/* tiny: 320 x 200 iframe card — keep only what matters */
+.app.tiny { --btn: 28px; --edge: 5px; --gap: 4px; --font: 11px; }
+.app.tiny .phase-name,
+.app.tiny .sep { display: none; }
+.app.tiny .pill { padding: 3px 8px; gap: 4px; }
+.app.tiny .daybar { width: 30px; height: 5px; }
+.app.tiny .group { gap: 3px; padding: 2px; }
+.app.tiny .hint { font-size: 10px; padding: 3px 8px; bottom: calc(var(--btn) + var(--edge) * 2 + 6px); }
+.app.tiny .panel { font-size: 11px; padding: 8px 10px; bottom: calc(var(--btn) + var(--edge) + 10px); max-height: calc(100% - var(--btn) - 22px); }
+.app.tiny .panel h2 { font-size: 13px; }
+.app.tiny .chips { margin: 6px 0; gap: 4px; }
+.app.tiny .chip { font-size: 10.5px; padding: 3px 7px; }
+.app.tiny .keys,
+.app.tiny .about { display: none; }
+
+/* CSS fallbacks before JS has measured the container */
+@media (max-width: 519px), (max-height: 339px) {
+  :root { --btn: 30px; --edge: 6px; --font: 12px; }
+  .wide-only, .mood { display: none; }
+}
+@media (max-width: 379px), (max-height: 239px) {
+  :root { --btn: 28px; --edge: 5px; --font: 11px; }
+  .phase-name, .sep { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-drag, .spinner { animation: none; }
+}

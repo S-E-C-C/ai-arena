@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Floating London · Four Seasons</title>
+  <meta name="description" content="A cartoon floating London island with Big Ben, the London Eye and Tower Bridge, a 15-second day/night cycle and four-season weather, built with Three.js.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- WebGL canvas is injected here by main.js -->
+    <div id="stage" aria-label="3D floating London island. Drag left or right to rotate the view."></div>
+
+    <!-- Top HUD: compact status pill + optional debug readout -->
+    <header class="hud-top">
+      <div class="status" id="status" role="status" aria-live="off">
+        <span class="st-item" title="Current season">
+          <span id="seasonIcon" class="ico">🌸</span><span id="seasonName" class="lbl">Spring</span>
+        </span>
+        <span class="st-item" title="Time of day">
+          <span id="phaseIcon" class="ico">☀️</span><span id="clock" class="clock">12:00</span>
+        </span>
+        <span class="bars" aria-hidden="true">
+          <span class="bar day"><i id="dayFill"></i></span>
+          <span class="bar season"><i id="seasonFill"></i></span>
+        </span>
+      </div>
+      <div class="debug" id="debug" hidden>
+        <div><b id="dbgFps">--</b> fps · <span id="dbgMs">--</span> ms</div>
+        <div>particles <b id="dbgParticles">0</b></div>
+        <div id="dbgBreakdown" class="dim">–</div>
+        <div>draws <span id="dbgCalls">0</span> · tris <span id="dbgTris">0</span></div>
+        <div class="dim">quality <span id="dbgQuality">high</span></div>
+      </div>
+    </header>
+
+    <!-- Hint (fades out after the first interaction) -->
+    <div class="hint" id="hint">⟷ drag to rotate</div>
+
+    <!-- Bottom toolbar: always visible, compact at small sizes -->
+    <nav class="toolbar" id="toolbar" aria-label="Scene controls">
+      <div class="seg" role="group" aria-label="Season">
+        <button class="tb season" data-season="0" title="Spring – humid &amp; misty (1)" aria-label="Spring" aria-pressed="true">🌸</button>
+        <button class="tb season" data-season="1" title="Summer – hot &amp; sunny (2)" aria-label="Summer" aria-pressed="false">☀️</button>
+        <button class="tb season" data-season="2" title="Autumn – falling maple leaves (3)" aria-label="Autumn" aria-pressed="false">🍁</button>
+        <button class="tb season" data-season="3" title="Winter – snowfall (4)" aria-label="Winter" aria-pressed="false">❄️</button>
+      </div>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="tb" id="btnAuto" title="Pause / resume time &amp; season cycles (Space)" aria-label="Pause cycles" aria-pressed="true">⏸</button>
+      <button class="tb" id="btnPhase" title="Fast-forward to next phase: dusk / night / dawn / day (N)" aria-label="Next phase">🌗</button>
+      <button class="tb" id="btnSound" title="Ambient sound on/off (M)" aria-label="Sound" aria-pressed="false">🔇</button>
+      <button class="tb" id="btnHelp" title="Help &amp; debug (H)" aria-label="Help" aria-expanded="false" aria-controls="help">?</button>
+    </nav>
+
+    <!-- Help drawer (hidden by default) -->
+    <aside class="drawer" id="help" hidden aria-label="Help">
+      <div class="drawer-head">
+        <strong>Floating London</strong>
+        <button class="x" id="btnHelpClose" aria-label="Close help">✕</button>
+      </div>
+      <p class="small">One full day lasts <b>15 s</b>. Seasons rotate every two days with smooth weather cross-fades.</p>
+      <ul class="keys">
+        <li><kbd>Drag</kbd> rotate view · <kbd>Wheel</kbd>/<kbd>Pinch</kbd> zoom</li>
+        <li><kbd>←</kbd><kbd>→</kbd> rotate · <kbd>1</kbd>–<kbd>4</kbd> season</li>
+        <li><kbd>N</kbd> next phase · <kbd>Space</kbd> pause cycles</li>
+        <li><kbd>M</kbd> sound · <kbd>D</kbd> debug · <kbd>H</kbd> help</li>
+      </ul>
+      <label class="toggle"><input type="checkbox" id="chkDebug"> Show FPS / particle debug</label>
+    </aside>
+
+    <div class="fallback" id="fallback" hidden>
+      <p>😢 WebGL or Three.js could not be loaded.<br>Please check your connection or try another browser.</p>
+    </div>
+  </div>
+
+  <!-- Three.js r149 (classic UMD build, so index.html also works from file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script>
+    // CDN fallback: try unpkg if jsDelivr is unreachable.
+    window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>');
+  </script>
+
+  <!-- Application modules (plain scripts share one global scope, loaded in dependency order) -->
+  <script src="js/core.js"></script>
+  <script src="js/daynight.js"></script>
+  <script src="js/seasons.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/landmarks.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

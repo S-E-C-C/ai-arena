@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>浮空東京 · Floating Tokyo Island</title>
+<meta name="description" content="Cartoon 3D floating Tokyo island with Tokyo Tower, Mt. Fuji, torii gate, a five-story pagoda, drifting maple leaves and a 15-second day/night cycle. Built with vanilla HTML + CSS + Three.js." />
+<meta name="theme-color" content="#0b1026" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <!-- ============ 3D viewport ============ -->
+  <canvas id="scene"></canvas>
+
+  <!-- ============ HUD (overlay, pointer-transparent except widgets) ============ -->
+  <div id="hud">
+
+    <!-- top-left: clock / phase of the day -->
+    <button id="clockChip" class="chip chip-btn" type="button"
+            title="Day/night clock — click to change cycle speed">
+      <span id="phaseIcon" class="icon">☀</span>
+      <span id="clockTime" class="mono">12:00</span>
+      <span id="phaseName" class="wide-only">Day 白天</span>
+    </button>
+
+    <!-- top-right: debug / perf readout -->
+    <div id="statsChip" class="chip">
+      <span id="fpsVal" class="mono">60</span><span class="unit">fps</span>
+      <span class="sep">·</span>
+      <span class="icon">🍁</span><span id="leafVal" class="mono">0</span>
+      <span class="sep wide-only">·</span>
+      <span id="drawVal" class="mono wide-only">0</span><span class="unit wide-only">dc</span>
+    </div>
+
+    <!-- top-center: title (hidden in tiny embeds) -->
+    <div id="title" class="wide-only">
+      <strong>浮空東京</strong><span>Floating Tokyo Island</span>
+    </div>
+
+    <!-- bottom-left: compact icon toolbar (always visible &amp; tappable) -->
+    <div id="toolbar" role="group" aria-label="Scene controls">
+      <button class="btn" id="btnPlay"   type="button" title="Pause / resume the day-night cycle (Space)" aria-label="Pause or resume day-night cycle">⏸</button>
+      <button class="btn" id="btnSpeed"  type="button" title="Cycle speed: 1× / 2× / 4× / 8× (Shift + ←→, or [ ])" aria-label="Cycle speed"><span class="mono">1×</span></button>
+      <button class="btn" id="btnLeaves" type="button" title="Maple leaf density: low / medium / high (L)" aria-label="Maple leaf density">🍁</button>
+      <button class="btn" id="btnAudio"  type="button" title="Ambient audio on / off (M)" aria-label="Toggle ambient audio">🔇</button>
+      <button class="btn" id="btnStats"  type="button" title="Show / hide FPS &amp; particle debug readout (F)" aria-label="Toggle debug readout">📈</button>
+      <button class="btn" id="btnInfo"   type="button" title="Help &amp; controls (H)" aria-label="Help and controls">?</button>
+    </div>
+
+    <!-- bottom-right: collapsible help drawer (closed by default so it never covers the scene) -->
+    <section id="panel" class="closed" aria-hidden="true">
+      <header>
+        <span>Controls · 操作說明</span>
+        <button id="panelClose" class="x" type="button" aria-label="Close help">✕</button>
+      </header>
+      <ul>
+        <li><b>Drag</b> (mouse / touch) — orbit the camera left &amp; right</li>
+        <li><b>Wheel / pinch</b> — zoom in &amp; out</li>
+        <li><b>Arrow keys</b> — rotate · <b>R</b> — reset view</li>
+        <li><b>Space</b> — pause the 15s day-night cycle</li>
+        <li><b>[ ]</b> — slower / faster cycle · <b>1 2 3 4</b> — jump to day / dusk / night / dawn</li>
+        <li><b>L</b> — leaf density · <b>F</b> — FPS panel · <b>M</b> — ambient sound</li>
+      </ul>
+      <p class="hint">One full day takes <b>15&nbsp;seconds</b>: the tower, pagoda, village and stone
+      lanterns switch their lights on at dusk and off again before dawn.</p>
+    </section>
+  </div>
+
+  <!-- ============ loader / error overlay ============ -->
+  <div id="boot">
+    <div class="boot-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="bootMsg">Loading Three.js…</div>
+      <div id="bootSub" class="sub">building the floating island</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ * Three.js loader.
+ * A classic (non-module) build is used on purpose so that index.html also works
+ * when it is opened directly from the file system (file://), where ES-module
+ * imports of local files are blocked by the browser's CORS rules.
+ * Several CDNs are tried in order; the last entry allows an optional local copy.
+ */
+window.ThreeReady = new Promise(function (resolve, reject) {
+  var sources = [
+    'https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js',
+    'https://unpkg.com/three@0.134.0/build/three.min.js',
+    /* cdnjs has used both naming schemes for three.js, so try each */
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.134.0/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js',
+    'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r134/build/three.min.js',
+    'three.min.js' /* optional offline fallback, ignored when absent */
+  ];
+  var i = 0;
+  (function next() {
+    if (window.THREE) { resolve(window.THREE); return; }
+    if (i >= sources.length) { reject(new Error('Three.js could not be loaded')); return; }
+    var s = document.createElement('script');
+    s.src = sources[i++];
+    s.async = false;
+    s.onload = function () { window.THREE ? resolve(window.THREE) : next(); };
+    s.onerror = next;
+    document.head.appendChild(s);
+  })();
+});
+</script>
+
+<!-- Application modules (classic scripts, executed in order after parsing) -->
+<script src="lib.js" defer></script>
+<script src="world.js" defer></script>
+<script src="systems.js" defer></script>
+<script src="main.js" defer></script>
+</body>
+</html>

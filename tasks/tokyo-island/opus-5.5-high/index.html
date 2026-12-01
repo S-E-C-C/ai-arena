@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Floating Tokyo Island · 浮遊東京島</title>
+  <meta name="description" content="A cartoon 3D floating Tokyo island with falling maple leaves and a 15-second day/night cycle, built with Three.js." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-phase="day">
+  <div id="app">
+    <!-- WebGL canvas is injected here -->
+    <div id="stage"></div>
+
+    <div id="hud">
+      <!-- Clock chip: phase icon, label, time, cycle progress -->
+      <div class="chip clock" id="clock" role="status" aria-live="off">
+        <span class="phase-icon" id="phaseIcon" aria-hidden="true"></span>
+        <span class="phase-text">
+          <b id="phaseLabel">Day</b>
+          <span class="time" id="clockTime">12:00</span>
+        </span>
+        <span class="cycle-bar" aria-hidden="true"><i id="cycleMarker"></i></span>
+      </div>
+
+      <div class="title" aria-hidden="true">浮遊東京島 <small>Floating Tokyo</small></div>
+
+      <!-- Main controls (bottom-right) -->
+      <div class="toolbar" role="toolbar" aria-label="Scene controls">
+        <button type="button" id="btnPause" class="btn" title="Pause / resume the day cycle (Space)" aria-label="Pause day cycle" aria-pressed="false">
+          <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        </button>
+        <button type="button" id="btnSpeed" class="btn speed" title="Day-cycle speed (keys 1–4, + / −)" aria-label="Cycle speed 1x">1×</button>
+        <button type="button" id="btnRotate" class="btn" title="Auto-rotate camera (R)" aria-label="Toggle auto-rotate" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.2 5.6l2.4 4.4 4.4-2.3z"/></svg>
+        </button>
+        <button type="button" id="btnSound" class="btn" title="Ambient sound (M)" aria-label="Toggle ambient sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" id="btnInfo" class="btn" title="Stats &amp; shortcuts (D)" aria-label="Toggle stats panel" aria-pressed="false" aria-expanded="false" aria-controls="panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="13" width="3.4" height="7" rx="1"/><rect x="10.3" y="8" width="3.4" height="12" rx="1"/><rect x="16.6" y="4" width="3.4" height="16" rx="1"/></svg>
+        </button>
+      </div>
+
+      <!-- Collapsible debug / help drawer -->
+      <section class="panel" id="panel" hidden aria-label="Stats and shortcuts">
+        <dl class="stats">
+          <div><dt>FPS</dt><dd id="sFps">–</dd></div>
+          <div><dt>Leaves</dt><dd id="sLeaves">–</dd></div>
+          <div class="opt"><dt>Landed</dt><dd id="sLanded">–</dd></div>
+          <div><dt>Draw calls</dt><dd id="sCalls">–</dd></div>
+          <div class="opt"><dt>Triangles</dt><dd id="sTris">–</dd></div>
+          <div class="opt"><dt>Pixel ratio</dt><dd id="sPr">–</dd></div>
+          <div><dt>Full day</dt><dd id="sCycle">15 s</dd></div>
+        </dl>
+        <ul class="keys">
+          <li><kbd>Drag</kbd> rotate view · <kbd>Wheel</kbd>/<kbd>Pinch</kbd> zoom</li>
+          <li><kbd>Space</kbd> pause cycle · <kbd>N</kbd> next phase</li>
+          <li><kbd>1</kbd>–<kbd>4</kbd> / <kbd>+</kbd><kbd>−</kbd> cycle speed</li>
+          <li><kbd>←</kbd><kbd>→</kbd> spin · <kbd>R</kbd> auto-rotate</li>
+          <li><kbd>M</kbd> sound · <kbd>D</kbd> this panel</li>
+        </ul>
+      </section>
+
+      <div class="hint" id="hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 12h18M3 12l4-4M3 12l4 4M21 12l-4-4M21 12l-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Drag to rotate</span>
+      </div>
+    </div>
+
+    <div id="fallback" hidden>
+      <p>Couldn't start the 3D scene.<br /><small>WebGL or Three.js is unavailable.</small></p>
+    </div>
+  </div>
+
+  <!-- Three.js r147 (UMD build → works from file:// without a module loader). Fallback CDN if the first fails. -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    window.THREE || document.write('<script src="https://unpkg.com/three@0.147.0/build/three.min.js"><\/script>');
+  </script>
+
+  <script src="js/utils.js"></script>
+  <script src="js/dayNightCycle.js"></script>
+  <script src="js/environment.js"></script>
+  <script src="js/landmarks.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/tokyoTower.js"></script>
+  <script src="js/mapleLeafSystem.js"></script>
+  <script src="js/cameraRig.js"></script>
+  <script src="js/ambientAudio.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

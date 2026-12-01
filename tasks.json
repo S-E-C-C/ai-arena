@@ -764,6 +764,48 @@
       },
       {
         "provider": "anthropic",
+        "model": "Opus 5.5",
+        "modelId": "claude-opus-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T21:15:20Z",
+        "metrics": {
+          "durationMs": 2079959,
+          "inputTokens": 236245,
+          "outputTokens": 214677,
+          "cachedInputTokens": 8382916,
+          "totalTokens": 8833838
+        },
+        "id": "opus-5.5-high",
+        "costUsd": 6.915103,
+        "path": "tasks/savannah-ecosystem/opus-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5.5",
+        "modelId": "claude-opus-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T23:31:12Z",
+        "metrics": {
+          "durationMs": 5086723,
+          "inputTokens": 591572,
+          "outputTokens": 490330,
+          "cachedInputTokens": 76999902,
+          "totalTokens": 78081804
+        },
+        "id": "opus-5.5-max",
+        "costUsd": 27.572868,
+        "path": "tasks/savannah-ecosystem/opus-5.5-max/"
+      },
+      {
+        "provider": "anthropic",
         "model": "Sonnet 5.5",
         "modelId": "claude-sonnet-5-5",
         "effort": "high",
@@ -1402,6 +1444,69 @@
       },
       {
         "provider": "anthropic",
+        "model": "Opus 5",
+        "modelId": "claude-opus-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T19:28:40Z",
+        "metrics": {
+          "durationMs": 2971014,
+          "inputTokens": 273508,
+          "outputTokens": 249599,
+          "cachedInputTokens": 21654404,
+          "totalTokens": 22177511
+        },
+        "id": "opus-5-max",
+        "costUsd": 18.434717,
+        "path": "tasks/tokyo-island/opus-5-max/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5.5",
+        "modelId": "claude-opus-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T21:35:46Z",
+        "metrics": {
+          "durationMs": 1224620,
+          "inputTokens": 148344,
+          "outputTokens": 139516,
+          "cachedInputTokens": 2783097,
+          "totalTokens": 3070957
+        },
+        "id": "opus-5.5-high",
+        "costUsd": 3.940315,
+        "path": "tasks/tokyo-island/opus-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5.5",
+        "modelId": "claude-opus-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-01T01:01:54Z",
+        "metrics": {
+          "durationMs": 5437945,
+          "inputTokens": 492890,
+          "outputTokens": 596176,
+          "cachedInputTokens": 24999892,
+          "totalTokens": 26088958
+        },
+        "id": "opus-5.5-max",
+        "costUsd": 18.895058,
+        "path": "tasks/tokyo-island/opus-5.5-max/"
+      },
+      {
+        "provider": "anthropic",
         "model": "Sonnet 5.5",
         "modelId": "claude-sonnet-5-5",
         "effort": "high",
@@ -1995,6 +2100,69 @@
         "id": "opus-5-high",
         "costUsd": 17.613528,
         "path": "tasks/london-island/opus-5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5",
+        "modelId": "claude-opus-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T20:40:39Z",
+        "metrics": {
+          "durationMs": 4316694,
+          "inputTokens": 403117,
+          "outputTokens": 359035,
+          "cachedInputTokens": 42788335,
+          "totalTokens": 43550487
+        },
+        "id": "opus-5-max",
+        "costUsd": 32.385628,
+        "path": "tasks/london-island/opus-5-max/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5.5",
+        "modelId": "claude-opus-5-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-11-30T22:06:24Z",
+        "metrics": {
+          "durationMs": 1836635,
+          "inputTokens": 211861,
+          "outputTokens": 199430,
+          "cachedInputTokens": 5890476,
+          "totalTokens": 6301767
+        },
+        "id": "opus-5.5-high",
+        "costUsd": 6.014139,
+        "path": "tasks/london-island/opus-5.5-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Opus 5.5",
+        "modelId": "claude-opus-5-5",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-01T02:19:13Z",
+        "metrics": {
+          "durationMs": 4637311,
+          "inputTokens": 399977,
+          "outputTokens": 498384,
+          "cachedInputTokens": 17638191,
+          "totalTokens": 18536552
+        },
+        "id": "opus-5.5-max",
+        "costUsd": 15.095226,
+        "path": "tasks/london-island/opus-5.5-max/"
       },
       {
         "provider": "anthropic",
