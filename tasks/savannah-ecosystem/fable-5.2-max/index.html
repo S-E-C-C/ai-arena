@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Savannah Ecosystem · 非洲大草原生態系統</title>
+  <meta name="description" content="A living 2D African savannah drawn on Canvas 2D: lions, elephants and leopards react to six kinds of weather and the dry / wet season cycle.">
+  <meta name="theme-color" content="#2a1a0c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f1a04f'/%3E%3Ccircle cx='21' cy='13' r='6' fill='%23fff4cc'/%3E%3Cpath d='M0 22h32v10H0z' fill='%239c7631'/%3E%3Cpath d='M4 22c4-7 12-7 16 0z' fill='%235d4332'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="season-dry">
+  <main id="stage">
+    <canvas id="scene" role="img" aria-label="Animated African savannah with lions, elephants and leopards"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <noscript><p class="noscript">This animated scene needs JavaScript. 請啟用 JavaScript 以觀看動畫。</p></noscript>
+
+    <!-- top HUD: compact status on the left, small tool buttons on the right -->
+    <header id="hud">
+      <div id="status" class="chip" title="Current season and weather">
+        <span class="brand wide-only">Savannah</span>
+        <span id="status-season">Dry Season</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span id="status-weather">Sunny</span>
+        <span id="status-time" class="mono" title="Time until the season changes">60s</span>
+      </div>
+      <div id="tools">
+        <button id="btn-auto" class="tool" type="button" aria-pressed="false" title="Auto weather 自動天氣 (A)" aria-label="Auto weather">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M17.6 2.9v3.7h-3.7M6.4 21.1v-3.7h3.7"/></svg>
+        </button>
+        <button id="btn-moods" class="tool" type="button" aria-pressed="true" title="Mood bubbles 心情顯示 (M)" aria-label="Mood bubbles">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.6v-3.6H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8.4 10.6h.01M12 10.6h.01M15.6 10.6h.01"/></svg>
+        </button>
+        <button id="btn-debug" class="tool" type="button" aria-pressed="false" title="FPS / particles debug overlay 除錯資訊 (D)" aria-label="Debug overlay">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h4l2.5-6.5 4.2 13 2.6-6.5h5.7"/></svg>
+        </button>
+        <button id="btn-help" class="tool" type="button" aria-pressed="false" title="Help &amp; shortcuts 說明 (H)" aria-label="Help">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2a3.1 3.1 0 1 1 4.6 2.7c-1 .6-1.6 1.2-1.6 2.5"/><path d="M12 18.2h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <aside id="debug" aria-label="Debug overlay" hidden>
+      <div id="dbg-main">FPS --</div>
+      <div id="dbg-extra" class="dbg-extra"></div>
+    </aside>
+
+    <aside id="help" aria-label="Help" hidden>
+      <button id="help-close" class="tool" type="button" aria-label="Close help">✕</button>
+      <h1>Savannah Ecosystem <small>非洲大草原生態系統</small></h1>
+      <p class="lead">Lions travel as a pride, elephants as a herd, leopards alone. Weather and season change how they move.<br>
+        獅群結伴、象群緩行、花豹獨行；天氣與季節會改變牠們的行為。</p>
+      <ul class="keys">
+        <li><kbd>1</kbd>–<kbd>6</kbd> Weather 天氣 <span>Sunny · Rain · Heavy Rain · Snow · Thunderstorm · Tornado</span></li>
+        <li><kbd>S</kbd> Switch season 切換乾季／濕季 <span>auto-rotates every 60 s</span></li>
+        <li><kbd>A</kbd> Auto weather 自動天氣 <span>season-weighted random weather</span></li>
+        <li><kbd>L</kbd> Lock season 鎖定季節 <span>pause the 60 s rotation</span></li>
+        <li><kbd>M</kbd> Mood bubbles 心情 · <kbd>D</kbd> Debug 除錯 · <kbd>P</kbd> Pause 暫停 · <kbd>H</kbd> Help</li>
+        <li>Click / tap an animal to inspect it 點擊動物查看狀態</li>
+      </ul>
+      <ul class="notes">
+        <li><b>Dry 乾季</b> golden grass, shrinking waterhole, tight groups, long naps, thirsty elephants. Snow can only fall now (rarely).</li>
+        <li><b>Wet 濕季</b> green plains, full waterhole, livelier and more spread-out animals, flowers and butterflies.</li>
+        <li><b>Thunderstorm 雷暴</b> lightning is routed through safe corridors computed from every animal's live position (press <kbd>D</kbd> to see them).</li>
+        <li><b>Tornado 龍捲風</b> steers towards the nearest animal but is slower than any of them.</li>
+      </ul>
+    </aside>
+
+    <!-- bottom controls: weather (single choice) + season switch -->
+    <nav id="controls" aria-label="Weather and season controls">
+      <div id="weather-group" class="group" role="radiogroup" aria-label="Weather 天氣">
+        <button class="cbtn" type="button" role="radio" data-weather="sunny" aria-checked="true" title="Sunny 晴天 (1)" aria-label="Sunny">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.5M12 18.9v2.5M2.6 12h2.5M18.9 12h2.5M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></svg>
+          <span class="lbl">Sunny</span><kbd>1</kbd>
+        </button>
+        <button class="cbtn" type="button" role="radio" data-weather="rain" aria-checked="false" title="Rain 下雨 (2)" aria-label="Rain">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 14h9.9a3.6 3.6 0 0 0 .5-7.17 5.6 5.6 0 0 0-10.7-1.2A4.2 4.2 0 0 0 7.2 14z"/><path d="M8.4 17.2l-1 3.2M12.4 17.2l-1 3.2M16.4 17.2l-1 3.2"/></svg>
+          <span class="lbl">Rain</span><kbd>2</kbd>
+        </button>
+        <button class="cbtn" type="button" role="radio" data-weather="heavy" aria-checked="false" title="Heavy Rain 暴雨 (3)" aria-label="Heavy Rain">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 13h9.9a3.6 3.6 0 0 0 .5-7.17 5.6 5.6 0 0 0-10.7-1.2A4.2 4.2 0 0 0 7.2 13z"/><path class="thick" d="M6.9 16l-1.9 5.2M10.6 16l-1.9 5.2M14.3 16l-1.9 5.2M18 16l-1.9 5.2"/></svg>
+          <span class="lbl">Heavy Rain</span><kbd>3</kbd>
+        </button>
+        <button class="cbtn" type="button" role="radio" data-weather="snow" aria-checked="false" title="Snow 下雪 (4) — dry season only 僅乾季" aria-label="Snow">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 13.5h9.9a3.6 3.6 0 0 0 .5-7.17 5.6 5.6 0 0 0-10.7-1.2A4.2 4.2 0 0 0 7.2 13.5z"/><path class="thick" d="M8 17.6h.01M12 19.6h.01M16 17.6h.01M10 21.4h.01M14 21.6h.01"/></svg>
+          <span class="lbl">Snow</span><kbd>4</kbd>
+        </button>
+        <button class="cbtn" type="button" role="radio" data-weather="storm" aria-checked="false" title="Thunderstorm 雷暴 (5)" aria-label="Thunderstorm">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 13.5h9.9a3.6 3.6 0 0 0 .5-7.17 5.6 5.6 0 0 0-10.7-1.2A4.2 4.2 0 0 0 7.2 13.5z"/><path class="solid" d="M13.2 12.4l-4 5.4h2.9l-1.5 4 4.8-5.9h-3l1.9-3.5z"/></svg>
+          <span class="lbl">Storm</span><kbd>5</kbd>
+        </button>
+        <button class="cbtn" type="button" role="radio" data-weather="tornado" aria-checked="false" title="Tornado 龍捲風 (6)" aria-label="Tornado">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17M5.6 8.6h13M8.4 12.7h8.6M10.8 16.8h4.6M12.6 20.6h1.8"/></svg>
+          <span class="lbl">Tornado</span><kbd>6</kbd>
+        </button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <div id="season-group" class="group" role="radiogroup" aria-label="Season 季節">
+        <button class="cbtn season" type="button" role="radio" data-season="dry" aria-checked="true" title="Dry Season 乾季 (S)" aria-label="Dry season">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9.5M12 21c-.4-4.6-2.6-7.6-6.2-9.2M12 21c.4-4.6 2.6-7.6 6.2-9.2M12 11.5c0-2.6.8-4.9 2.3-6.9M12 11.5c0-2.6-.8-4.9-2.3-6.9"/></svg>
+          <span class="lbl">Dry</span>
+        </button>
+        <button class="cbtn season" type="button" role="radio" data-season="wet" aria-checked="false" title="Wet Season 濕季 (S)" aria-label="Wet season">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c3.4 4.1 5.6 7.2 5.6 10.3a5.6 5.6 0 0 1-11.2 0c0-3.1 2.2-6.2 5.6-10.3z"/><path d="M9.3 14.2a2.8 2.8 0 0 0 2 2.5"/></svg>
+          <span class="lbl">Wet</span>
+        </button>
+        <span id="season-bar" aria-hidden="true"><i id="season-fill"></i></span>
+      </div>
+    </nav>
+  </main>
+
+  <!-- classic scripts (no ES modules) so the page also works when opened from file:// -->
+  <script src="utils.js"></script>
+  <script src="particles.js"></script>
+  <script src="season.js"></script>
+  <script src="sky.js"></script>
+  <script src="terrain.js"></script>
+  <script src="lightning.js"></script>
+  <script src="tornado.js"></script>
+  <script src="weather.js"></script>
+  <script src="animal.js"></script>
+  <script src="lion.js"></script>
+  <script src="elephant.js"></script>
+  <script src="leopard.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

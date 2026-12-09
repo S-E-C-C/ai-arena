@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Savannah — Living African Ecosystem</title>
+  <meta name="description" content="A living 2D African savannah: lions, elephants and leopards react to six weather types and two seasons. Vanilla HTML/CSS/JS, Canvas 2D.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Animated African savannah with lions, elephants and leopards" role="img"></canvas>
+
+    <!-- compact HUD: season, weather, countdown to next season -->
+    <div id="hud" class="hud" aria-live="polite">
+      <span id="hud-season">🌵 Dry Season</span>
+      <span class="sep">·</span>
+      <span id="hud-weather">☀️ Sunny</span>
+      <span class="sep">·</span>
+      <span id="hud-timer" title="Time until the season changes">60s</span>
+      <div class="timer-track"><div id="hud-timer-bar" class="timer-bar"></div></div>
+    </div>
+
+    <pre id="debug" class="debug hidden" aria-hidden="true"></pre>
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <!-- controls: weather (single choice) + season toggle + utilities -->
+    <nav id="controls" class="controls" aria-label="Scene controls">
+      <div id="weather-buttons" class="group weather" role="group" aria-label="Weather"></div>
+      <div class="group season" role="group" aria-label="Season and display">
+        <button id="btn-season" type="button" class="btn season-btn" data-season="dry" title="Season: Dry — click to switch (S)">
+          <span class="icon">🌵</span><span class="label">Dry</span>
+        </button>
+        <button id="btn-mood" type="button" class="btn util-btn active" aria-pressed="true" title="Toggle animal moods (M)" aria-label="Toggle animal moods">
+          <span class="icon">💬</span>
+        </button>
+        <button id="btn-debug" type="button" class="btn util-btn" aria-pressed="false" title="Toggle FPS / particle stats (D)" aria-label="Toggle debug overlay">
+          <span class="icon">📊</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="pool.js"></script>
+  <script src="particles.js"></script>
+  <script src="season.js"></script>
+  <script src="weather.js"></script>
+  <script src="background.js"></script>
+  <script src="animals.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

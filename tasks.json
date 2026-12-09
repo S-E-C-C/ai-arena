@@ -278,6 +278,69 @@
         "path": "tasks/savannah-ecosystem/sonnet-5-max-f-e-u-e-r/"
       },
       {
+        "provider": "anthropic",
+        "model": "Fable 5.1",
+        "modelId": "claude-fable-5-1",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-09T14:14:30Z",
+        "metrics": {
+          "durationMs": 1553970,
+          "inputTokens": 133112,
+          "outputTokens": 113240,
+          "cachedInputTokens": 2739939,
+          "totalTokens": 2986291
+        },
+        "id": "fable-5.1-high",
+        "costUsd": 7.678105,
+        "path": "tasks/savannah-ecosystem/fable-5.1-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Fable 5.2",
+        "modelId": "claude-fable-5-2",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-09T16:51:27Z",
+        "metrics": {
+          "durationMs": 3431041,
+          "inputTokens": 353852,
+          "outputTokens": 311988,
+          "cachedInputTokens": 17689063,
+          "totalTokens": 18354903
+        },
+        "id": "fable-5.2-high",
+        "costUsd": 18.848149,
+        "path": "tasks/savannah-ecosystem/fable-5.2-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Fable 5.2",
+        "modelId": "claude-fable-5-2",
+        "effort": "max",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-09T18:56:36Z",
+        "metrics": {
+          "durationMs": 7507737,
+          "inputTokens": 760945,
+          "outputTokens": 654389,
+          "cachedInputTokens": 97872112,
+          "totalTokens": 99287446
+        },
+        "id": "fable-5.2-max",
+        "costUsd": 51.837542,
+        "path": "tasks/savannah-ecosystem/fable-5.2-max/"
+      },
+      {
         "provider": "openai",
         "model": "GPT-5.6 Luna",
         "modelId": "gpt-5.6-luna",
@@ -1019,6 +1082,27 @@
         "id": "sonnet-5-max-f-e-u-e-r",
         "costUsd": 2.154461,
         "path": "tasks/tokyo-island/sonnet-5-max-f-e-u-e-r/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Fable 5.1",
+        "modelId": "claude-fable-5-1",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-09T14:42:46Z",
+        "metrics": {
+          "durationMs": 1534818,
+          "inputTokens": 117395,
+          "outputTokens": 106115,
+          "cachedInputTokens": 4524045,
+          "totalTokens": 4747555
+        },
+        "id": "fable-5.1-high",
+        "costUsd": 7.610711,
+        "path": "tasks/tokyo-island/fable-5.1-high/"
       },
       {
         "provider": "openai",

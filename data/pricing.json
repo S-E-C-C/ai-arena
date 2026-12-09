@@ -3588,6 +3588,48 @@
       "displayName": "Anthropic: Claude Opus 5.5",
       "context": 1000000,
       "note": "Standard rates ($4/$0.20/$20 per 1M in/cache-hit/out; cache hits at 0.05x input; full 1M context at standard pricing). Not modeled: cache writes ($5 5m / $8 1h), fast mode, Batch, US-only inference (1.1x)."
+    },
+    "claude-fable-5-1": {
+      "input": 10,
+      "output": 50,
+      "cachedInput": 0.25,
+      "source": "Anthropic official API pricing (platform.claude.com/docs/en/about-claude/pricing), standard rates",
+      "verifiedAt": "2026-11-30",
+      "context": 1000000,
+      "displayName": "Anthropic: Claude Fable 5.1",
+      "aliasFor": "anthropic/claude-fable-5.1",
+      "note": "Standard rates ($10/$0.25/$50 per 1M in/cache-hit/out; cache hits at 0.025x input; full 1M context at standard pricing). Not modeled: cache writes ($12.50 5m / $20 1h), fast mode, Batch, US-only inference (1.1x)."
+    },
+    "anthropic/claude-fable-5.1": {
+      "input": 10,
+      "output": 50,
+      "cachedInput": 0.25,
+      "source": "Anthropic official API pricing (platform.claude.com/docs/en/about-claude/pricing), standard rates",
+      "verifiedAt": "2026-11-30",
+      "context": 1000000,
+      "displayName": "Anthropic: Claude Fable 5.1",
+      "note": "Standard rates ($10/$0.25/$50 per 1M in/cache-hit/out; cache hits at 0.025x input; full 1M context at standard pricing). Not modeled: cache writes ($12.50 5m / $20 1h), fast mode, Batch, US-only inference (1.1x)."
+    },
+    "claude-fable-5-2": {
+      "input": 8,
+      "output": 40,
+      "cachedInput": 0.2,
+      "source": "Anthropic official API pricing (platform.claude.com/docs/en/about-claude/pricing), standard rates",
+      "verifiedAt": "2026-11-30",
+      "context": 1000000,
+      "displayName": "Anthropic: Claude Fable 5.2",
+      "aliasFor": "anthropic/claude-fable-5.2",
+      "note": "Standard rates ($8/$0.20/$40 per 1M in/cache-hit/out; cache hits at 0.025x input; full 1M context at standard pricing). Not modeled: cache writes ($10 5m / $16 1h), fast mode, Batch, US-only inference (1.1x)."
+    },
+    "anthropic/claude-fable-5.2": {
+      "input": 8,
+      "output": 40,
+      "cachedInput": 0.2,
+      "source": "Anthropic official API pricing (platform.claude.com/docs/en/about-claude/pricing), standard rates",
+      "verifiedAt": "2026-11-30",
+      "context": 1000000,
+      "displayName": "Anthropic: Claude Fable 5.2",
+      "note": "Standard rates ($8/$0.20/$40 per 1M in/cache-hit/out; cache hits at 0.025x input; full 1M context at standard pricing). Not modeled: cache writes ($10 5m / $16 1h), fast mode, Batch, US-only inference (1.1x)."
     }
   }
 }
