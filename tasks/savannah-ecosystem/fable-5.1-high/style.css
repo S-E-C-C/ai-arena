@@ -1,0 +1,231 @@
+/* ------------------------------------------------------------------
+ * style.css — layout for the full-viewport canvas, the compact HUD and
+ * the bottom control bar.  Designed to stay usable down to a
+ * 320 × 200 px iframe preview (16:10): controls collapse to icon-only
+ * buttons, the HUD shrinks to a single line, labels hide.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --bar-bg: rgba(16, 20, 28, 0.62);
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-bg-hover: rgba(255, 255, 255, 0.18);
+  --btn-active: linear-gradient(135deg, #ffb347 0%, #ff7a3d 100%);
+  --btn-active-wet: linear-gradient(135deg, #5ad0a0 0%, #2d8bd6 100%);
+  --text: #f4f1ea;
+  --radius: 10px;
+  --bar-h: 48px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1410;
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------- HUD ------------------------------- */
+.hud {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 7px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--bar-bg);
+  border-radius: var(--radius);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  user-select: none;
+  max-width: calc(100% - 16px);
+}
+.hud .sep { opacity: 0.5; }
+.hud .timer-track {
+  flex-basis: 100%;
+  height: 2px;
+  margin-top: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.hud .timer-bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ffd27a, #7be0a8);
+  transition: width 0.25s linear;
+}
+
+/* ------------------------------ debug ------------------------------ */
+.debug {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  padding: 6px 9px;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #d8f0c8;
+  background: rgba(10, 14, 20, 0.7);
+  border-radius: 8px;
+  pointer-events: none;
+  white-space: pre;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+}
+.hidden { display: none !important; }
+
+/* ------------------------------ toast ------------------------------ */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translate(-50%, -8px);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(16, 20, 28, 0.72);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ----------------------------- controls ----------------------------- */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  background: linear-gradient(180deg, rgba(16, 20, 28, 0.35), var(--bar-bg));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+}
+.group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.group.weather { flex: 1 1 auto; overflow: hidden; }
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background: var(--btn-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
+}
+.btn:hover { background: var(--btn-bg-hover); }
+.btn:active { transform: translateY(1px) scale(0.98); }
+.btn:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.btn .icon { font-size: 17px; line-height: 1; }
+.btn .label { line-height: 1; }
+
+.weather-btn.active {
+  background: var(--btn-active);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #221408;
+  box-shadow: 0 2px 14px rgba(255, 150, 60, 0.45);
+}
+.season-btn { background: rgba(255, 190, 90, 0.22); border-color: rgba(255, 200, 120, 0.4); }
+.season-btn[data-season="wet"] { background: rgba(60, 170, 120, 0.3); border-color: rgba(120, 220, 170, 0.45); }
+.util-btn { padding: 0 8px; }
+.util-btn.active { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.35); }
+
+/* rare-in-this-season indicator */
+.rare-dot {
+  display: none;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8fd3ff;
+  box-shadow: 0 0 6px #8fd3ff;
+}
+.weather-btn.rare .rare-dot { display: block; }
+
+/* ------------------------- compact / embedded ------------------------- */
+@media (max-width: 720px), (max-height: 480px) {
+  :root { --bar-h: 40px; }
+  .btn { height: 30px; min-width: 30px; padding: 0 8px; font-size: 12px; }
+  .btn .icon { font-size: 15px; }
+  .weather-btn .label { display: none; }
+  .hud { font-size: 11px; padding: 4px 8px 6px; }
+}
+
+@media (max-width: 520px), (max-height: 330px) {
+  :root { --bar-h: 32px; }
+  .controls { padding: 0 5px; gap: 4px; }
+  .group { gap: 3px; }
+  .btn { height: 26px; min-width: 26px; padding: 0 5px; border-radius: 7px; }
+  .btn .icon { font-size: 14px; }
+  .season-btn .label { display: none; }
+  .hud { top: 4px; left: 4px; font-size: 10px; padding: 3px 6px 4px; gap: 4px; border-radius: 7px; }
+  .hud .timer-track { margin-top: 2px; }
+  .toast { font-size: 11px; padding: 4px 10px; top: 20%; }
+}
+
+/* tiny iframe preview (≈320 × 200): hide the utility buttons, keep weather + season */
+@media (max-width: 400px) and (max-height: 260px) {
+  .util-btn { display: none; }
+  .hud .sep, .hud #hud-timer { display: none; }
+  .hud .timer-track { display: none; }
+  .btn { height: 24px; min-width: 24px; padding: 0 4px; }
+  .btn .icon { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast, .btn, .hud .timer-bar { transition: none; }
+}

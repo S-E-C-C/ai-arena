@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>浮空東京 · Floating Tokyo Island</title>
+  <meta name="description" content="Cartoon 3D floating Tokyo island with maple leaves and a 15-second day/night cycle (Three.js).">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="3D floating Tokyo island"></canvas>
+
+  <div id="hud">
+    <!-- top-left: title + time of day -->
+    <div class="hud-top-left">
+      <div class="pill title">🍁 浮空東京 <span class="sub">Floating Tokyo Island</span></div>
+      <div class="pill time" aria-live="off">
+        <span id="time-icon">☀️</span>
+        <span id="time-label">白天 Day</span>
+        <span id="time-clock" class="clock">06:00</span>
+      </div>
+    </div>
+
+    <!-- top-right: debug readout (hidden by default, toggle with D) -->
+    <div id="debug" class="pill debug hidden">
+      <div>FPS <b id="dbg-fps">–</b></div>
+      <div>Leaves <b id="dbg-leaves">–</b></div>
+      <div>Calls/Tris <b id="dbg-calls">–</b></div>
+      <div>Phase <b id="dbg-phase">–</b></div>
+    </div>
+
+    <!-- bottom-left: one-time hint -->
+    <div id="hint" class="pill hint">拖曳旋轉 · Drag to rotate</div>
+
+    <!-- bottom-right: compact control bar -->
+    <div class="controls" role="toolbar" aria-label="Scene controls">
+      <button id="btn-pause" type="button" title="暫停 / 播放 (Space)" aria-label="Pause">⏸</button>
+      <button id="btn-speed" type="button" title="日夜速度 (← →)" aria-label="Cycle speed">1×</button>
+      <button id="btn-sound" type="button" title="環境音效 (M)" aria-label="Toggle sound">🔈</button>
+      <button id="btn-debug" type="button" title="FPS / 粒子數 (D)" aria-label="Toggle debug info">📊</button>
+      <button id="btn-help" type="button" title="說明 (H)" aria-label="Help">?</button>
+    </div>
+
+    <!-- help panel -->
+    <div id="help" class="panel hidden" role="dialog" aria-label="Help">
+      <div class="panel-head">
+        <strong>操作說明 · Controls</strong>
+        <button id="help-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <ul>
+        <li><b>拖曳 / Drag</b> 旋轉視角 · rotate camera</li>
+        <li><b>滾輪 / 雙指 Pinch</b> 縮放 · zoom</li>
+        <li><b>Space</b> 暫停日夜循環 · pause cycle</li>
+        <li><b>← →</b> 日夜循環減速 / 加速 · cycle speed</li>
+        <li><b>1</b> 回到 1× 速度 · reset speed</li>
+        <li><b>D</b> FPS / 粒子數 · debug info</li>
+        <li><b>M</b> 環境音效 · ambient sound</li>
+        <li><b>R</b> 重設鏡頭 · reset camera</li>
+      </ul>
+      <p class="muted">每 15 秒完成一次日夜輪轉，黃昏自動亮燈、黎明前熄燈。<br>One full day/night cycle every 15 s. Lights turn on at dusk and off before dawn.</p>
+    </div>
+
+    <div id="error" class="panel error hidden"></div>
+  </div>
+
+  <!-- Three.js r147 (UMD build, works when index.html is opened directly from disk). -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+
+  <script src="js/utils.js"></script>
+  <script src="js/DayNightCycle.js"></script>
+  <script src="js/SkyDome.js"></script>
+  <script src="js/Environment.js"></script>
+  <script src="js/Island.js"></script>
+  <script src="js/TokyoTower.js"></script>
+  <script src="js/Landmarks.js"></script>
+  <script src="js/MapleLeafSystem.js"></script>
+  <script src="js/CameraControls.js"></script>
+  <script src="js/AmbientAudio.js"></script>
+  <script src="js/HUD.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
