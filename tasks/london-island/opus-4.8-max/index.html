@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1530" />
+  <title>Floating London Island · Four Seasons</title>
+  <meta name="description" content="A cartoon 3D floating London island with Big Ben, the London Eye and Tower Bridge, a four-season weather system and a 15-second day/night cycle, built with Three.js." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- WebGL canvas is appended here by the renderer -->
+  <div id="app"></div>
+
+  <!-- ============================== HUD ============================== -->
+  <div id="hud">
+    <!-- Compact always-on status chip (top-left) -->
+    <div id="chip" class="chip" role="status" aria-live="polite">
+      <span class="item"><span id="seasonIcon" class="ico">🌸</span><span id="seasonName" class="cname">Spring</span></span>
+      <span class="sep"></span>
+      <span class="item"><span id="timeIcon" class="ico">☀️</span><span id="timeName" class="cname">Day</span></span>
+      <span class="sep"></span>
+      <span class="item meta"><span class="lab">FPS</span><b id="fps">0</b></span>
+    </div>
+
+    <!-- Controls button (top-right) opens the drawer -->
+    <button id="menuBtn" class="iconbtn" aria-label="Open controls" title="Controls">⚙︎</button>
+
+    <!-- Slide-in control drawer (collapsed by default on tiny embeds) -->
+    <aside id="panel" class="panel" aria-label="Scene controls">
+      <div class="panel-head">
+        <strong>🏙️ Floating London</strong>
+        <button id="panelClose" class="iconbtn small" aria-label="Close controls" title="Close">✕</button>
+      </div>
+
+      <div class="group">
+        <div class="glabel">Season <span class="hintkey">1–4 / A</span></div>
+        <div class="btnrow">
+          <button class="pill" data-season="0" title="Spring (1)" aria-label="Spring">🌸</button>
+          <button class="pill" data-season="1" title="Summer (2)" aria-label="Summer">☀️</button>
+          <button class="pill" data-season="2" title="Autumn (3)" aria-label="Autumn">🍁</button>
+          <button class="pill" data-season="3" title="Winter (4)" aria-label="Winter">❄️</button>
+          <button class="pill wide" id="btnAuto" title="Auto cycle (A)" aria-label="Auto season cycle">Auto</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="glabel">Time <span id="clockTime" class="clock">12:00</span></div>
+        <div class="btnrow">
+          <button class="pill" id="btnDay" title="Jump to day (D)" aria-label="Day">☀️</button>
+          <button class="pill" id="btnDusk" title="Jump to dusk" aria-label="Dusk">🌇</button>
+          <button class="pill" id="btnNight" title="Jump to night (N)" aria-label="Night">🌙</button>
+          <button class="pill" id="btnPause" title="Pause / resume (Space)" aria-label="Pause or resume time">⏸</button>
+          <button class="pill" id="btnSpeed" title="Time speed" aria-label="Time speed">1×</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="glabel">View &amp; Sound</div>
+        <div class="btnrow">
+          <button class="pill" id="btnRotate" title="Auto-rotate camera" aria-label="Toggle auto-rotate">🔄</button>
+          <button class="pill" id="btnSound" title="Ambient sound on/off (M)" aria-label="Toggle sound">🔇</button>
+          <span class="meta pcwrap"><span class="lab">Particles</span><b id="pcount">0</b></span>
+        </div>
+      </div>
+
+      <div class="foot">Drag = rotate · wheel / pinch = zoom · H = hide HUD</div>
+    </aside>
+
+    <!-- Interaction hint, fades out on its own -->
+    <div id="hint" class="hint">🖱️ Drag to rotate</div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading" class="overlay"><div class="spinner"></div><div class="otext">Loading London…</div></div>
+
+  <!-- Fatal error overlay (e.g. Three.js could not be fetched offline) -->
+  <div id="error" class="overlay hidden">
+    <div class="ebox">
+      <div class="etitle">⚠️ Unable to start</div>
+      <div id="errorMsg" class="otext">Something went wrong.</div>
+    </div>
+  </div>
+
+  <!-- ===========================================================================
+       Bootstrap loader. Three.js r134 (UMD global build) is fetched from a CDN
+       with automatic fall-through across mirrors (the task permits CDN import).
+       A local `vendor/three.min.js` is tried last so the project can also be made
+       fully offline by dropping a copy there. App modules then load in order.
+  ============================================================================ -->
+  <script>
+    (function () {
+      var THREE_SOURCES = [
+        'https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js',
+        'https://unpkg.com/three@0.134.0/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js',
+        'vendor/three.min.js'
+      ];
+      // index.html is the entry point; it loads these in order.
+      var APP_SCRIPTS = ['utils.js', 'controls.js', 'scene-objects.js', 'weather.js', 'audio.js', 'main.js'];
+
+      function loadScript(src, onload, onerror) {
+        var s = document.createElement('script');
+        s.src = src; s.async = false; // preserve execution order
+        s.onload = onload; s.onerror = onerror;
+        document.head.appendChild(s);
+      }
+      function loadApp(i) {
+        if (i >= APP_SCRIPTS.length) return;
+        loadScript(APP_SCRIPTS[i],
+          function () { loadApp(i + 1); },
+          function () { console.error('Failed to load ' + APP_SCRIPTS[i]); loadApp(i + 1); });
+      }
+      function tryThree(i) {
+        if (i >= THREE_SOURCES.length) { showError(); return; }
+        loadScript(THREE_SOURCES[i],
+          function () { if (window.THREE) { loadApp(0); } else { tryThree(i + 1); } },
+          function () { tryThree(i + 1); });
+      }
+      function showError() {
+        var eo = document.getElementById('error');
+        if (eo) {
+          eo.classList.remove('hidden');
+          var m = document.getElementById('errorMsg');
+          if (m) m.textContent = 'Could not load the Three.js library from any CDN. An internet connection is required for the first load (or drop three.min.js into a local "vendor" folder).';
+        }
+        var l = document.getElementById('loading');
+        if (l) l.classList.add('hidden');
+      }
+      tryThree(0);
+    })();
+  </script>
+</body>
+</html>

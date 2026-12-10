@@ -1,0 +1,195 @@
+/* =============================================================================
+ * style.css — layout, the glassy HUD, and the responsive/embeddable behaviour.
+ * The scene canvas fills the viewport; the HUD floats on top. Everything is
+ * built to stay usable inside a 320x200 (16:10) iframe: the control drawer is
+ * collapsed by default on small viewports so it never covers the 3D scene, and
+ * the only always-on chrome is a tiny status chip + a 34px controls button.
+ * ========================================================================== */
+
+:root {
+  --ui-bg: rgba(16, 22, 42, 0.62);
+  --ui-bg-solid: rgba(16, 22, 42, 0.92);
+  --ui-border: rgba(255, 255, 255, 0.16);
+  --ui-text: #eaf0ff;
+  --ui-dim: #a9b6d6;
+  --accent: #ffd36b;
+  --accent2: #6fc0ff;
+  --radius: 12px;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1530;
+  color: var(--ui-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ------------------------------- canvas ---------------------------------- */
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+/* --------------------------------- HUD ----------------------------------- */
+/* The wrapper ignores pointer events; only interactive children re-enable them. */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#hud.hidden { display: none; }
+#hud button, #hud .panel { pointer-events: auto; }
+
+/* status chip (top-left) */
+.chip {
+  position: absolute;
+  top: 10px; left: 10px;
+  display: flex; align-items: center; gap: 7px;
+  max-width: calc(100% - 64px);
+  padding: 6px 10px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 12px; line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.chip .item { display: inline-flex; align-items: center; gap: 4px; }
+.chip .ico { font-size: 14px; }
+.chip .cname { font-weight: 600; letter-spacing: .2px; }
+.chip .sep { width: 1px; height: 13px; background: var(--ui-border); }
+.chip .meta { color: var(--ui-dim); }
+.chip .lab { font-size: 10px; opacity: .8; }
+.chip b { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* icon buttons (controls toggle, close) */
+.iconbtn {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  font-size: 17px; color: var(--ui-text);
+  background: var(--ui-bg); border: 1px solid var(--ui-border);
+  border-radius: 10px; cursor: pointer;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  transition: transform .12s ease, background .12s ease;
+}
+.iconbtn:hover { background: var(--ui-bg-solid); }
+.iconbtn:active { transform: scale(0.94); }
+.iconbtn.small { position: static; width: 28px; height: 28px; font-size: 13px; box-shadow: none; }
+
+/* drawer panel (top-right, slides in) */
+.panel {
+  position: absolute;
+  top: 54px; right: 10px;
+  width: min(248px, 82vw);
+  max-height: calc(100% - 64px);
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--ui-bg-solid);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  transform: translateX(118%);
+  opacity: 0;
+  transition: transform .26s cubic-bezier(.2, .8, .2, 1), opacity .2s ease;
+}
+.panel.open { transform: translateX(0); opacity: 1; }
+
+.panel-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.panel-head strong { font-weight: 700; letter-spacing: .2px; }
+
+.group { display: flex; flex-direction: column; gap: 7px; }
+.glabel {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px;
+  color: var(--ui-dim);
+}
+.glabel .hintkey { text-transform: none; letter-spacing: 0; opacity: .7; font-size: 10px; }
+.clock { color: var(--accent); font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill {
+  min-width: 34px; height: 32px; padding: 0 9px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: 15px; color: var(--ui-text);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--ui-border);
+  border-radius: 9px; cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, transform .1s ease;
+}
+.pill.wide { font-size: 12px; font-weight: 600; letter-spacing: .3px; }
+.pill:hover { background: rgba(255, 255, 255, 0.14); }
+.pill:active { transform: scale(0.93); }
+.pill.active {
+  background: linear-gradient(180deg, rgba(255, 211, 107, .32), rgba(255, 211, 107, .16));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 211, 107, .35) inset;
+}
+.meta.pcwrap { color: var(--ui-dim); font-size: 11px; display: inline-flex; gap: 5px; align-items: center; }
+.meta.pcwrap .lab { font-size: 10px; opacity: .8; }
+.meta.pcwrap b { color: var(--accent2); font-variant-numeric: tabular-nums; }
+
+.foot { font-size: 10.5px; color: var(--ui-dim); line-height: 1.45; opacity: .85; }
+
+/* interaction hint */
+.hint {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  padding: 6px 12px; font-size: 12px;
+  background: var(--ui-bg); border: 1px solid var(--ui-border);
+  border-radius: 999px; color: var(--ui-text);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: opacity .8s ease; opacity: .9;
+}
+.hint.fade { opacity: 0; }
+
+/* overlays (loading / error) */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(circle at 50% 40%, #1a2550, #0a1026 70%);
+  color: var(--ui-text);
+  transition: opacity .5s ease;
+}
+.overlay.hidden { opacity: 0; pointer-events: none; display: none; }
+.otext { font-size: 14px; color: var(--ui-dim); max-width: 80%; text-align: center; line-height: 1.5; }
+.spinner {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--accent);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ebox { text-align: center; max-width: 86%; }
+.etitle { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+
+/* =============================== responsive ===============================
+ * Small embeds: shrink the chip (icons only), keep the controls button and
+ * drawer fully usable. The drawer stays collapsed until tapped, so it never
+ * covers the scene by default.                                              */
+@media (max-width: 460px) {
+  .chip { font-size: 11px; gap: 5px; padding: 5px 8px; top: 8px; left: 8px; }
+  .chip .cname { display: none; }     /* icons convey season/time; save width */
+  .chip .lab { display: none; }
+  .iconbtn { top: 8px; right: 8px; width: 34px; height: 34px; font-size: 16px; }
+  .panel { top: 50px; right: 8px; width: min(240px, 86vw); padding: 10px; gap: 10px; }
+  .hint { font-size: 11px; bottom: 8px; padding: 5px 10px; }
+}
+
+/* Very short viewports (e.g. the 320x200 preview card). */
+@media (max-height: 320px) {
+  .panel { top: 48px; max-height: calc(100% - 56px); }
+  .foot { display: none; }
+  .hint { bottom: 6px; }
+}
+@media (max-height: 220px) {
+  .hint { display: none; }            /* reclaim space in the tiniest preview */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .iconbtn, .pill, .hint { transition: none; }
+}

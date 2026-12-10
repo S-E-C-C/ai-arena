@@ -1,0 +1,283 @@
+:root {
+  color-scheme: dark;
+  --bar-bg: rgba(12, 16, 28, 0.55);
+  --bar-bg-strong: rgba(10, 14, 24, 0.78);
+  --btn-bg: rgba(255, 255, 255, 0.08);
+  --btn-bg-hover: rgba(255, 255, 255, 0.18);
+  --btn-border: rgba(255, 255, 255, 0.22);
+  --text: #f1f3f8;
+  --text-dim: #aab2c5;
+  --accent-spring: #7fd99a;
+  --accent-summer: #ffcb57;
+  --accent-autumn: #ff9b4a;
+  --accent-winter: #8ad2ff;
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #060810;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 100px;
+  min-height: 80px;
+  overflow: hidden;
+  background: #060810;
+}
+
+#scene-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#scene-canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------------- Loading overlay ---------------- */
+#loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(ellipse at 50% 40%, #182238 0%, #070912 75%);
+  color: var(--text);
+  transition: opacity 0.5s ease;
+  padding: 12px;
+  text-align: center;
+}
+#loading-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.loading-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--accent-summer);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.loading-text {
+  font-size: clamp(11px, 3vw, 15px);
+  letter-spacing: 0.02em;
+}
+.loading-hint {
+  font-size: clamp(9px, 2.4vw, 12px);
+  color: var(--text-dim);
+  max-width: 320px;
+}
+
+/* ---------------- HUD ---------------- */
+#hud {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.hud-top,
+.hud-bottom {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  background: linear-gradient(to bottom, var(--bar-bg), transparent);
+}
+.hud-bottom {
+  background: linear-gradient(to top, var(--bar-bg), transparent);
+  justify-content: center;
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+}
+.brand-icon { font-size: 15px; line-height: 1; }
+.brand-text {
+  display: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.hud-stats {
+  display: none;
+  flex: 0 0 auto;
+  gap: 4px;
+  color: var(--text-dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.hud-stats .dot { opacity: 0.6; }
+
+.hud-btn {
+  flex: 0 0 auto;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.hud-btn:hover { background: var(--btn-bg-hover); }
+.hud-btn:active { transform: scale(0.92); }
+.icon-btn { width: 28px; font-size: 14px; }
+
+.season-group {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.04);
+  padding: 3px;
+  border-radius: 11px;
+}
+.season-btn.active {
+  background: var(--btn-bg-hover);
+  box-shadow: 0 0 0 2px var(--season-color, #fff), 0 0 10px var(--season-color, #fff);
+}
+.season-btn[data-season="0"].active { --season-color: var(--accent-spring); }
+.season-btn[data-season="1"].active { --season-color: var(--accent-summer); }
+.season-btn[data-season="2"].active { --season-color: var(--accent-autumn); }
+.season-btn[data-season="3"].active { --season-color: var(--accent-winter); }
+
+.hud-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--btn-border);
+  margin: 0 2px;
+  flex: 0 0 auto;
+}
+
+#btn-sound[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent-summer);
+}
+
+/* ---------------- Drawer (expanded info panel) ---------------- */
+.hud-drawer {
+  position: absolute;
+  right: 7px;
+  top: 38px;
+  width: 220px;
+  max-width: calc(100vw - 14px);
+  background: var(--bar-bg-strong);
+  border: 1px solid var(--btn-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  visibility: hidden;
+}
+.hud-drawer.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+}
+.drawer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 11.5px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.drawer-row:last-child { border-bottom: none; }
+.drawer-row strong {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.drawer-row.hint {
+  display: block;
+  color: var(--text-dim);
+  font-size: 10.5px;
+  line-height: 1.4;
+  padding-top: 6px;
+}
+
+/* ---------------- Responsive scaling ---------------- */
+
+/* Slightly larger, roomier controls once there's real space */
+@media (min-width: 420px) {
+  .hud-btn { min-width: 32px; height: 32px; font-size: 15px; }
+  .icon-btn { width: 32px; }
+}
+
+@media (min-width: 560px) {
+  .brand-text { display: inline; }
+}
+
+/* Wide + tall enough viewport ("new tab" full view): richer always-on UI */
+@media (min-width: 720px) and (min-height: 440px) {
+  #hud { font-size: 13px; }
+  .hud-top, .hud-bottom { padding: 10px 14px; }
+  .hud-stats { display: flex; }
+  .hud-btn { min-width: 36px; height: 36px; font-size: 16px; }
+  .icon-btn { width: 36px; }
+  .hud-drawer { opacity: 1; transform: none; visibility: visible; top: 50px; width: 250px; }
+}
+
+/* Extremely small embed (e.g. 320x200 16:10 gallery card): tighten everything */
+@media (max-width: 360px), (max-height: 230px) {
+  .hud-top, .hud-bottom { padding: 4px 5px; gap: 4px; }
+  .hud-btn { min-width: 24px; height: 24px; font-size: 12px; padding: 0 3px; }
+  .icon-btn { width: 24px; }
+  .season-group { gap: 2px; padding: 2px; }
+  .hud-divider { height: 14px; }
+  .hud-drawer { top: 32px; width: 180px; padding: 7px 9px; }
+  .drawer-row { font-size: 10px; }
+  .drawer-row.hint { display: none; }
+}
+
+@media (max-height: 200px) {
+  .brand-text { display: none !important; }
+  .hud-stats { display: none !important; }
+}
