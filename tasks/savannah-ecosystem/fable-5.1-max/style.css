@@ -1,0 +1,139 @@
+/* =============================================================================
+ * style.css — full-bleed canvas with a translucent control bar and tiny HUD.
+ * Compact mode (≤ 520px wide or ≤ 360px tall, e.g. a 320×200 iframe preview)
+ * collapses labels to icons so all 9 controls fit on one row without overlap.
+ * ========================================================================== */
+:root {
+  --bar-h: 52px;
+  --btn-h: 38px;
+  --btn-min-w: 44px;
+  --gap: 6px;
+  --pad: 8px;
+  --radius: 12px;
+  --glass: rgba(18, 22, 30, 0.58);
+  --glass-strong: rgba(18, 22, 30, 0.78);
+  --fg: #f4efe4;
+  --fg-dim: rgba(244, 239, 228, 0.7);
+  --accent: #f6c454;
+  --accent-wet: #7ed37a;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: #1c2230; color: var(--fg); font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+#app { position: fixed; inset: 0; overflow: hidden; }
+#scene { display: block; width: 100%; height: 100%; touch-action: none; }
+
+/* ------------------------------- HUD chips ------------------------------- */
+.hud {
+  position: absolute; top: var(--pad); left: var(--pad);
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+  pointer-events: none; z-index: 2;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 8px; border-radius: 999px;
+  background: var(--glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  font-size: 12.5px; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.chip-ico { font-family: var(--emoji); font-size: 14px; }
+.chip-txt { font-variant-numeric: tabular-nums; }
+.chip-bar {
+  position: relative; width: 54px; height: 4px; border-radius: 2px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.22); margin-left: 2px;
+}
+.chip-bar > span {
+  position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px;
+  background: var(--accent); transition: width 0.25s linear;
+}
+
+/* ------------------------------ debug panel ------------------------------ */
+.debug {
+  position: absolute; top: var(--pad); right: var(--pad); z-index: 2; margin: 0;
+  max-width: min(46vw, 360px); max-height: calc(100% - var(--bar-h) - 2 * var(--pad));
+  overflow: hidden; padding: 6px 9px; border-radius: 8px;
+  background: var(--glass-strong); color: #d9ffe0;
+  font: 10.5px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap; pointer-events: none;
+}
+.hidden { display: none !important; }
+
+/* --------------------------------- toast --------------------------------- */
+.toast {
+  position: absolute; left: 50%; top: 14%; transform: translate(-50%, -8px);
+  padding: 6px 14px; border-radius: 999px; background: var(--glass-strong);
+  font-size: 13px; opacity: 0; pointer-events: none; z-index: 3; white-space: nowrap;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------- controls -------------------------------- */
+.controls {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  min-height: var(--bar-h); padding: 7px var(--pad);
+  display: flex; align-items: center; justify-content: center; gap: calc(var(--gap) * 2); flex-wrap: wrap;
+  background: linear-gradient(to top, rgba(10, 14, 22, 0.78), rgba(10, 14, 22, 0.45));
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding-bottom: max(7px, env(safe-area-inset-bottom));
+}
+.group { display: flex; align-items: center; gap: var(--gap); }
+.group.aux { padding-left: calc(var(--gap) * 2); border-left: 1px solid rgba(255, 255, 255, 0.16); }
+
+.btn {
+  appearance: none; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer;
+  min-width: var(--btn-min-w); height: var(--btn-h); padding: 0 11px; border-radius: var(--radius);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: rgba(255, 255, 255, 0.08); color: var(--fg); font: 600 12.5px/1 var(--font);
+  transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.btn .ico { font-family: var(--emoji); font-size: 17px; line-height: 1; }
+.btn:hover { background: rgba(255, 255, 255, 0.16); }
+.btn:active { transform: translateY(1px) scale(0.98); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn.active {
+  background: rgba(246, 196, 84, 0.22); border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(246, 196, 84, 0.35), 0 0 14px rgba(246, 196, 84, 0.25);
+}
+.btn.unavailable { opacity: 0.42; }
+.btn.unavailable .ico { filter: grayscale(0.7); }
+.btn.season { border-color: rgba(246, 196, 84, 0.45); }
+.btn.season.wet { border-color: rgba(126, 211, 122, 0.6); background: rgba(126, 211, 122, 0.16); }
+
+/* --------------------- medium: icons only, labels in tooltips -------------------- */
+@media (max-width: 960px) {
+  :root { --btn-h: 36px; --btn-min-w: 38px; --gap: 5px; }
+  .controls { flex-wrap: nowrap; }
+  .btn { padding: 0 6px; }
+  .btn .lbl { display: none; }
+}
+
+/* ------------------------- compact / embedded mode ------------------------ */
+@media (max-width: 520px), (max-height: 360px) {
+  :root { --bar-h: 34px; --btn-h: 28px; --btn-min-w: 28px; --gap: 3px; --pad: 4px; --radius: 8px; }
+  .controls { padding: 3px var(--pad); gap: var(--gap); flex-wrap: nowrap; }
+  .group.aux { padding-left: 5px; }
+  .btn { padding: 0; }
+  .btn .lbl { display: none; }
+  .btn .ico { font-size: 15px; }
+  .chip { padding: 2px 7px 2px 6px; font-size: 10px; gap: 4px; }
+  .chip-ico { font-size: 11px; }
+  .chip-bar { width: 30px; height: 3px; }
+  .chip-weather { display: none; }       /* the highlighted button already shows the weather */
+  .debug { font-size: 9px; max-width: 60vw; padding: 4px 6px; }
+  .toast { font-size: 11px; padding: 4px 10px; top: 10%; }
+}
+@media (max-width: 300px) {
+  .btn .ico { font-size: 13px; }
+  :root { --btn-min-w: 24px; --btn-h: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .toast, .chip-bar > span { transition: none; }
+}
