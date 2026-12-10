@@ -64,7 +64,7 @@ introduce it only when a concrete element needs it.
 The site header carries a Portfolio-aligned brand lockup plus ONE internal nav link. Portfolio links
 INTO Arena (Arena is a node in Portfolio's Build Stream), but **Arena never links back OUT to
 Portfolio** — the header has no return link, no nav and no contact CTA. Its single link is INTERNAL:
-a top-right `覆蓋 · 成本 →` to `/overview.html` (the coverage/cost overview). The header echoes
+a top-right `Coverage · Cost →` to `/overview.html` (the coverage/cost overview). The header echoes
 Portfolio's brand language without copying its chrome.
 
 - **`.brand__mark` = `>_`** — mirrors Portfolio's `.brand__mark`: a bordered pill, mono, weight 700,
@@ -73,14 +73,14 @@ Portfolio's brand language without copying its chrome.
 - **`.brand__name` = "AI Arena"** — the single `<h1>`; stays the prominent product name (22px,
   unchanged from the prior header).
 - **`.brand__by` = "Eric · SECC"** — muted, mono attribution (matches Portfolio's wordmark).
-- **One internal link: `覆蓋 · 成本 →` → `overview.html`.** The top-right slot (where the `← Portfolio`
+- **One internal link: `Coverage · Cost →` → `overview.html`.** The top-right slot (where the `← Portfolio`
   anchor used to sit) now holds a single INTERNAL nav to the coverage/cost overview page. The former
   `← Portfolio` anchor to `https://portfolio.secc.dev/` stays removed (one-way linking, Owner
   2026-12-10), and Portfolio's primary nav (Case Studies / Knowledge / About), contact `<details>` and
   mobile hamburger remain omitted. `→` is `aria-hidden`; the accessible name is an explicit
   `aria-label`; same-tab navigation.
 - **`.portfolio-link` styling is shared by the two internal nav links.** Both the gallery header
-  (`覆蓋 · 成本 →` → `overview.html`) and the overview page (`← Gallery` → `./`) reuse
+  (`Coverage · Cost →` → `overview.html`) and the overview page (`← Gallery` → `./`) reuse
   `.portfolio-link` / `.portfolio-link__arrow`: quiet by default (muted + hairline border), emerald on
   hover, emerald `:focus-visible` ring, keyboard-focusable. Both are Arena-internal navigation, never a
   link back to Portfolio.

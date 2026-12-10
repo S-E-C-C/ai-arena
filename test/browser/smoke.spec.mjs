@@ -837,11 +837,11 @@ test('K: self-hosted JetBrains Mono loads and applies to metrics/labels (model n
 
 // ---- L. WS4-B brand-lockup header: brand lockup + ONE internal link to the coverage/cost overview --
 // Owner 2026-12-10: one-way linking to Portfolio is unchanged (Arena never links back OUT to
-// Portfolio), but the header carries exactly ONE INTERNAL link — the top-right `覆蓋 · 成本 →` to
+// Portfolio), but the header carries exactly ONE INTERNAL link — the top-right `Coverage · Cost →` to
 // /overview.html (reusing the retained .portfolio-link slot where `← Portfolio` used to be). Fails on
 // the pre-WS4-B header (no .site-header__bar), on a header with no link, on a 2nd link / nav / CTA,
 // and on any link back OUT to Portfolio — so it discriminates the change rather than a tautology.
-test('L: header is the brand lockup + exactly one internal 覆蓋·成本 link to overview.html (no Portfolio back-link, no nav/CTA)', async ({ page }) => {
+test('L: header is the brand lockup + exactly one internal Coverage·Cost link to overview.html (no Portfolio back-link, no nav/CTA)', async ({ page }) => {
   await page.goto(TASK);
   await page.locator('.site-header__bar').waitFor();
 
@@ -883,12 +883,12 @@ test('L: header is the brand lockup + exactly one internal 覆蓋·成本 link t
   expect(dom.byText).toBe('Eric · SECC');           // brand attribution
   expect(dom.markAriaHidden).toBe('true');           // decorative glyph stays out of the a11y tree
 
-  // exactly ONE header link: the internal 覆蓋·成本 → overview.html nav (reusing the .portfolio-link slot)
+  // exactly ONE header link: the internal Coverage·Cost → overview.html nav (reusing the .portfolio-link slot)
   expect(dom.headerLinkCount).toBe(1);
   expect(dom.linkTag).toBe('A');
   expect(dom.linkHref).toBe('overview.html');                  // relative, in-tree (not root-absolute, not off-site)
   expect(dom.linkAbsHref.endsWith('/overview.html')).toBe(true);
-  expect(dom.linkText).toContain('覆蓋');                       // visible label names the destination
+  expect(dom.linkText).toContain('Coverage');                       // visible label names the destination
   expect(dom.linkAriaLabel).toBeTruthy();                       // accessible name via explicit aria-label
   expect(dom.arrowAriaHidden).toBe('true');                     // decorative → is out of the a11y tree
   expect(dom.linkTarget === '' || dom.linkTarget === '_self').toBe(true);   // same-tab internal nav
