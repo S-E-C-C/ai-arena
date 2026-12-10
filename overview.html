@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Arena — 測試覆蓋與成本總覽</title>
+  <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Reuse the gallery's stylesheet for brand tokens, fonts and the WS4-B header lockup, so this
+       page reads as the same site. Overview-specific layout/chart styles are the inline block below
+       (kept out of the frozen assets/style.css). -->
+  <link rel="stylesheet" href="assets/style.css?v=14">
+  <style>
+    /* ---- data (series) palette: dataviz dark steps, validated against the Arena dark surface
+         (#111715 / #0a0d0c): CVD-safe, contrast >=3:1. Chrome/interactive stays on brand --accent. ---- */
+    :root {
+      --c-anthropic:#338ced; --c-openai:#e76624; --c-xai:#00a888;
+      --c-moonshotai:#e24d8b; --c-cursor:#9887ef; --c-google:#9aa8a2;
+    }
+    .ov { max-width: 1060px; margin: 0 auto; padding: 8px 20px 64px; width: 100%; }
+    .ov-lead { color: var(--muted); font-size: 13px; margin: 2px 0 2px; }
+    .ov-lead b { color: var(--text); }
+    .ov-lead code { font-family: var(--font-mono); font-size: 11.5px; }
+
+    .ov-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 16px 0 18px; }
+    .ov-tab { border: none; background: none; color: var(--muted); font: inherit; font-weight: 600;
+      padding: 9px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .ov-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .ov-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .ov-panel { display: none; }
+    .ov-panel.on { display: block; }
+
+    /* coverage matrix */
+    .ov-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 2px 0 12px;
+      color: var(--muted); font-size: 12px; }
+    .ov-legend .yes { color: var(--accent); font-weight: 600; }
+    .ov-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+    .ov-scroll { overflow-x: auto; }
+    table.ov-cov { border-collapse: collapse; width: 100%; font-size: 13px; }
+    table.ov-cov th, table.ov-cov td { border: 1px solid var(--border); padding: 5px 9px; text-align: center; }
+    table.ov-cov thead th { background: var(--panel); color: var(--muted); font-weight: 600; }
+    table.ov-cov th.prov { text-align: left; font-weight: 700; vertical-align: top; white-space: nowrap;
+      border-left: 3px solid var(--pc); background: var(--panel); }
+    table.ov-cov td.model { text-align: left; font-weight: 600; vertical-align: top; white-space: nowrap; }
+    table.ov-cov td.eff { text-align: left; color: var(--muted); white-space: nowrap; font-family: var(--font-mono); font-size: 12px; }
+    table.ov-cov td.yes { color: var(--accent); font-weight: 700; }
+    table.ov-cov tbody tr:hover td { background: var(--panel-2); }
+    .ov-vendor { color: var(--muted); font-weight: 500; font-size: 11px; display: block; margin-top: 1px; font-family: var(--font-mono); }
+    .ov-empty td { color: var(--muted); font-style: italic; text-align: left; padding: 8px; }
+
+    /* cost charts */
+    .ov-costhead { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .ov-modetoggle { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .ov-modetoggle button { border: none; background: var(--panel); color: var(--muted); font: inherit;
+      font-size: 12px; padding: 5px 12px; cursor: pointer; }
+    .ov-modetoggle button[aria-pressed="true"] { background: var(--accent); color: #06231a; font-weight: 600; }
+    .ov-plegend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+    .ov-plegend button { border: none; background: none; cursor: pointer; color: var(--muted); font: inherit;
+      font-size: 12px; padding: 3px 7px; border-radius: 6px; display: flex; align-items: center; gap: 5px; }
+    .ov-plegend button[aria-pressed="false"] { opacity: .4; text-decoration: line-through; }
+    .ov-plegend .sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .ov-chart { margin: 8px 0 26px; }
+    .ov-chart h3 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+    .ov-chart .cap { color: var(--muted); font-size: 11.5px; margin: 0 0 10px; }
+    .ov-costintro { color: var(--muted); font-size: 12px; }
+    .ov-axis { display: grid; grid-template-columns: var(--lw) 1fr 64px; align-items: end; margin-bottom: 3px; }
+    .ov-axis-plot { position: relative; height: 14px; }
+    .ov-axis-plot span { position: absolute; transform: translateX(-50%); font-size: 10.5px; color: var(--muted);
+      font-family: var(--font-mono); white-space: nowrap; bottom: 0; }
+    .ov-bar { display: grid; grid-template-columns: var(--lw) 1fr 64px; align-items: center; column-gap: 8px; padding: 2px 0; }
+    .ov-bar:hover { background: var(--panel-2); }
+    .ov-bl { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ov-plot { position: relative; height: 15px; }
+    .ov-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 0 3px 3px 0; min-width: 2px; }
+    .ov-bv { font-size: 12px; text-align: right; font-family: var(--font-mono); color: var(--text); }
+    .ov-hidden { display: none !important; }
+    table.ov-ct { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0 24px; }
+    table.ov-ct th, table.ov-ct td { border: 1px solid var(--border); padding: 4px 9px; }
+    table.ov-ct th { color: var(--muted); font-weight: 600; text-align: left; background: var(--panel); }
+    table.ov-ct td.n { text-align: right; font-family: var(--font-mono); }
+    table.ov-ct caption { text-align: left; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+
+    .ov-notes { margin-top: 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+    .ov-notes li { margin: 4px 0; }
+    .ov-notes code { font-family: var(--font-mono); font-size: 11px; }
+    .ov-status { color: var(--muted); padding: 24px 0; }
+    #ov-tip { position: fixed; display: none; background: var(--text); color: var(--bg);
+      padding: 4px 8px; border-radius: 6px; font-size: 11.5px; pointer-events: none; z-index: 20; white-space: nowrap; }
+    @media (max-width: 640px) { .ov { padding: 8px 10px 48px; } .ov-bl { font-size: 11px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__bar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">&gt;_</span>
+        <h1 class="brand__name">AI&nbsp;Arena</h1>
+        <span class="brand__by">Eric&nbsp;·&nbsp;SECC</span>
+      </div>
+      <!-- Return to the gallery (this page's parent). Same-tab back-nav; arrow decorative. -->
+      <a class="portfolio-link" href="./" aria-label="回到 AI Arena gallery">
+        <span class="portfolio-link__arrow" aria-hidden="true">←</span>Gallery
+      </a>
+    </div>
+    <p class="tagline">每個 model × thinking effort 的測試覆蓋與成本 (USD) 總覽</p>
+  </header>
+
+  <main class="ov">
+    <p class="ov-lead">資料來源：gallery manifest <code>tasks.json</code>（頁面載入時即時讀取，隨提交更新）。成本為 <b>estimated API-equivalent</b>（gallery 公式換算，USD）；本專案以訂閱帳號執行，<b>實付為 $0</b>。</p>
+
+    <div class="ov-tabs" role="tablist" aria-label="總覽檢視">
+      <button class="ov-tab" id="ov-t1" role="tab" aria-selected="true" aria-controls="ov-p1">覆蓋矩陣</button>
+      <button class="ov-tab" id="ov-t2" role="tab" aria-selected="false" aria-controls="ov-p2">成本 (USD)</button>
+    </div>
+
+    <section class="ov-panel on" id="ov-p1" role="tabpanel" aria-labelledby="ov-t1">
+      <div class="ov-legend">
+        <span><span class="yes">✅</span> 已測／已上架　<span style="opacity:.7">空白 = 未測</span></span>
+        <span>provider：
+          <span class="ov-dot" style="background:var(--c-anthropic)"></span>Claude
+          <span class="ov-dot" style="background:var(--c-openai);margin-left:8px"></span>GPT
+          <span class="ov-dot" style="background:var(--c-xai);margin-left:8px"></span>Grok
+          <span class="ov-dot" style="background:var(--c-moonshotai);margin-left:8px"></span>Kimi
+          <span class="ov-dot" style="background:var(--c-cursor);margin-left:8px"></span>Cursor
+          <span class="ov-dot" style="background:var(--c-google);margin-left:8px"></span>Gemini
+        </span>
+      </div>
+      <div class="ov-scroll">
+        <table class="ov-cov">
+          <thead><tr>
+            <th style="text-align:left">Provider</th><th style="text-align:left">Model</th><th style="text-align:left">Effort</th>
+            <th>Savannah</th><th>Tokyo</th><th>London</th>
+          </tr></thead>
+          <tbody id="ov-cov-body"><tr><td colspan="6" class="ov-status">載入中…</td></tr></tbody>
+        </table>
+      </div>
+      <ul class="ov-notes" id="ov-cov-notes"></ul>
+    </section>
+
+    <section class="ov-panel" id="ov-p2" role="tabpanel" aria-labelledby="ov-t2">
+      <div class="ov-costhead">
+        <div class="ov-modetoggle" role="group" aria-label="顯示模式">
+          <button id="ov-mchart" type="button" aria-pressed="true">圖表</button>
+          <button id="ov-mtable" type="button" aria-pressed="false">表格</button>
+        </div>
+        <div class="ov-plegend" id="ov-plegend" aria-label="依 provider 篩選"></div>
+      </div>
+      <p class="ov-costintro" style="margin:0 0 4px">每個 task 一張圖：<b style="color:var(--text)">Y</b> = model × effort，<b style="color:var(--text)">X</b> = 成本 (USD)，由高到低排序。點上方色塊可篩選 provider。</p>
+      <div id="ov-charts"><p class="ov-status">載入中…</p></div>
+      <div id="ov-tables" class="ov-hidden"></div>
+      <ul class="ov-notes" id="ov-cost-notes"></ul>
+    </section>
+  </main>
+  <div id="ov-tip" role="status" aria-live="off"></div>
+
+  <script type="module" src="assets/overview.js?v=1"></script>
+</body>
+</html>

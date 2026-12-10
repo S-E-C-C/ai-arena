@@ -3,7 +3,7 @@
 // 取代 GitHub Pages deploy 原本的 `cp -R index.html assets tasks tasks.json _site/`：
 // 「上線檔案集」由「實體樹（經驗證的資料夾名）」＋ publication-policy 衍生，而非裸磁碟 walk、
 // 也**不**用 manifest 的 id 欄位當路徑（見 MF1）。
-//   - chrome（9）：index.html + tasks.json + 7 個明列 assets（publication-policy.mjs）。
+//   - chrome（11）：index.html + overview.html + tasks.json + 8 個明列 assets（publication-policy.mjs）。
 //   - 每個 task 資料夾的 tasks/<taskFolder>/task.json（build-only；app.js 執行期只 fetch tasks.json）。
 //   - 每個 submission 資料夾：tasks/<taskFolder>/<submissionFolder>/ 底下遞迴一般檔。
 // 前置：workflow 會先跑 `node scripts/build-manifest.mjs --strict`（deploy/validate 皆有），

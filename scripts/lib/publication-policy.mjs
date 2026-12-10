@@ -10,7 +10,8 @@
 // 裡），而不是被默默一起發佈。組裝器對任何不在此清單內的 assets/** 檔 fail-closed（N-4）。
 
 // 應用殼。app.js 執行期只 fetch 'tasks.json'（第一手確認），index.html 由瀏覽器直接載入。
-export const APP_SHELL = ['index.html'];
+// overview.html 是獨立的覆蓋/成本總覽頁（overview.js 執行期亦只 fetch 'tasks.json'），同樣由瀏覽器直接載入。
+export const APP_SHELL = ['index.html', 'overview.html'];
 
 // manifest。build 產生 + CI 以 `git diff --exit-code` 確認已同步；執行期由 app.js fetch。
 export const MANIFEST = ['tasks.json'];
@@ -18,6 +19,7 @@ export const MANIFEST = ['tasks.json'];
 // 前端 chrome assets —— 逐一列舉（§4 註 a）。新增檔 = 刻意控制面變更。
 export const ASSET_FILES = [
   'assets/app.js',
+  'assets/overview.js',
   'assets/style.css',
   'assets/filter-core.mjs',
   'assets/model-registry.mjs',
@@ -26,10 +28,10 @@ export const ASSET_FILES = [
   'assets/fonts/JetBrainsMono-OFL.txt',
 ];
 
-// 完整 chrome 集（9 檔）：殼 + manifest + 7 assets。順序固定、凍結以免被改動。
+// 完整 chrome 集（11 檔）：殼（index.html + overview.html）+ manifest + 8 assets。順序固定、凍結以免被改動。
 export const CHROME_FILES = Object.freeze([...APP_SHELL, ...MANIFEST, ...ASSET_FILES]);
 
-// assets/ 底下允許存在的「資產目錄」實況應恰等於上列 7 檔。導出成 Set 供組裝器做封閉集比對。
+// assets/ 底下允許存在的「資產目錄」實況應恰等於上列 8 檔。導出成 Set 供組裝器做封閉集比對。
 export const ASSET_FILE_SET = Object.freeze(new Set(ASSET_FILES));
 
 // OS / 編輯器 cruft：被 gitignore、clean checkout（CI）永遠不會有（A-7）。oracle 與組裝器

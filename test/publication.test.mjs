@@ -97,7 +97,7 @@ function stripHostMetadata(dir) {
 // checkout 上的 cp -R」。rootDir 預設 ROOT；fixture 樹亦可（HM-1/HM-2/HM-4）。
 function cpReference(rootDir = ROOT) {
   const dest = mktmp('cp-ref-');
-  execFileSync('cp', ['-R', 'index.html', 'assets', 'tasks', 'tasks.json', dest], { cwd: rootDir });
+  execFileSync('cp', ['-R', 'index.html', 'overview.html', 'assets', 'tasks', 'tasks.json', dest], { cwd: rootDir });
   stripHostMetadata(dest);
   return dest;
 }
@@ -117,6 +117,7 @@ function plantHostMetadata(root, rel) {
 function makeFixture(tasks = ['spinning-cube']) {
   const root = mktmp('fixture-root-');
   copyFileSync(path.join(ROOT, 'index.html'), path.join(root, 'index.html'));
+  copyFileSync(path.join(ROOT, 'overview.html'), path.join(root, 'overview.html'));
   copyTree(path.join(ROOT, 'assets'), path.join(root, 'assets'));
   copyTree(path.join(ROOT, 'schema'), path.join(root, 'schema'));
   if (existsSync(path.join(ROOT, 'data'))) copyTree(path.join(ROOT, 'data'), path.join(root, 'data'));
@@ -156,37 +157,37 @@ function syncDirent(dir, name) {
 
 // ═══════════════════════ 正向（must PASS）═══════════════════════
 
-test('P-1a: assembled _site path-set == cp -R (852 paths, DROPPED=0 EXTRA=0)', async () => {
+test('P-1a: assembled _site path-set == cp -R (854 paths, DROPPED=0 EXTRA=0)', async () => {
   const siteDir = mktmp('p1-site-');
   const { expected } = await assembleSite({ rootDir: ROOT, outDir: siteDir });
   const sitePaths = listFiles(siteDir);
   const refPaths = listFiles(cpReference());
-  assert.equal(refPaths.length, 852, 'cp -R clean-tree 參考集應為 852');
+  assert.equal(refPaths.length, 854, 'cp -R clean-tree 參考集應為 854');
   const { dropped, extra } = compareSets(sitePaths, refPaths);
   assert.deepEqual(dropped, [], 'DROPPED 必須為空');
   assert.deepEqual(extra, [], 'EXTRA 必須為空');
-  assert.equal(sitePaths.length, 852);
-  assert.equal(expected.length, 852);
+  assert.equal(sitePaths.length, 854);
+  assert.equal(expected.length, 854);
 });
 
-test('P-1b: all 852 published files are byte-identical to cp -R (per-file sha256)', async () => {
+test('P-1b: all 854 published files are byte-identical to cp -R (per-file sha256)', async () => {
   const siteDir = mktmp('p1b-site-');
   await assembleSite({ rootDir: ROOT, outDir: siteDir });
   const refDir = cpReference();
   const sitePaths = listFiles(siteDir);
-  assert.equal(sitePaths.length, 852);
+  assert.equal(sitePaths.length, 854);
   const siteHashes = Object.fromEntries(sitePaths.map((p) => [p, sha256(path.join(siteDir, p))]));
   const refHashes = Object.fromEntries(listFiles(refDir).map((p) => [p, sha256(path.join(refDir, p))]));
   assert.deepEqual(siteHashes, refHashes, '每個保留發佈檔的內容必須與 cp -R 位元相同');
 });
 
-test('P-2: _site counts = 1+1+7+5+838 = 852, and submissions == 118', async () => {
+test('P-2: _site counts = 2+1+8+5+838 = 854, and submissions == 118', async () => {
   const siteDir = mktmp('p2-site-');
   await assembleSite({ rootDir: ROOT, outDir: siteDir });
   const files = listFiles(siteDir);
-  assert.equal(files.length, 852);
-  assert.ok(files.includes('index.html') && files.includes('tasks.json'));
-  assert.equal(files.filter((f) => f.startsWith('assets/')).length, 7);
+  assert.equal(files.length, 854);
+  assert.ok(files.includes('index.html') && files.includes('overview.html') && files.includes('tasks.json'));
+  assert.equal(files.filter((f) => f.startsWith('assets/')).length, 8);
   assert.equal(files.filter((f) => /^tasks\/[^/]+\/task\.json$/.test(f)).length, 5);
   assert.equal(files.filter((f) => /^tasks\/[^/]+\/[^/]+\/submission\.json$/.test(f)).length, 118);
   const manifest = JSON.parse(readFileSync(path.join(ROOT, 'tasks.json'), 'utf8'));
@@ -450,7 +451,7 @@ test('N-9: a malicious submission/task id does NOT traverse — paths derive fro
   // (b) 實際 _site 內容只在 chrome 或 tasks/ 底下，絕無樹外 data/ 或 etc/。
   for (const p of listFiles(siteDir)) {
     assert.ok(!p.includes('..'), `不得有穿越路徑：${p}`);
-    assert.ok(p === 'index.html' || p === 'tasks.json' || p.startsWith('assets/') || p.startsWith('tasks/'),
+    assert.ok(p === 'index.html' || p === 'overview.html' || p === 'tasks.json' || p.startsWith('assets/') || p.startsWith('tasks/'),
       `只允許 chrome 或 tasks/ 底下：${p}`);
     assert.ok(!p.startsWith('data/') && !p.startsWith('etc/'), `絕不得發佈樹外路徑：${p}`);
   }
@@ -491,7 +492,7 @@ test('N-11: invoking the scripts through a symlinked path still runs main() (MF3
   const linkAsm = path.join(d, 'asm-link.mjs'); symlinkSync(ASSEMBLE, linkAsm);
   // 經 symlink 調用 assemble-site --check：應實際執行（印出「封閉世界」行），而非舊 bug 的靜默 exit 0。
   const out = execFileSync('node', [linkAsm, '--check'], { cwd: ROOT, encoding: 'utf8' });
-  assert.match(out, /封閉世界組裝通過：852 檔/, 'symlinked 調用路徑下 main() 仍執行（非靜默 no-op）');
+  assert.match(out, /封閉世界組裝通過：854 檔/, 'symlinked 調用路徑下 main() 仍執行（非靜默 no-op）');
   // build-manifest 同理：經 symlink 調用應產生 tasks.json 並印出摘要。
   const linkBm = path.join(d, 'bm-link.mjs'); symlinkSync(BUILD_MANIFEST, linkBm);
   const o = execFileSync('node', [linkBm, '--output', path.join(d, 'out.json')], { cwd: ROOT, encoding: 'utf8' });
@@ -564,7 +565,7 @@ test('HM-1: .DS_Store/Thumbs.db contamination at every cp -R depth does NOT fail
   //     被 cp -R 帶入的 cruft 路徑 → 比對以 DROPPED 失敗（即修正前本機假失敗的機制；證明剝除為載重、比對器非恆真）。
   const legacyCpReference = (rootDir) => {
     const dest = mktmp('cp-ref-legacy-');
-    execFileSync('cp', ['-R', 'index.html', 'assets', 'tasks', 'tasks.json', dest], { cwd: rootDir });
+    execFileSync('cp', ['-R', 'index.html', 'overview.html', 'assets', 'tasks', 'tasks.json', dest], { cwd: rootDir });
     return dest; // （stripHostMetadata 已移除）
   };
   const legacy = compareSets(dirtySite, listFiles(legacyCpReference(root)));
