@@ -116,7 +116,7 @@ function renderCoverage() {
 function costData(taskId) {
   return (BY_ID[taskId]?.submissions || [])
     .filter((s) => typeof s.costUsd === 'number')
-    .map((s) => ({ label: `${s.model || s.modelId} (${effTitle(s.effort)})`, cost: s.costUsd, p: s.provider || '?' }))
+    .map((s) => ({ label: `${s.model || s.modelId} (${effTitle(s.effort)})`, cost: s.costUsd, p: s.provider || '?', m: s.metrics || null }))
     .sort((a, b) => b.cost - a.cost);
 }
 function uncostableConfigs() {
@@ -182,11 +182,14 @@ function renderCharts() {
     const { amax, ticks, step } = niceAxis(Math.max(...data.map((d) => d.cost)));
     const grid = `repeating-linear-gradient(90deg,var(--border),var(--border) 1px,transparent 1px,transparent ${(step / amax * 100).toFixed(4)}%)`;
     let h = `<h3>${esc(t.name)} <span style="color:var(--muted);font-weight:400;font-size:11.5px">· ${data.length} 個可計價 config</span></h3>`;
-    h += `<p class="cap">最高 $${data[0].cost.toFixed(2)}（${esc(data[0].label)}）。</p>`;
     h += `<div class="ov-axis"><div></div><div class="ov-axis-plot">${ticks.map((v) => `<span style="left:${(v / amax * 100).toFixed(2)}%">$${v}</span>`).join('')}</div><div></div></div>`;
     for (const d of data) {
       const w = Math.max(0.6, d.cost / amax * 100);
-      h += `<div class="ov-bar" data-p="${esc(d.p)}" data-tip="${esc(`${d.label} · ${PNAME[d.p] || d.p} · $${d.cost.toFixed(2)}`)}">`
+      const mt = d.m || {};
+      const tn = (v) => (typeof v === 'number' ? v.toLocaleString('en-US') : '');
+      const parts = ['inputTokens', 'outputTokens', 'cachedInputTokens'].filter((k) => typeof mt[k] === 'number');
+      const tot = typeof mt.totalTokens === 'number' ? mt.totalTokens : (parts.length ? parts.reduce((s, k) => s + mt[k], 0) : null);
+      h += `<div class="ov-bar" data-p="${esc(d.p)}" data-label="${esc(d.label)}" data-prov="${esc(PNAME[d.p] || d.p)}" data-cost="${d.cost.toFixed(2)}" data-inp="${tn(mt.inputTokens)}" data-out="${tn(mt.outputTokens)}" data-cached="${tn(mt.cachedInputTokens)}" data-total="${tn(tot)}">`
         + `<div class="ov-bl" title="${esc(d.label)}">${esc(d.label)}</div>`
         + `<div class="ov-plot" style="background-image:${grid}"><div class="ov-fill" style="width:${w.toFixed(2)}%;background:${cvar(d.p)}"></div></div>`
         + `<div class="ov-bv">$${d.cost.toFixed(2)}</div></div>`;
@@ -241,16 +244,36 @@ function initMode() {
 }
 function initTip() {
   const tip = document.getElementById('ov-tip');
+  let cur = null;
+  const num = (v) => (v && v !== '') ? esc(v) : '&mdash;';
+  // place the card by the cursor, flipping to the other side near a viewport edge
+  const place = (e) => {
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + pad, y = e.clientY + pad;
+    if (x + w + 8 > window.innerWidth) x = e.clientX - w - pad;
+    if (y + h + 8 > window.innerHeight) y = e.clientY - h - pad;
+    tip.style.left = `${Math.max(8, x)}px`;
+    tip.style.top = `${Math.max(8, y)}px`;
+  };
   document.addEventListener('mousemove', (e) => {
     const row = e.target.closest && e.target.closest('.ov-bar');
-    if (row && row.dataset.tip) {
-      tip.textContent = row.dataset.tip;
+    if (!row || !row.dataset.label) { tip.style.display = 'none'; cur = null; return; }
+    if (row !== cur) {                        // rebuild only when the hovered bar changes
+      cur = row;
+      const d = row.dataset;
+      tip.innerHTML =
+        `<div class="tip-title">${esc(d.label)}</div>`
+        + `<div class="tip-meta">${esc(d.prov)} &middot; <span class="tip-cost">$${esc(d.cost)}</span></div>`
+        + `<div class="tip-tokhead">Tokens used</div>`
+        + `<dl class="tip-tokens">`
+        + `<dt>Input</dt><dd>${num(d.inp)}</dd>`
+        + `<dt>Output</dt><dd>${num(d.out)}</dd>`
+        + `<dt>Cached</dt><dd>${num(d.cached)}</dd>`
+        + `<dt class="tt">Total</dt><dd class="tt">${num(d.total)}</dd>`
+        + `</dl>`;
       tip.style.display = 'block';
-      tip.style.left = `${Math.min(e.clientX + 12, window.innerWidth - 220)}px`;
-      tip.style.top = `${e.clientY + 14}px`;
-    } else {
-      tip.style.display = 'none';
     }
+    place(e);
   });
 }
 

@@ -84,8 +84,23 @@
     .ov-notes li { margin: 4px 0; }
     .ov-notes code { font-family: var(--font-mono); font-size: 11px; }
     .ov-status { color: var(--muted); padding: 24px 0; }
-    #ov-tip { position: fixed; display: none; background: var(--text); color: var(--bg);
-      padding: 4px 8px; border-radius: 6px; font-size: 11.5px; pointer-events: none; z-index: 20; white-space: nowrap; }
+    /* hover card for the cost bars: model + provider + cost, then the token breakdown */
+    #ov-tip { position: fixed; display: none; z-index: 20; pointer-events: none;
+      min-width: 176px; max-width: 252px; background: var(--panel); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 8px 26px rgba(0,0,0,.42);
+      padding: 9px 11px 10px; font-size: 11.5px; line-height: 1.45; }
+    #ov-tip .tip-title { font-weight: 700; font-size: 12.5px; letter-spacing: -.01em; }
+    #ov-tip .tip-meta { color: var(--muted); margin: 1px 0 0; }
+    #ov-tip .tip-cost { color: var(--accent); font-weight: 600; font-family: var(--font-mono); }
+    #ov-tip .tip-tokhead { color: var(--muted); font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .07em; margin: 8px 0 4px; padding-top: 7px; border-top: 1px solid var(--border); }
+    #ov-tip .tip-tokens { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin: 0; }
+    #ov-tip .tip-tokens dt { color: var(--muted); }
+    #ov-tip .tip-tokens dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono); color: var(--text); }
+    #ov-tip .tip-tokens dt.tt, #ov-tip .tip-tokens dd.tt { margin-top: 3px; padding-top: 3px;
+      border-top: 1px dashed var(--border); font-weight: 600; }
+    #ov-tip .tip-tokens dd.tt { color: var(--accent); }
     @media (max-width: 640px) { .ov { padding: 8px 10px 48px; } .ov-bl { font-size: 11px; } }
   </style>
 </head>
@@ -106,7 +121,7 @@
   </header>
 
   <main class="ov">
-    <p class="ov-lead">資料來源：gallery manifest <code>tasks.json</code>（頁面載入時即時讀取，隨提交更新）。成本為 <b>estimated API-equivalent</b>（gallery 公式換算，USD）；本專案以訂閱帳號執行，<b>實付為 $0</b>。</p>
+    <p class="ov-lead">資料來源：gallery manifest <code>tasks.json</code>（頁面載入時即時讀取，隨提交更新）。</p>
 
     <div class="ov-tabs" role="tablist" aria-label="總覽檢視">
       <button class="ov-tab" id="ov-t1" role="tab" aria-selected="true" aria-controls="ov-p1">覆蓋矩陣</button>
@@ -153,6 +168,6 @@
   </main>
   <div id="ov-tip" role="status" aria-live="off"></div>
 
-  <script type="module" src="assets/overview.js?v=1"></script>
+  <script type="module" src="assets/overview.js?v=2"></script>
 </body>
 </html>
