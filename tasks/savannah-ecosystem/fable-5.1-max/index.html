@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Savannah — 2D African Ecosystem</title>
+  <meta name="description" content="A living 2D African savannah: lions, elephants and leopards react to six weather types and two seasons. Vanilla HTML/CSS/JS, Canvas 2D, object-pooled particles.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Animated African savannah with lions, elephants and leopards"></canvas>
+
+    <!-- HUD: compact chips, never covering the main scene -->
+    <div id="hud" class="hud" aria-live="polite">
+      <div class="chip" id="seasonChip">
+        <span class="chip-ico" id="seasonIcon">🌵</span>
+        <span class="chip-txt" id="seasonText">Dry Season · 60s</span>
+        <span class="chip-bar"><span id="seasonBar"></span></span>
+      </div>
+      <div class="chip chip-weather" id="weatherChip">
+        <span class="chip-ico" id="weatherIcon">☀️</span>
+        <span class="chip-txt" id="weatherText">Sunny</span>
+      </div>
+    </div>
+
+    <pre id="debug" class="debug hidden" aria-label="Debug statistics"></pre>
+    <div id="toast" class="toast" role="status"></div>
+
+    <!-- Controls: one row, icon-only at tiny sizes -->
+    <nav id="controls" class="controls" aria-label="Weather and season controls">
+      <div class="group" id="weatherButtons" role="radiogroup" aria-label="Weather"></div>
+      <div class="group aux">
+        <button type="button" class="btn season" id="seasonBtn" title="Switch season [S]">
+          <span class="ico" aria-hidden="true">🌵</span><span class="lbl">Dry</span>
+        </button>
+        <button type="button" class="btn toggle" id="moodBtn" title="Animal mood bubbles [M]" aria-pressed="true">
+          <span class="ico" aria-hidden="true">💭</span><span class="lbl">Moods</span>
+        </button>
+        <button type="button" class="btn toggle" id="debugBtn" title="FPS / particle debug overlay [D]" aria-pressed="false">
+          <span class="ico" aria-hidden="true">📊</span><span class="lbl">Debug</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/pool.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/animals.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/season.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
