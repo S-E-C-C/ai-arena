@@ -110,8 +110,8 @@ test('6: real registry validates on real data; family expansion is per-task actu
   assert.deepEqual(familyFacetValues(sav, 'grok'), ['Grok 4.5', 'Grok 4.6', 'Grok 4.7']);
   assert.deepEqual(familyFacetValues(sav, 'opus'), ['Opus 4.6', 'Opus 4.8']);
   const lon = taskSubs('london-island');
-  assert.deepEqual(familyFacetValues(lon, 'opus'), []);                       // london has no Opus
-  assert.deepEqual(familiesInTask(lon).map(f => f.id).sort(), ['gpt-5.6', 'grok']);
+  assert.deepEqual(familyFacetValues(lon, 'opus'), ['Opus 4.6', 'Opus 4.8']); // london now carries the Opus 4.x family (4.6 + 4.8 gap-fill)
+  assert.deepEqual(familiesInTask(lon).map(f => f.id).sort(), ['gpt-5.6', 'grok', 'opus']);
   const spin = taskSubs('spinning-cube');
   assert.deepEqual(familiesInTask(spin), []);                                 // only 1 Opus member present → no shortcut
   assert.deepEqual(familyFacetValues(spin, 'opus'), ['Opus 4.8']);           // the lone present member, but <2 so not offered
