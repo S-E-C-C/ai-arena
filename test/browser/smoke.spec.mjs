@@ -835,12 +835,13 @@ test('K: self-hosted JetBrains Mono loads and applies to metrics/labels (model n
   expect(r.preloadHref.startsWith('http')).toBe(false);      // …and not an absolute URL
 });
 
-// ---- L. WS4-B brand-lockup header, one-way linking: brand lockup only, no return link ------
-// Owner 2026-12-10: Portfolio links INTO Arena but Arena no longer links back. The former
-// `← Portfolio` return link was removed; the header is now the brand lockup alone (0 links).
-// Fails on the pre-WS4-B header (no .site-header__bar) and on any header that re-adds a link,
-// so it discriminates the change rather than asserting a tautology.
-test('L: header is the >_ / AI Arena / Eric · SECC brand lockup only — no return link, no nav, no CTA (one-way linking)', async ({ page }) => {
+// ---- L. WS4-B brand-lockup header: brand lockup + ONE internal link to the coverage/cost overview --
+// Owner 2026-12-10: one-way linking to Portfolio is unchanged (Arena never links back OUT to
+// Portfolio), but the header carries exactly ONE INTERNAL link — the top-right `覆蓋 · 成本 →` to
+// /overview.html (reusing the retained .portfolio-link slot where `← Portfolio` used to be). Fails on
+// the pre-WS4-B header (no .site-header__bar), on a header with no link, on a 2nd link / nav / CTA,
+// and on any link back OUT to Portfolio — so it discriminates the change rather than a tautology.
+test('L: header is the brand lockup + exactly one internal 覆蓋·成本 link to overview.html (no Portfolio back-link, no nav/CTA)', async ({ page }) => {
   await page.goto(TASK);
   await page.locator('.site-header__bar').waitFor();
 
@@ -849,6 +850,7 @@ test('L: header is the >_ / AI Arena / Eric · SECC brand lockup only — no ret
     const mark = document.querySelector('.brand__mark');
     const name = document.querySelector('.brand__name');
     const by = document.querySelector('.brand__by');
+    const link = header ? header.querySelector('a') : null;   // the single header link (the overview nav)
     return {
       h1Count: document.querySelectorAll('h1').length,
       nameTag: name ? name.tagName : null,
@@ -862,6 +864,14 @@ test('L: header is the >_ / AI Arena / Eric · SECC brand lockup only — no ret
       headerNavLinkCount: header ? header.querySelectorAll('nav a, .nav a, .menu a').length : -1,
       headerButtonCount: header ? header.querySelectorAll('button, summary, [class*="hamburger"], [class*="menu"]').length : -1,
       markAriaHidden: mark ? mark.getAttribute('aria-hidden') : null,
+      // the one header link: an internal nav to the overview page (NOT a link back to Portfolio)
+      linkTag: link ? link.tagName : null,
+      linkHref: link ? link.getAttribute('href') : null,
+      linkAbsHref: link ? link.href : null,
+      linkAriaLabel: link ? link.getAttribute('aria-label') : null,
+      linkTarget: link ? link.target : null,
+      linkText: link ? link.textContent.replace(/\s+/g, ' ').trim() : null,
+      arrowAriaHidden: link && link.querySelector('.portfolio-link__arrow') ? link.querySelector('.portfolio-link__arrow').getAttribute('aria-hidden') : null,
     };
   });
 
@@ -873,20 +883,46 @@ test('L: header is the >_ / AI Arena / Eric · SECC brand lockup only — no ret
   expect(dom.byText).toBe('Eric · SECC');           // brand attribution
   expect(dom.markAriaHidden).toBe('true');           // decorative glyph stays out of the a11y tree
 
-  // one-way linking (Owner 2026-12-10): Portfolio links INTO Arena, Arena links nowhere out.
-  // The header is the brand lockup ONLY — no return link, no nav, no contact CTA, no menu chrome.
-  expect(dom.headerLinkCount).toBe(0);
+  // exactly ONE header link: the internal 覆蓋·成本 → overview.html nav (reusing the .portfolio-link slot)
+  expect(dom.headerLinkCount).toBe(1);
+  expect(dom.linkTag).toBe('A');
+  expect(dom.linkHref).toBe('overview.html');                  // relative, in-tree (not root-absolute, not off-site)
+  expect(dom.linkAbsHref.endsWith('/overview.html')).toBe(true);
+  expect(dom.linkText).toContain('覆蓋');                       // visible label names the destination
+  expect(dom.linkAriaLabel).toBeTruthy();                       // accessible name via explicit aria-label
+  expect(dom.arrowAriaHidden).toBe('true');                     // decorative → is out of the a11y tree
+  expect(dom.linkTarget === '' || dom.linkTarget === '_self').toBe(true);   // same-tab internal nav
+  // one-way linking to Portfolio is preserved — the header never links back OUT to Portfolio
+  expect(/portfolio|secc\.dev/i.test(dom.linkAbsHref)).toBe(false);
+  // still no full Portfolio nav / hamburger / contact CTA
   expect(dom.headerHasContactCTA).toBe(false);
   expect(dom.headerNavLinkCount).toBe(0);
   expect(dom.headerButtonCount).toBe(0);
 
-  // responsive: the brand-only header never forces horizontal overflow at the target widths
+  // keyboard reachable with a visible focus ring (reuses the .portfolio-link affordance)
+  let tries = 0, onLink = false;
+  while (tries++ < 12) {
+    await page.keyboard.press('Tab');
+    onLink = await page.evaluate(() => document.activeElement?.classList.contains('portfolio-link'));
+    if (onLink) break;
+  }
+  expect(onLink).toBe(true);
+  const focus = await page.evaluate(() => {
+    const cs = getComputedStyle(document.activeElement);
+    return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+  });
+  expect(focus.style).not.toBe('none');
+  expect(focus.width).toBeGreaterThanOrEqual(2);
+
+  // responsive: no horizontal overflow and the overview link stays on-screen at the target widths
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    const overflow = await page.evaluate(() => {
+    const r = await page.evaluate(() => {
       const de = document.documentElement;
-      return de.scrollWidth > de.clientWidth;
+      const link = document.querySelector('.site-header .portfolio-link').getBoundingClientRect();
+      return { overflow: de.scrollWidth > de.clientWidth, linkInView: link.right <= window.innerWidth + 0.5 && link.left >= -0.5 };
     });
-    expect(overflow, `no horizontal overflow at ${width}px`).toBe(false);
+    expect(r.overflow, `no horizontal overflow at ${width}px`).toBe(false);
+    expect(r.linkInView, `overview link within viewport at ${width}px`).toBe(true);
   }
 });
