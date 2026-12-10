@@ -68,3 +68,29 @@ test('overview: return link goes to the gallery; table view is available (chart 
   await expect(page.locator('#ov-charts')).toBeHidden();
   expect(await page.locator('#ov-tables table.ov-ct').count()).toBe(CAMPAIGN.length);
 });
+
+test('overview: hovering a cost bar shows the token-breakdown hover card (input/output/cached/total)', async ({ page }) => {
+  const errors = errorSink(page);
+  await page.goto(OV);
+  await page.locator('#ov-t2').click();
+  const bar = page.locator('.ov-bar').first();
+  await bar.waitFor();
+  const label = await bar.getAttribute('data-label');
+
+  await bar.hover();
+  const tip = page.locator('#ov-tip');
+  await expect(tip).toBeVisible();
+  await expect(tip.locator('.tip-title')).toHaveText(label);        // card names the hovered config
+  await expect(tip).toContainText('Tokens used');
+  for (const row of ['Input', 'Output', 'Cached', 'Total']) await expect(tip).toContainText(row);
+  // every campaign bar carries metrics, so the values are real numbers, not the em-dash fallback
+  const firstVal = (await tip.locator('.tip-tokens dd').first().innerText()).trim();
+  expect(firstVal).toMatch(/\d/);
+  expect(firstVal).not.toBe('—');
+
+  // leaving the bars hides the card again
+  await page.mouse.move(2, 2);
+  await expect(tip).toBeHidden();
+
+  expect(errors).toEqual([]);
+});
