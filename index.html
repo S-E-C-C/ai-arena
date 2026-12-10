@@ -19,8 +19,13 @@
         <h1 class="brand__name">AI&nbsp;Arena</h1>
         <span class="brand__by">Eric&nbsp;·&nbsp;SECC</span>
       </div>
-      <!-- One-way linking (Owner 2026-12-10): Portfolio links INTO Arena, but Arena does not link
-           back out. The former `← Portfolio` return link was removed; the header carries no link. -->
+      <!-- Internal nav to the coverage/cost overview page. One-way linking to Portfolio is unchanged:
+           this links WITHIN Arena (gallery → /overview.html), not back out to Portfolio. Reuses the
+           retained `.portfolio-link` affordance in the top-right slot (where `← Portfolio` used to be).
+           `→` is decorative; the accessible name is set via aria-label; same-tab internal navigation. -->
+      <a class="portfolio-link" href="overview.html" aria-label="測試覆蓋與成本總覽">
+        覆蓋&nbsp;·&nbsp;成本<span class="portfolio-link__arrow" aria-hidden="true">→</span>
+      </a>
     </div>
     <p class="tagline">同一個 task，不同 model 與 thinking effort 的並排對比</p>
   </header>
