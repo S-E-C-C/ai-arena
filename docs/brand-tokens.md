@@ -60,10 +60,11 @@ defines `--border-strong` `rgba(170,205,190,.40)`; Arena has no element that nee
 weight yet (the prior design used one uniform border), so it is intentionally not added here —
 introduce it only when a concrete element needs it.
 
-## Header / brand lockup (WS4-B)
-The site header carries a Portfolio-aligned brand lockup and a return link to the parent Portfolio
-site (`https://portfolio.secc.dev/`). Arena is a node in Portfolio's Build Stream, so the tie is
-real; the header echoes Portfolio's brand language without copying its full chrome.
+## Header / brand lockup (WS4-B; one-way linking since 2026-12-10)
+The site header carries a Portfolio-aligned brand lockup. Portfolio links INTO Arena (Arena is a
+node in Portfolio's Build Stream), but **Arena does not link back out** — the gallery header is the
+brand lockup alone, with no return link, no nav and no contact CTA. The header echoes Portfolio's
+brand language without copying its chrome.
 
 - **`.brand__mark` = `>_`** — mirrors Portfolio's `.brand__mark`: a bordered pill, mono, weight 700,
   `color: var(--accent-muted)` (muted emerald, NOT full `--accent` — emerald stays reserved for
@@ -71,16 +72,16 @@ real; the header echoes Portfolio's brand language without copying its full chro
 - **`.brand__name` = "AI Arena"** — the single `<h1>`; stays the prominent product name (22px,
   unchanged from the prior header).
 - **`.brand__by` = "Eric · SECC"** — muted, mono attribution (matches Portfolio's wordmark).
-- **`.portfolio-link` = "← Portfolio"** — a real anchor to `https://portfolio.secc.dev/`. The `←`
-  is a decorative, `aria-hidden` return affordance; the accessible name is set via `aria-label`.
-  Same-tab navigation (a back/return link, not a `target="_blank"` popup). Quiet by default (muted +
-  hairline border), emerald on hover, and an emerald `:focus-visible` ring (≈11:1 on the dark header,
-  WCAG 1.4.11). Keyboard-focusable as a native anchor.
-- **No full Portfolio nav / hamburger / contact CTA.** Portfolio's header also has primary nav
-  (Case Studies / Knowledge / About), a contact `<details>`, and a mobile hamburger; Arena omits all
-  three — the only header link is `← Portfolio`.
-- **Responsive**: the bar is `flex` + `flex-wrap`; from ~390px down the `← Portfolio` link wraps to
-  its own line rather than forcing horizontal overflow. Verified 320/390/768/1280/1440px.
+- **No return link, no nav, no CTA.** The gallery header carries zero links (one-way linking, Owner
+  2026-12-10): the former `← Portfolio` anchor to `https://portfolio.secc.dev/` was removed, and
+  Portfolio's primary nav (Case Studies / Knowledge / About), contact `<details>` and mobile
+  hamburger are all omitted.
+- **`.portfolio-link` styling is retained for `/overview.html`** — the coverage/cost overview page
+  (not the gallery) reuses `.portfolio-link` / `.portfolio-link__arrow` for its "← Gallery" internal
+  return affordance: quiet by default (muted + hairline border), emerald on hover, emerald
+  `:focus-visible` ring. That is Arena-internal navigation, not a link back to Portfolio.
+- **Responsive**: the bar is `flex` + `flex-wrap` and never forces horizontal overflow.
+  Verified 320/768/1440px.
 
 ## Decisions (WS4-A) — rejected alternatives and why
 - **Surfaces use Arena's own `#0a0d0c/#111715/#172019`, not Portfolio's `#080b0a/#111815`.**

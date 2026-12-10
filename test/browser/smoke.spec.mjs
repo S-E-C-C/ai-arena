@@ -835,10 +835,12 @@ test('K: self-hosted JetBrains Mono loads and applies to metrics/labels (model n
   expect(r.preloadHref.startsWith('http')).toBe(false);      // …and not an absolute URL
 });
 
-// ---- L. WS4-B Portfolio-aligned header: brand lockup + accessible return link --------------
-// Fails on the pre-WS4-B header (no .site-header__bar / .portfolio-link), so it discriminates the
-// change rather than asserting a tautology.
-test('L: header has the >_ / AI Arena / Eric · SECC lockup and a keyboard-focusable ← Portfolio link, with no full nav', async ({ page }) => {
+// ---- L. WS4-B brand-lockup header, one-way linking: brand lockup only, no return link ------
+// Owner 2026-12-10: Portfolio links INTO Arena but Arena no longer links back. The former
+// `← Portfolio` return link was removed; the header is now the brand lockup alone (0 links).
+// Fails on the pre-WS4-B header (no .site-header__bar) and on any header that re-adds a link,
+// so it discriminates the change rather than asserting a tautology.
+test('L: header is the >_ / AI Arena / Eric · SECC brand lockup only — no return link, no nav, no CTA (one-way linking)', async ({ page }) => {
   await page.goto(TASK);
   await page.locator('.site-header__bar').waitFor();
 
@@ -847,28 +849,19 @@ test('L: header has the >_ / AI Arena / Eric · SECC lockup and a keyboard-focus
     const mark = document.querySelector('.brand__mark');
     const name = document.querySelector('.brand__name');
     const by = document.querySelector('.brand__by');
-    const link = document.querySelector('.portfolio-link');
     return {
       h1Count: document.querySelectorAll('h1').length,
       nameTag: name ? name.tagName : null,
       nameText: name ? name.textContent.replace(/ /g, ' ').trim() : null,
       markText: mark ? mark.textContent.trim() : null,
       byText: by ? by.textContent.replace(/ /g, ' ').trim() : null,
-      linkTag: link ? link.tagName : null,
-      linkHref: link ? link.href : null,
-      linkAccName: link ? (link.getAttribute('aria-label') || link.textContent.trim()) : null,
-      linkTarget: link ? link.target : null,
-      // compact header must NOT transplant Portfolio's full nav / contact CTA
+      // one-way linking: Arena does NOT link back to Portfolio → the header carries no link at all
+      headerLinkCount: header ? header.querySelectorAll('a').length : -1,
+      // compact header must NOT transplant Portfolio's full nav / contact CTA / menu chrome
       headerHasContactCTA: /contact|mailto:/i.test(header ? header.innerHTML : ''),
       headerNavLinkCount: header ? header.querySelectorAll('nav a, .nav a, .menu a').length : -1,
-      headerLinkCount: header ? header.querySelectorAll('a').length : -1,
-      // no hamburger / contact <details> / menu chrome of any kind
       headerButtonCount: header ? header.querySelectorAll('button, summary, [class*="hamburger"], [class*="menu"]').length : -1,
-      // decorative glyphs must be out of the a11y tree so the link's accessible name is clean
-      linkAriaLabel: link ? link.getAttribute('aria-label') : null,
       markAriaHidden: mark ? mark.getAttribute('aria-hidden') : null,
-      arrowAriaHidden: link && link.querySelector('.portfolio-link__arrow')
-        ? link.querySelector('.portfolio-link__arrow').getAttribute('aria-hidden') : null,
     };
   });
 
@@ -878,55 +871,22 @@ test('L: header has the >_ / AI Arena / Eric · SECC lockup and a keyboard-focus
   expect(dom.nameText).toBe('AI Arena');
   expect(dom.markText).toBe('>_');                   // terminal brand glyph (mirrors Portfolio)
   expect(dom.byText).toBe('Eric · SECC');           // brand attribution
+  expect(dom.markAriaHidden).toBe('true');           // decorative glyph stays out of the a11y tree
 
-  // return link — real anchor, correct external target, clear accessible name, same-tab back-nav
-  expect(dom.linkTag).toBe('A');
-  expect(dom.linkHref).toBe('https://portfolio.secc.dev/');
-  // accessible name comes from an EXPLICIT aria-label (not the visible-text fallback), and the
-  // decorative >_ / ← are aria-hidden — so dropping the label or un-hiding a glyph fails this.
-  expect(dom.linkAriaLabel).toBeTruthy();
-  expect(dom.linkAriaLabel).toContain('Portfolio');
-  expect(dom.markAriaHidden).toBe('true');
-  expect(dom.arrowAriaHidden).toBe('true');
-  expect(dom.linkTarget === '' || dom.linkTarget === '_self').toBe(true);   // ← is a return affordance, not a popup
-
-  // no full Portfolio nav / hamburger / contact CTA; the only header link is ← Portfolio
+  // one-way linking (Owner 2026-12-10): Portfolio links INTO Arena, Arena links nowhere out.
+  // The header is the brand lockup ONLY — no return link, no nav, no contact CTA, no menu chrome.
+  expect(dom.headerLinkCount).toBe(0);
   expect(dom.headerHasContactCTA).toBe(false);
   expect(dom.headerNavLinkCount).toBe(0);
-  expect(dom.headerLinkCount).toBe(1);
   expect(dom.headerButtonCount).toBe(0);
 
-  // keyboard reachable with a visible focus ring
-  let tries = 0, onLink = false;
-  while (tries++ < 12) {
-    await page.keyboard.press('Tab');
-    onLink = await page.evaluate(() => document.activeElement?.classList.contains('portfolio-link'));
-    if (onLink) break;
-  }
-  expect(onLink).toBe(true);
-  const focus = await page.evaluate(() => {
-    const ae = document.activeElement;
-    const cs = getComputedStyle(ae);
-    return { fv: ae.matches(':focus-visible'), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor };
-  });
-  expect(focus.fv).toBe(true);                       // :focus-visible applies on keyboard focus
-  expect(focus.style).not.toBe('none');              // a ring is drawn…
-  expect(focus.width).toBeGreaterThanOrEqual(2);     // …at ≥2px
-  expect(focus.color).toBe('rgb(53, 224, 161)');     // emerald ring (var(--accent)), visible on the dark header
-
-  // responsive: the header never forces horizontal overflow and ← Portfolio stays on-screen at the
-  // target widths (it wraps to its own line on the narrow ones, sits on the bar on the wide ones).
+  // responsive: the brand-only header never forces horizontal overflow at the target widths
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    const r = await page.evaluate(() => {
+    const overflow = await page.evaluate(() => {
       const de = document.documentElement;
-      const link = document.querySelector('.portfolio-link').getBoundingClientRect();
-      return {
-        overflow: de.scrollWidth > de.clientWidth,
-        linkInView: link.right <= window.innerWidth + 0.5 && link.left >= -0.5,
-      };
+      return de.scrollWidth > de.clientWidth;
     });
-    expect(r.overflow, `no horizontal overflow at ${width}px`).toBe(false);
-    expect(r.linkInView, `← Portfolio within viewport at ${width}px`).toBe(true);
+    expect(overflow, `no horizontal overflow at ${width}px`).toBe(false);
   }
 });
