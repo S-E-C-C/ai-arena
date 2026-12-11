@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>浮空東京島・楓葉物語 | Floating Tokyo Island</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- WebGL 畫布：整個視窗，左右拖曳可旋轉視角 -->
+  <canvas id="scene" tabindex="0" aria-label="3D 卡通浮空東京島場景，左右拖曳可旋轉視角"></canvas>
+
+  <!-- HUD：全部為精簡浮層，小尺寸 (320×200) 時自動收合 -->
+  <div id="hud" data-phase="day">
+    <div id="topbar">
+      <div id="brand">
+        <div id="title">浮空東京島<small>FLOATING TOKYO ISLAND</small></div>
+        <div id="phase-chip" class="glass" aria-live="off">
+          <span id="phase-orb"></span>
+          <span id="phase-name">白天</span>
+          <span id="phase-clock">12:00</span>
+        </div>
+      </div>
+      <div id="stats" class="glass" hidden>
+        <span><b id="st-fps">60</b> FPS</span>
+        <span>楓葉 <b id="st-leaves">0</b></span>
+        <span class="full-only">Draw calls <b id="st-calls">0</b></span>
+        <span class="full-only">三角形 <b id="st-tris">0</b></span>
+        <span class="full-only">循環 <b id="st-cycle">15.0s</b></span>
+      </div>
+    </div>
+
+    <div id="help" class="glass" hidden>
+      <h2>操作說明</h2>
+      <ul>
+        <li><kbd>拖曳</kbd> 左右旋轉視角（上下可微調俯仰）</li>
+        <li><kbd>滾輪</kbd> / 雙指縮放</li>
+        <li><kbd>←</kbd><kbd>→</kbd> 鍵盤旋轉　<kbd>R</kbd> 重設視角</li>
+        <li><kbd>1</kbd>–<kbd>4</kbd> 日夜速度 1×/2×/4×/8×</li>
+        <li>按住 <kbd>F</kbd> 快轉　<kbd>N</kbd> 跳到下個時段</li>
+        <li><kbd>Space</kbd> 暫停日夜　<kbd>M</kbd> 環境音</li>
+        <li><kbd>+</kbd><kbd>-</kbd> 楓葉數量　<kbd>D</kbd> 除錯資訊</li>
+      </ul>
+    </div>
+
+    <div id="bottombar">
+      <div id="hint" class="glass">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><span class="full-only">滑鼠／手指</span>左右拖曳旋轉</span>
+      </div>
+      <div id="controls" role="toolbar" aria-label="場景控制">
+        <button id="btn-pause" type="button" title="暫停／繼續日夜循環 (Space)" aria-label="暫停或繼續日夜循環">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>
+        </button>
+        <button id="btn-speed" type="button" title="日夜循環速度 (1–4)" aria-label="切換日夜循環速度">1×</button>
+        <button id="btn-sound" type="button" title="環境音 (M)" aria-label="開關環境音" aria-pressed="false">
+          <svg class="i-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="i-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btn-stats" type="button" title="FPS／粒子數 (D)" aria-label="顯示或隱藏除錯資訊" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12" width="3.6" height="8" rx="1"/><rect x="10.2" y="7" width="3.6" height="13" rx="1"/><rect x="16.4" y="3.5" width="3.6" height="16.5" rx="1"/></svg>
+        </button>
+        <button id="btn-help" type="button" title="操作說明 (H)" aria-label="顯示或隱藏操作說明" aria-pressed="false">?</button>
+      </div>
+    </div>
+
+    <!-- 日夜循環進度條：白天 → 黃昏 → 夜晚 → 黎明 -->
+    <div id="timeline" aria-hidden="true"><div id="timeline-marker"></div></div>
+  </div>
+
+  <div id="fatal" hidden></div>
+
+  <!-- Three.js r149（global build，經 CDN 引入；依序嘗試三個 CDN 作為備援） -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.149.0/build/three.min.js"><\/script>');</script>
+  <script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"><\/script>');</script>
+  <script src="main.js"></script>
+</body>
+</html>

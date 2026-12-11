@@ -279,6 +279,27 @@
       },
       {
         "provider": "anthropic",
+        "model": "Fable 5",
+        "modelId": "claude-fable-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T10:36:10Z",
+        "metrics": {
+          "durationMs": 945730,
+          "inputTokens": 92721,
+          "outputTokens": 74484,
+          "cachedInputTokens": 1974693,
+          "totalTokens": 2141898
+        },
+        "id": "fable-5-high",
+        "costUsd": 6.626103,
+        "path": "tasks/savannah-ecosystem/fable-5-high/"
+      },
+      {
+        "provider": "anthropic",
         "model": "Fable 5.1",
         "modelId": "claude-fable-5-1",
         "effort": "high",
@@ -1106,6 +1127,27 @@
       },
       {
         "provider": "anthropic",
+        "model": "Fable 5",
+        "modelId": "claude-fable-5",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T10:45:33Z",
+        "metrics": {
+          "durationMs": 539675,
+          "inputTokens": 47860,
+          "outputTokens": 40701,
+          "cachedInputTokens": 511923,
+          "totalTokens": 600484
+        },
+        "id": "fable-5-high",
+        "costUsd": 3.025573,
+        "path": "tasks/tokyo-island/fable-5-high/"
+      },
+      {
+        "provider": "anthropic",
         "model": "Fable 5.1",
         "modelId": "claude-fable-5-1",
         "effort": "high",
@@ -1124,6 +1166,27 @@
         "id": "fable-5.1-high",
         "costUsd": 7.610711,
         "path": "tasks/tokyo-island/fable-5.1-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Fable 5.2",
+        "modelId": "claude-fable-5-2",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T11:52:51Z",
+        "metrics": {
+          "durationMs": 2056589,
+          "inputTokens": 238281,
+          "outputTokens": 217653,
+          "cachedInputTokens": 2487186,
+          "totalTokens": 2943120
+        },
+        "id": "fable-5.2-high",
+        "costUsd": 11.109805,
+        "path": "tasks/tokyo-island/fable-5.2-high/"
       },
       {
         "provider": "openai",
@@ -1762,6 +1825,48 @@
         "order": 10,
         "id": "kimi-k3-max",
         "path": "tasks/london-island/kimi-k3-max/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Fable 5.1",
+        "modelId": "claude-fable-5-1",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T11:18:17Z",
+        "metrics": {
+          "durationMs": 1949792,
+          "inputTokens": 171743,
+          "outputTokens": 146960,
+          "cachedInputTokens": 3236632,
+          "totalTokens": 3555335
+        },
+        "id": "fable-5.1-high",
+        "costUsd": 9.874588,
+        "path": "tasks/london-island/fable-5.1-high/"
+      },
+      {
+        "provider": "anthropic",
+        "model": "Fable 5.2",
+        "modelId": "claude-fable-5-2",
+        "effort": "high",
+        "client": "claude-code",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T12:35:36Z",
+        "metrics": {
+          "durationMs": 2551216,
+          "inputTokens": 276728,
+          "outputTokens": 259968,
+          "cachedInputTokens": 6448516,
+          "totalTokens": 6985212
+        },
+        "id": "fable-5.2-high",
+        "costUsd": 13.902247,
+        "path": "tasks/london-island/fable-5.2-high/"
       },
       {
         "provider": "openai",

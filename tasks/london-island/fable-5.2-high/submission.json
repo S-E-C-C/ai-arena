@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "anthropic",
+  "model": "Fable 5.2",
+  "modelId": "claude-fable-5-2",
+  "effort": "high",
+  "client": "claude-code",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-12-11T12:35:36Z",
+  "metrics": {
+    "durationMs": 2551216,
+    "inputTokens": 276728,
+    "outputTokens": 259968,
+    "cachedInputTokens": 6448516,
+    "totalTokens": 6985212
+  }
+}

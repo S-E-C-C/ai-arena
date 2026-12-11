@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>東京浮島 — Floating Tokyo Island</title>
+  <meta name="description" content="Cartoon-style floating Tokyo island with maple leaves, built with Three.js">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="3D 卡通東京浮島場景"></canvas>
+
+  <!-- HUD：極簡 overlay，為 320×200 iframe 預覽設計（不遮擋主場景、不重疊） -->
+  <div id="hud">
+    <div id="phase-chip" aria-live="polite">☀️ 白天</div>
+
+    <div id="stats" hidden>
+      <span id="stat-fps">FPS --</span>
+      <span id="stat-leaves">🍁 --</span>
+    </div>
+
+    <div id="controls" role="toolbar" aria-label="場景控制">
+      <button id="btn-pause" type="button" title="暫停 / 播放日夜循環（空白鍵）" aria-label="暫停或播放日夜循環">⏸</button>
+      <button id="btn-speed" type="button" title="日夜循環速度（F 鍵）" aria-label="切換日夜循環速度">1×</button>
+      <button id="btn-stats" type="button" title="顯示 FPS / 粒子數（S 鍵）" aria-label="切換效能資訊">📊</button>
+    </div>
+
+    <div id="hint">拖曳旋轉視角 · 滾輪縮放</div>
+  </div>
+
+  <!-- Three.js r152 UMD build（classic script，file:// 直接開啟也可運作） -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
