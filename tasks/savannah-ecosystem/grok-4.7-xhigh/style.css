@@ -1,0 +1,195 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1a140e;
+  color: #f6ead6;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+#app {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #c9843a;
+}
+
+#hud {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  max-width: calc(100% - 12px);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff8ea;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+
+#bar {
+  position: relative;
+  flex: 0 0 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px 3px;
+  background: linear-gradient(#3d2e20, #24180f);
+  border-top: 1px solid #a07848;
+  overflow: hidden;
+}
+
+#seasonMeter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: 0;
+  background: #f0c27a;
+  pointer-events: none;
+}
+
+#bar[data-season="wet"] #seasonMeter { background: #8fd0a0; }
+
+button {
+  font: inherit;
+  color: #f4e6d0;
+  background: #4a3826;
+  border: 1px solid #6d5438;
+  border-radius: 7px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus { outline: none; }
+
+button:focus-visible {
+  outline: 2px solid #ffe1a8;
+  outline-offset: 1px;
+}
+
+#seasonBtn {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  line-height: 1;
+  background: #8a5a28;
+  border-color: #e0b070;
+  color: #1c120a;
+}
+
+#seasonBtn b {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+#seasonBtn small {
+  font-size: 8px;
+  font-weight: 700;
+}
+
+#bar[data-season="wet"] #seasonBtn {
+  background: #2f7a4a;
+  border-color: #b7e4c4;
+  color: #f3fff6;
+}
+
+button.wx {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.wx svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+button.wx[aria-pressed="true"] {
+  background: #f0c27a;
+  color: #2a1a0c;
+  border-color: #fff0d0;
+}
+
+button.wx.scarce { opacity: 0.42; }
+
+button.wx.rare::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 0 1px rgba(40, 24, 8, 0.35);
+}
+
+button.wx:active { transform: translateY(1px); }
+
+#hint {
+  display: none;
+  flex: 0 0 auto;
+  margin-left: 4px;
+  font-size: 11px;
+  color: #d9c7aa;
+  white-space: nowrap;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (min-width: 880px) {
+  #hint { display: block; }
+  #bar { padding-right: 10px; }
+}
+
+@media (max-height: 230px) {
+  #bar { flex-basis: 32px; height: 32px; padding: 2px 3px; }
+  #seasonBtn, button.wx { height: 26px; }
+  #seasonBtn { flex-basis: 42px; width: 42px; }
+  button.wx svg { width: 14px; height: 14px; }
+  #hud { top: 2px; font-size: 9px; }
+}

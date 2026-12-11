@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Savannah — Living Grassland</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c9843a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="scene" aria-label="African savannah with lions, elephants, and leopards"></canvas>
+      <div id="hud" aria-hidden="true">-- fps</div>
+    </div>
+    <div id="bar" role="toolbar" aria-label="Season and weather">
+      <div id="seasonMeter" aria-hidden="true"></div>
+      <button id="seasonBtn" type="button" title="Toggle dry and wet season (S)">
+        <b id="seasonName">DRY</b>
+        <small id="seasonTime">60s</small>
+      </button>
+      <button type="button" class="wx" data-wx="sunny" aria-pressed="true" title="Sunny (1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></g></svg>
+        <span class="sr">Sunny</span>
+      </button>
+      <button type="button" class="wx" data-wx="rain" aria-pressed="false" title="Rain (2)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 15a5 5 0 0 1 .4-9.2A6 6 0 0 1 18 8a4 4 0 0 1 .5 7H7z"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 17.5l-1 2.2M12 17.5l-1 2.2M16 17.5l-1 2.2"/></g></svg>
+        <span class="sr">Rain</span>
+      </button>
+      <button type="button" class="wx" data-wx="heavy" aria-pressed="false" title="Heavy rain (3)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 14.2A5 5 0 0 1 7 5.2 6.2 6.2 0 0 1 18.2 7.5 3.8 3.8 0 0 1 18 14.2H6.5z"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 16.2l-1.2 3M10.2 16.2l-1.2 3M13.4 16.2l-1.2 3M16.6 16.2l-1.2 3M19 16.2l-1.2 3"/></g></svg>
+        <span class="sr">Heavy rain</span>
+      </button>
+      <button type="button" class="wx" data-wx="snow" aria-pressed="false" title="Snow — rare in the dry season (4)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5.2 7l13.6 10M18.8 7L5.2 17"/><path d="M12 7.2l-1.6-1.2M12 7.2l1.6-1.2M12 16.8l-1.6 1.2M12 16.8l1.6 1.2"/></g></svg>
+        <span class="sr">Snow</span>
+      </button>
+      <button type="button" class="wx" data-wx="thunder" aria-pressed="false" title="Thunderstorm (5)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 13.2A5 5 0 0 1 7.5 4.4 6 6 0 0 1 18 7.6 3.6 3.6 0 0 1 17.6 13H7z"/><path fill="currentColor" d="M11 13h3l-2 4h2l-4 6 1.2-4H9l2-6z"/></svg>
+        <span class="sr">Thunderstorm</span>
+      </button>
+      <button type="button" class="wx" data-wx="tornado" aria-pressed="false" title="Tornado (6)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M6 9h12M8.5 13h7M11 17h2.5M12 20.5v.5"/></g></svg>
+        <span class="sr">Tornado</span>
+      </button>
+      <span id="hint">1–6 weather · S season</span>
+    </div>
+  </div>
+  <script src="js/pool.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/animals.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

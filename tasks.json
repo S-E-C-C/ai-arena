@@ -784,6 +784,26 @@
         "path": "tasks/savannah-ecosystem/grok-4.7-high/"
       },
       {
+        "provider": "xai",
+        "model": "Grok 4.7",
+        "modelId": "grok-4.7",
+        "effort": "xhigh",
+        "client": "grok",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T14:16:37Z",
+        "metrics": {
+          "durationMs": 1796633,
+          "inputTokens": 183935,
+          "outputTokens": 131752,
+          "cachedInputTokens": 4448000
+        },
+        "id": "grok-4.7-xhigh",
+        "costUsd": 3.382382,
+        "path": "tasks/savannah-ecosystem/grok-4.7-xhigh/"
+      },
+      {
         "provider": "anthropic",
         "model": "Haiku 5.5",
         "modelId": "claude-haiku-5-5",
@@ -1569,6 +1589,26 @@
         "path": "tasks/tokyo-island/grok-4.7-high/"
       },
       {
+        "provider": "xai",
+        "model": "Grok 4.7",
+        "modelId": "grok-4.7",
+        "effort": "xhigh",
+        "client": "grok",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T14:47:33Z",
+        "metrics": {
+          "durationMs": 1923338,
+          "inputTokens": 343915,
+          "outputTokens": 136629,
+          "cachedInputTokens": 9193472
+        },
+        "id": "grok-4.7-xhigh",
+        "costUsd": 6.10434,
+        "path": "tasks/tokyo-island/grok-4.7-xhigh/"
+      },
+      {
         "provider": "anthropic",
         "model": "Haiku 5.5",
         "modelId": "claude-haiku-5-5",
@@ -2247,6 +2287,26 @@
         "id": "grok-4.7-high",
         "costUsd": 6.961062,
         "path": "tasks/london-island/grok-4.7-high/"
+      },
+      {
+        "provider": "xai",
+        "model": "Grok 4.7",
+        "modelId": "grok-4.7",
+        "effort": "xhigh",
+        "client": "grok",
+        "skills": "Nil",
+        "subagents": "Nil",
+        "author": "S-E-C-C",
+        "generatedAt": "2026-12-11T15:20:43Z",
+        "metrics": {
+          "durationMs": 2542198,
+          "inputTokens": 594167,
+          "outputTokens": 187415,
+          "cachedInputTokens": 13762176
+        },
+        "id": "grok-4.7-xhigh",
+        "costUsd": 9.193912,
+        "path": "tasks/london-island/grok-4.7-xhigh/"
       },
       {
         "provider": "anthropic",

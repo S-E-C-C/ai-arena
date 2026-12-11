@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>浮空倫敦 · 四季</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div id="status" class="chip" aria-live="polite">春霧 · 白晝</div>
+      <div id="stats" class="chip" title="每秒影格與天氣粒子數">-- fps</div>
+    </header>
+    <aside id="info">
+      <h1>浮空倫敦</h1>
+      <p id="blurb">春季濕霧籠罩泰晤士河，大笨鐘、倫敦眼與塔橋在同一座漂浮的小島上。</p>
+      <p class="keys">拖曳旋轉 · 滾輪縮放 · 1–4 季節 · [ ] 時段 · M 音效 · 雙擊復位</p>
+    </aside>
+    <nav id="dock" aria-label="季節與時段">
+      <button type="button" data-season="spring" aria-pressed="true" title="春季（1）">春</button>
+      <button type="button" data-season="summer" aria-pressed="false" title="夏季（2）">夏</button>
+      <button type="button" data-season="autumn" aria-pressed="false" title="秋季（3）">秋</button>
+      <button type="button" data-season="winter" aria-pressed="false" title="冬季（4）">冬</button>
+      <button type="button" id="btn-phase" title="下一個時段（]）">晝</button>
+      <button type="button" id="btn-sound" aria-pressed="false" title="環境音（M）">靜</button>
+    </nav>
+    <p id="error" hidden></p>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
