@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>浮空東京島 · 楓葉日夜</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23e23d28'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="scene" aria-label="浮空東京島 3D 場景，拖曳可旋轉視角"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="progress" aria-hidden="true"></div>
+  <header id="hud">
+    <span id="phase">白天</span>
+    <span id="stats">--fps · --葉</span>
+    <button id="btn-fast" type="button" aria-pressed="false" title="加速日夜循環（F）">×1</button>
+    <button id="btn-sound" type="button" aria-pressed="false" title="環境音效（M）">音</button>
+  </header>
+  <p id="hint">拖曳旋轉 · 滾輪縮放 · 雙擊回正 · F 加速 · M 音效</p>
+  <p id="error" hidden>這個瀏覽器無法建立 WebGL。</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="util.js"></script>
+  <script src="materials.js"></script>
+  <script src="orbit.js"></script>
+  <script src="island.js"></script>
+  <script src="tokyo-tower.js"></script>
+  <script src="landmarks.js"></script>
+  <script src="scenery.js"></script>
+  <script src="maple-leaves.js"></script>
+  <script src="day-night.js"></script>
+  <script src="audio.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

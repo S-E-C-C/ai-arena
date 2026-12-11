@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "xai",
+  "model": "Grok 4.7",
+  "modelId": "grok-4.7",
+  "effort": "xhigh",
+  "client": "grok",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-12-11T15:20:43Z",
+  "metrics": {
+    "durationMs": 2542198,
+    "inputTokens": 594167,
+    "outputTokens": 187415,
+    "cachedInputTokens": 13762176
+  }
+}
