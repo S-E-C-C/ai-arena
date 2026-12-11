@@ -1,0 +1,330 @@
+/* ============================================================
+ * 浮空東京島・楓葉物語 — HUD / Layout
+ * 設計原則：3D 場景永遠是主角；HUD 只佔四個角落與底部 3~5px 進度條。
+ * 小尺寸嵌入 (≤560px 寬 或 ≤360px 高，含 320×200) 會自動切換精簡模式。
+ * ============================================================ */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* WebGL 尚未就緒時的備用天空漸層 */
+  background: linear-gradient(#2f86ee 0%, #aee0ff 68%, #e4f5ff 100%);
+  color: #fff;
+  font-family: "Noto Sans TC", "PingFang TC", "Hiragino Sans", "Microsoft JhengHei",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- Canvas ---------- */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;            /* 讓 pointer 事件完整交給自製的視角控制 */
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.dragging #scene { cursor: grabbing; }
+
+/* ---------- HUD 容器 ---------- */
+#hud {
+  --pad: 16px;
+  --btn: 40px;
+  --gap: 8px;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;          /* 預設穿透，拖曳不會被 HUD 擋住 */
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.glass {
+  background: rgba(14, 18, 44, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
+  box-shadow: 0 6px 22px rgba(6, 10, 40, 0.22);
+}
+
+/* ---------- 上方：標題 / 時段 / 除錯資訊 ---------- */
+#topbar {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  right: var(--pad);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+#brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+#title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 12px rgba(8, 12, 60, 0.45);
+  white-space: nowrap;
+}
+#title small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  opacity: 0.85;
+}
+
+#phase-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px 5px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+#phase-orb {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffbd6, #ffc93c);
+  box-shadow: 0 0 10px 2px rgba(255, 208, 80, 0.85);
+  transition: background 0.5s, box-shadow 0.5s;
+}
+#hud[data-phase="dusk"] #phase-orb {
+  background: radial-gradient(circle at 35% 35%, #ffd9a0, #ff6a2a);
+  box-shadow: 0 0 10px 2px rgba(255, 120, 60, 0.9);
+}
+#hud[data-phase="night"] #phase-orb {
+  background: radial-gradient(circle at 70% 30%, #1d2556 0 38%, #f6f2dc 40%);
+  box-shadow: 0 0 10px 2px rgba(160, 185, 255, 0.8);
+}
+#hud[data-phase="dawn"] #phase-orb {
+  background: radial-gradient(circle at 35% 35%, #fff0d8, #ff9bb0);
+  box-shadow: 0 0 10px 2px rgba(255, 160, 175, 0.9);
+}
+#phase-name { font-weight: 700; letter-spacing: 0.08em; }
+#phase-clock { font-variant-numeric: tabular-nums; opacity: 0.86; }
+
+#stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+#stats b { font-weight: 700; color: #ffe08a; }
+
+/* ---------- 下方：提示 / 控制按鈕 ---------- */
+#bottombar {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: calc(var(--pad) + 7px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+#hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 6px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+#hint svg { width: 18px; height: 18px; flex: none; animation: hint-swipe 1.8s ease-in-out infinite; }
+#hint.gone { opacity: 0; transform: translateY(6px); }
+@keyframes hint-swipe {
+  0%, 100% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+}
+
+#controls {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  pointer-events: auto;
+}
+#controls button {
+  width: var(--btn);
+  height: var(--btn);
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(14, 18, 44, 0.46);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.95em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.2s, transform 0.12s, border-color 0.2s;
+}
+#controls button:hover { background: rgba(255, 255, 255, 0.24); }
+#controls button:active { transform: scale(0.92); }
+#controls button:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+#controls button[aria-pressed="true"],
+#controls button.active {
+  background: rgba(255, 170, 70, 0.6);
+  border-color: rgba(255, 226, 160, 0.9);
+}
+#controls svg { width: 52%; height: 52%; fill: currentColor; display: block; }
+
+#btn-pause .i-play,
+#btn-pause.paused .i-pause { display: none; }
+#btn-pause.paused .i-play { display: block; }
+#btn-sound .i-sound-on,
+#btn-sound[aria-pressed="true"] .i-sound-off { display: none; }
+#btn-sound[aria-pressed="true"] .i-sound-on { display: block; }
+
+/* ---------- 說明面板 ---------- */
+#help {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(var(--pad) + var(--btn) + 18px);
+  width: min(310px, calc(100% - 2 * var(--pad)));
+  /* 上方保留 130px 給標題 / 時段 / 除錯資訊，面板內容過長時自行捲動 */
+  max-height: calc(100% - var(--btn) - var(--pad) - 18px - 130px);
+  overflow: auto;
+  padding: 12px 16px 13px;
+  border-radius: 16px;
+  pointer-events: auto;
+  background: rgba(14, 18, 44, 0.72);
+}
+#help h2 { margin: 0 0 6px; font-size: 1.05em; letter-spacing: 0.1em; }
+#help ul { margin: 0; padding: 0; list-style: none; }
+#help li { padding: 2.5px 0; }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 2px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  font: inherit;
+  font-size: 0.92em;
+  text-align: center;
+}
+
+/* ---------- 日夜進度條 ---------- */
+#timeline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  /* 背景漸層由 main.js 依時段設定生成，這裡是備用值 */
+  background: linear-gradient(90deg, #6ec4ff, #ff9d57 40%, #232a6b 55%, #232a6b 84%, #ff9fb4 93%, #6ec4ff);
+}
+#timeline-marker {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(20, 24, 60, 0.45), 0 0 10px rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- 錯誤訊息 ---------- */
+#fatal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(420px, 90vw);
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(14, 18, 44, 0.82);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ============================================================
+ * 精簡模式：窄螢幕或矮視窗（含 320×200 iframe 預覽卡）
+ * - 隱藏標題與次要文字，縮小按鈕，資訊列壓成單行膠囊
+ * ============================================================ */
+@media (max-width: 560px), (max-height: 360px) {
+  #hud {
+    --pad: 6px;
+    --btn: 28px;
+    --gap: 6px;
+    font-size: 10.5px;
+  }
+  #title,
+  .full-only { display: none !important; }
+  #brand { gap: 0; }
+  #phase-chip { gap: 5px; padding: 2px 8px 2px 4px; }
+  #phase-orb { width: 11px; height: 11px; box-shadow: 0 0 6px 1px rgba(255, 208, 80, 0.85); }
+  #stats {
+    display: flex;
+    gap: 7px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+  #bottombar { bottom: calc(var(--pad) + 4px); }
+  #hint { gap: 4px; padding: 3px 8px 3px 6px; }
+  #hint svg { width: 13px; height: 13px; }
+  #controls { gap: 4px; }
+  #help {
+    bottom: calc(var(--pad) + var(--btn) + 10px);
+    padding: 7px 10px 8px;
+    border-radius: 11px;
+    max-height: calc(100% - var(--btn) - 2 * var(--pad) - 10px - 32px);   /* 不蓋到上方時段膠囊 */
+  }
+  #help li { padding: 1px 0; }
+  #timeline { height: 3px; }
+  #timeline-marker { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+  .glass { box-shadow: 0 3px 10px rgba(6, 10, 40, 0.2); }
+}
+
+/* 超窄（< 300px）時提示文字讓位給控制按鈕 */
+@media (max-width: 299px) {
+  #hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hint svg { animation: none; }
+}

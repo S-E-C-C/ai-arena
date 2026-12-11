@@ -1,0 +1,138 @@
+/* ============================================================
+   東京浮島 — Floating Tokyo Island
+   HUD 以「極小 iframe 預覽（320×200）」為第一優先設計：
+   - 所有 overlay 皆貼齊角落、尺寸極小、互不重疊
+   - 控制按鈕固定於右下，保證可點擊 / 可觸控
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1030;
+  font-family: "Hiragino Sans", "PingFang TC", "Noto Sans TC",
+               -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;       /* 讓 pointer events 完整接管拖曳/縮放 */
+  cursor: grab;
+}
+#scene.dragging { cursor: grabbing; }
+
+/* ---------- HUD 容器：本身不攔截事件，只有子元件可互動 ---------- */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- 左上：日夜階段指示 chip ---------- */
+#phase-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  color: #fff;
+  background: rgba(10, 18, 40, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  transition: background 1s ease;
+}
+
+/* ---------- 左下：FPS / 粒子數（debug，可切換） ---------- */
+#stats {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: #cfe6ff;
+  background: rgba(10, 18, 40, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+#stats[hidden] { display: none; }
+
+/* ---------- 右下：控制按鈕列 ---------- */
+#controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;     /* 按鈕要能點 */
+}
+#controls button {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 18, 40, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+#controls button:hover  { background: rgba(60, 90, 160, 0.6); }
+#controls button:active { transform: scale(0.92); }
+#controls button.active {
+  background: rgba(255, 164, 70, 0.65);
+  border-color: rgba(255, 210, 150, 0.7);
+}
+
+/* ---------- 下方中央：操作提示（數秒後自動淡出） ---------- */
+#hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(10, 18, 40, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  transition: opacity 1.2s ease;
+  max-width: 55vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#hint.fade { opacity: 0; }
+
+/* ---------- 極小嵌入尺寸（gallery iframe card：約 320×200） ---------- */
+@media (max-width: 420px), (max-height: 260px) {
+  #phase-chip { top: 4px; left: 4px; font-size: 10px; padding: 3px 7px; }
+  #stats      { left: 4px; bottom: 4px; font-size: 9px; padding: 2px 6px; gap: 6px; }
+  #controls   { right: 4px; bottom: 4px; gap: 4px; }
+  #controls button { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
+  #hint { bottom: 32px; font-size: 9px; padding: 2px 8px; max-width: 48vw; }
+}

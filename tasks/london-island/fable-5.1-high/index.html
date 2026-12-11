@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Floating London · 四季漂浮小島</title>
+  <meta name="description" content="Cartoon 3D floating London island with Big Ben, London Eye, Tower Bridge, four-season weather and a 15 second day/night cycle. Built with Three.js.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D floating London island"></canvas>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <span id="loading-text">Loading London…</span>
+    </div>
+
+    <div id="hud">
+      <!-- Compact status pill: season + clock (always visible, icon-only on tiny viewports) -->
+      <div id="status" class="pill" title="Season / time of day">
+        <span id="season-icon">🌸</span><span id="season-name" class="label">Spring</span>
+        <span class="sep"></span>
+        <span id="time-icon">🌅</span><span id="clock" class="label">06:00</span>
+      </div>
+
+      <div id="title">Floating London</div>
+
+      <!-- Debug / stats panel (toggle with ⓘ or key D) -->
+      <div id="debug" class="panel hidden" aria-live="off">
+        <div><span class="k">FPS</span><span id="dbg-fps">–</span></div>
+        <div><span class="k">Particles</span><span id="dbg-particles">–</span></div>
+        <div><span class="k">Draw calls</span><span id="dbg-calls">–</span></div>
+        <div><span class="k">Triangles</span><span id="dbg-tris">–</span></div>
+        <div><span class="k">Season mix</span><span id="dbg-season">–</span></div>
+      </div>
+
+      <!-- On tiny viewports controls collapse into this drawer toggle -->
+      <button id="menu-toggle" aria-label="Toggle controls" title="Controls">☰</button>
+
+      <div id="controls">
+        <div class="group seasons" role="group" aria-label="Season">
+          <button data-season="0" title="Spring (1)">🌸</button>
+          <button data-season="1" title="Summer (2)">☀️</button>
+          <button data-season="2" title="Autumn (3)">🍁</button>
+          <button data-season="3" title="Winter (4)">❄️</button>
+        </div>
+        <div class="group" role="group" aria-label="Playback">
+          <button id="btn-auto" class="active" title="Auto season cycle (A)">⟳</button>
+          <button id="btn-night" title="Jump day / night (N)">🌙</button>
+          <button id="btn-pause" title="Pause / resume (Space)">⏸</button>
+          <button id="btn-sound" title="Ambient sound (M)">🔇</button>
+          <button id="btn-debug" title="Debug info (D)">ⓘ</button>
+        </div>
+        <div class="group slider-row" title="Time of day">
+          <span class="slider-icon">🕒</span>
+          <input id="time-slider" type="range" min="0" max="1000" value="80" aria-label="Time of day">
+        </div>
+      </div>
+
+      <div id="hint">拖曳旋轉視角 · 滾輪縮放 · 1–4 切換季節 · N 日/夜</div>
+    </div>
+  </div>
+
+  <!--
+    Three.js r149 (UMD build) from CDN with a jsDelivr fallback, then the app
+    modules in dependency order. Classic scripts are used (not ES modules) so the
+    page also works when opened directly via file:// in every browser.
+  -->
+  <script>
+    (function () {
+      var cdns = [
+        'https://unpkg.com/three@0.149.0/build/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js'
+      ];
+      var app = [
+        'js/utils.js', 'js/controls.js', 'js/daynight.js', 'js/island.js',
+        'js/landmarks.js', 'js/weather.js', 'js/audio.js', 'js/ui.js', 'main.js'
+      ];
+      function fail(what) {
+        var el = document.getElementById('loading-text');
+        if (el) el.textContent = 'Failed to load ' + what + ' – check your network connection.';
+        var sp = document.querySelector('#loading .spinner');
+        if (sp) sp.style.display = 'none';
+      }
+      function load(src, ok, err) {
+        var s = document.createElement('script');
+        s.src = src; s.onload = ok; s.onerror = err;
+        document.head.appendChild(s);
+      }
+      function loadSeq(list) {
+        if (!list.length) return;
+        load(list[0], function () { loadSeq(list.slice(1)); }, function () { fail(list[0]); });
+      }
+      function tryCdn(i) {
+        if (i >= cdns.length) return fail('Three.js');
+        load(cdns[i], function () { loadSeq(app); }, function () { tryCdn(i + 1); });
+      }
+      tryCdn(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>African Savannah Ecosystem</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="Animated African savannah ecosystem"></canvas>
+
+  <!-- compact status badge (never covers the main scene) -->
+  <div id="hud" aria-live="polite">
+    <span id="hudWeather">☀️</span><span id="hudSeason">Dry 60s</span>
+  </div>
+
+  <!-- debug overlay (toggle with D / 📊 button) -->
+  <pre id="debug" hidden></pre>
+
+  <!-- main controls: weather radio group + season + debug -->
+  <div id="controls">
+    <div class="group" id="weatherBtns" role="radiogroup" aria-label="Weather">
+      <button class="wbtn active" data-w="sunny"   title="Sunny (1)"        aria-label="Sunny">☀️</button>
+      <button class="wbtn" data-w="rain"    title="Rain (2)"         aria-label="Rain">🌦️</button>
+      <button class="wbtn" data-w="heavy"   title="Heavy Rain (3)"   aria-label="Heavy Rain">🌧️</button>
+      <button class="wbtn" data-w="snow"    title="Snow (4)"         aria-label="Snow">❄️</button>
+      <button class="wbtn" data-w="storm"   title="Thunderstorm (5)" aria-label="Thunderstorm">⛈️</button>
+      <button class="wbtn" data-w="tornado" title="Tornado (6)"      aria-label="Tornado">🌪️</button>
+    </div>
+    <div class="group">
+      <button id="seasonBtn" title="Toggle season (S)" aria-label="Toggle season">🍂</button>
+      <button id="debugBtn"  title="Debug overlay (D)" aria-label="Toggle debug overlay">📊</button>
+    </div>
+  </div>
+</div>
+
+<script src="weather.js"></script>
+<script src="animals.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
