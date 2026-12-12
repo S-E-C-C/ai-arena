@@ -29,7 +29,7 @@ test.describe('P-6: assembled _site renders the gallery (direct coverage of the 
   test.beforeAll(async () => {
     siteDir = mkdtempSync(path.join(tmpdir(), 'p6-site-'));
     const { expected } = await assembleSite({ rootDir: ROOT, outDir: siteDir });
-    expect(expected.length).toBe(965); // 先確認組裝產物就是那 965 檔
+    expect(expected.length).toBe(966); // 先確認組裝產物就是那 966 檔
     server = spawn('node', [path.join(ROOT, 'test', 'browser', 'static-server.mjs')], {
       env: { ...process.env, ARENA_SITE_ROOT: siteDir, PORT: String(PORT) },
       stdio: 'ignore',

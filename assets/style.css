@@ -59,9 +59,10 @@ body {
    to its own line on narrow viewports instead of forcing horizontal overflow. */
 .site-header__bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; min-width: 0; }
-/* `>_` brand mark — mirrors Portfolio .brand__mark (bordered pill, muted emerald, mono 700).
-   Muted (not full --accent) keeps emerald reserved for interactive/selected per docs/brand-tokens.md. */
-.brand__mark { font-family: var(--font-mono); color: var(--accent-muted); border: 1px solid var(--border); border-radius: 3px; font-weight: 700; font-size: 14px; padding: 1px 6px; align-self: center; }
+/* `>_` brand mark — the shared SECC SVG (assets/brand/secc-mark.v1.svg, brand v1 2026-12-12; the same bytes
+   as on secc.dev, Portfolio and StarLedger): Portfolio's bordered chip drawn as JetBrains Mono outlines, muted
+   emerald on green-black, so no font decides its shape. Sized here and on the element: nothing moves as it loads. */
+.brand__mark { display: block; flex: none; width: 30px; height: 27px; align-self: center; }
 .brand__name { margin: 0; font-size: 22px; letter-spacing: .5px; }   /* AI Arena — prominent product name (unchanged size) */
 .brand__by { color: var(--muted); font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }   /* "Eric · SECC" attribution */
 .tagline { margin: 4px 0 0; color: var(--muted); font-size: 13px; }

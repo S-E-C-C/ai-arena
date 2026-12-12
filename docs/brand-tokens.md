@@ -70,6 +70,8 @@ Portfolio's brand language without copying its chrome.
 - **`.brand__mark` = `>_`** — mirrors Portfolio's `.brand__mark`: a bordered pill, mono, weight 700,
   `color: var(--accent-muted)` (muted emerald, NOT full `--accent` — emerald stays reserved for
   interactive/selected). It is `aria-hidden` (the `<h1>` carries the accessible name).
+  *Since 2026-12-12 the shared SECC SVG (`assets/brand/secc-mark.v1.svg`, `<img alt="">`): see
+  "Decisions (brand v1)" below.*
 - **`.brand__name` = "AI Arena"** — the single `<h1>`; stays the prominent product name (22px,
   unchanged from the prior header).
 - **`.brand__by` = "Eric · SECC"** — muted, mono attribution (matches Portfolio's wordmark).
@@ -168,3 +170,32 @@ A first-hand inspection of all three live sources confirmed it:
   stays Arena's by settled Owner decision; this is no longer an open question.
 - **Cache-bust bumped `?v=2` → `?v=3`** on `<link rel="icon">` (the favicon bytes changed), so browsers
   and the Pages CDN holding the WS4-C favicon re-fetch. The href stays relative for `/ai-arena/`.
+
+## Decisions (brand v1, 2026-12-12) — one drawn `>_` for the four SECC sites
+Owner decision of 2026-12-12: secc.dev, Portfolio, StarLedger and AI Arena replace the font-dependent
+`>_` text with one fixed-geometry SVG, in muted emerald on green-black. Every browser drew the text mark
+with its own monospace font (and WebKit sets it lower and heavier), so the family mark looked different
+from system to system — the same inconsistency WS4-D chased, at its root.
+
+- **Header mark:** `assets/brand/secc-mark.v1.svg` — 30 × 27, 402 B, sha256
+  `45dc58a289162926c99b64970d100f37c2a4dde4add5ef1098744f1927c84720`. Portfolio's header chip as it
+  rendered — `>_` in JetBrains Mono 2.211 (the font this repo already self-hosts, OFL-1.1) at weight 700
+  and 14 px — written as outlines: glyphs `#27a97c` (`--accent-muted`), tile `#0a0d0c` (Arena's `--bg`),
+  border `#242c28`, 3 px corners. `.brand__mark` is now `<img src="assets/brand/secc-mark.v1.svg"
+  width="30" height="27" alt="">`: decorative, relative (resolves under `/ai-arena/`), sized on the
+  element so the header does not move while it loads.
+- **Favicon:** `assets/favicon.svg` — 32 × 32, `rx=7`, 349 B, sha256
+  `2b9c9617c91d5e74948d1408d4851c9146d5edb88ec90f9de17f37a7cbb81b96`: the same outlines at weight 800
+  (sized for 16 and 32 px), full `--accent` `#35e0a1` on `#0a0d0c`. WS4-D's two retained choices hold:
+  full emerald in the tab, and Arena's `#0a0d0c` — which is now the family's tile colour, so the
+  WS4-D "sole remaining family difference" is gone. The per-product `<title>` and the `<text>` glyph
+  are dropped (the file is byte-identical across the four sites); the page `<title>`s are unchanged.
+- **Cache-bust bumped `?v=3` → `?v=4`** on both pages' `<link rel="icon">` (the favicon bytes
+  changed). The task pages that link `../../../assets/favicon.svg` are submission content and are not
+  edited; they pick up the new icon from the same path.
+- **Publication set:** `assets/brand/secc-mark.v1.svg` joins `ASSET_FILES` (9 assets, 12 chrome
+  files); the assembler's closed-set check and P-2 count it.
+- **Distribution:** each of the four repositories carries its own byte-identical copy — no run-time
+  fetch from another site, no package, CDN or shared repository. A new version is a new file name
+  (`secc-mark.v2.svg`), carried to every repository in the same change.
+
