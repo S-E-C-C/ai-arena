@@ -24,14 +24,15 @@ export const ASSET_FILES = [
   'assets/filter-core.mjs',
   'assets/model-registry.mjs',
   'assets/favicon.svg',
+  'assets/brand/secc-mark.v1.svg',
   'assets/fonts/jetbrains-mono-latin-wght-normal.woff2',
   'assets/fonts/JetBrainsMono-OFL.txt',
 ];
 
-// 完整 chrome 集（11 檔）：殼（index.html + overview.html）+ manifest + 8 assets。順序固定、凍結以免被改動。
+// 完整 chrome 集（12 檔）：殼（index.html + overview.html）+ manifest + 9 assets。順序固定、凍結以免被改動。
 export const CHROME_FILES = Object.freeze([...APP_SHELL, ...MANIFEST, ...ASSET_FILES]);
 
-// assets/ 底下允許存在的「資產目錄」實況應恰等於上列 8 檔。導出成 Set 供組裝器做封閉集比對。
+// assets/ 底下允許存在的「資產目錄」實況應恰等於上列 9 檔。導出成 Set 供組裝器做封閉集比對。
 export const ASSET_FILE_SET = Object.freeze(new Set(ASSET_FILES));
 
 // OS / 編輯器 cruft：被 gitignore、clean checkout（CI）永遠不會有（A-7）。oracle 與組裝器
