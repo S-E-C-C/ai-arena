@@ -855,7 +855,11 @@ test('L: header is the brand lockup + exactly one internal Coverage·Cost link t
       h1Count: document.querySelectorAll('h1').length,
       nameTag: name ? name.tagName : null,
       nameText: name ? name.textContent.replace(/ /g, ' ').trim() : null,
-      markText: mark ? mark.textContent.trim() : null,
+      markTag: mark ? mark.tagName : null,
+      markSrc: mark ? mark.getAttribute('src') : null,
+      markAlt: mark ? mark.getAttribute('alt') : null,
+      markLoaded: mark ? mark.complete && mark.naturalWidth === 30 && mark.naturalHeight === 27 : false,
+      markBox: mark ? `${mark.getBoundingClientRect().width}x${mark.getBoundingClientRect().height}` : null,
       byText: by ? by.textContent.replace(/ /g, ' ').trim() : null,
       // one-way linking: Arena does NOT link back to Portfolio → the header carries no link at all
       headerLinkCount: header ? header.querySelectorAll('a').length : -1,
@@ -863,7 +867,6 @@ test('L: header is the brand lockup + exactly one internal Coverage·Cost link t
       headerHasContactCTA: /contact|mailto:/i.test(header ? header.innerHTML : ''),
       headerNavLinkCount: header ? header.querySelectorAll('nav a, .nav a, .menu a').length : -1,
       headerButtonCount: header ? header.querySelectorAll('button, summary, [class*="hamburger"], [class*="menu"]').length : -1,
-      markAriaHidden: mark ? mark.getAttribute('aria-hidden') : null,
       // the one header link: an internal nav to the overview page (NOT a link back to Portfolio)
       linkTag: link ? link.tagName : null,
       linkHref: link ? link.getAttribute('href') : null,
@@ -879,9 +882,14 @@ test('L: header is the brand lockup + exactly one internal Coverage·Cost link t
   expect(dom.h1Count).toBe(1);
   expect(dom.nameTag).toBe('H1');
   expect(dom.nameText).toBe('AI Arena');
-  expect(dom.markText).toBe('>_');                   // terminal brand glyph (mirrors Portfolio)
+  // the `>_` mark is the shared SECC SVG (brand v1): a relative, in-tree image (resolves under /ai-arena/),
+  // loaded, drawn at the 30 x 27 set on the element, and decorative — alt="" keeps it out of the a11y tree
+  expect(dom.markTag).toBe('IMG');
+  expect(dom.markSrc).toBe('assets/brand/secc-mark.v1.svg');
+  expect(dom.markLoaded).toBe(true);
+  expect(dom.markBox).toBe('30x27');
+  expect(dom.markAlt).toBe('');
   expect(dom.byText).toBe('Eric · SECC');           // brand attribution
-  expect(dom.markAriaHidden).toBe('true');           // decorative glyph stays out of the a11y tree
 
   // exactly ONE header link: the internal Coverage·Cost → overview.html nav (reusing the .portfolio-link slot)
   expect(dom.headerLinkCount).toBe(1);
