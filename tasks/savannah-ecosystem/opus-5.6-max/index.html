@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>莽原：非洲大草原生態系統</title>
+  <meta name="description" content="以 Canvas 2D 繪製的非洲大草原：獅群、象群與花豹會隨乾濕季與六種天氣改變行為。">
+  <meta name="theme-color" content="#1e130b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a94a'/%3E%3Ccircle cx='21' cy='12' r='5' fill='%23fff1d6'/%3E%3Cpath d='M15 27V15M4 14c3-5 19-5 22 0z' stroke='%231e130b' stroke-width='2.4' fill='%231e130b' stroke-linecap='round'/%3E%3Cpath d='M0 26h32v6H0z' fill='%231e130b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <symbol id="i-sunny" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7.2 14.2a3.7 3.7 0 0 1-.2-7.4 5.1 5.1 0 0 1 9.8 1 3.3 3.3 0 0 1 .4 6.4z"/><path d="M9 17.4l-.9 2.8M12.9 17.4l-.9 2.8M16.8 17.4l-.9 2.8"/></symbol>
+    <symbol id="i-heavy" viewBox="0 0 24 24"><path d="M7.2 12.6a3.7 3.7 0 0 1-.2-7.4 5.1 5.1 0 0 1 9.8 1 3.3 3.3 0 0 1 .4 6.4z"/><path d="M8 15.4l-2.2 6M11.6 15.4l-2.2 6M15.2 15.4l-2.2 6M18.8 15.4l-2.2 6"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.6M9.7 4.5L12 6.7l2.3-2.2M9.7 19.5l2.3-2.2 2.3 2.2M4.2 11l3.1-1-.8-3.1M19.8 13l-3.1 1 .8 3.1M19.8 11l-3.1-1 .8-3.1M4.2 13l3.1 1-.8 3.1"/></symbol>
+    <symbol id="i-thunder" viewBox="0 0 24 24"><path d="M7.2 13a3.7 3.7 0 0 1-.2-7.4 5.1 5.1 0 0 1 9.8 1 3.3 3.3 0 0 1 .4 6.4"/><path d="M13.2 10.4L9.6 16h4.6l-2.6 5.4"/></symbol>
+    <symbol id="i-tornado" viewBox="0 0 24 24"><path d="M3.6 4.4h16.8M5.4 7.9h13.4M8.4 11.4h9.2M10.6 14.9h5.8M11.4 18.2h3.4M12 21.3h1.4"/></symbol>
+    <symbol id="i-dry" viewBox="0 0 24 24"><path d="M7.4 10.4a4.7 4.7 0 0 1 9.2 0M12 2.6v1.7M4.9 5.5l1.3 1.3M19.1 5.5l-1.3 1.3M2.8 13.6h18.4M8 13.6l1.5 3.2-1.9 4.4M15.6 13.6l-1.5 2.8 2.6 2-.7 2.8M9.5 16.8l4.6-.4"/></symbol>
+    <symbol id="i-wet" viewBox="0 0 24 24"><path d="M12 21.2v-8.6M12 12.6c.2-4.2-2.6-6.6-7.6-6.6 0 4.6 2.8 6.8 7.6 6.6zM12 16c-.1-3.6 2.4-5.8 7.2-5.8 0 4.2-2.6 6-7.2 5.8zM16.6 2.6c1.2 1.5 1.8 2.4 1.8 3.2a1.8 1.8 0 0 1-3.6 0c0-.8.6-1.7 1.8-3.2z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M4.4 11a7.7 7.7 0 0 1 13.5-3.7L20.2 9.6M20.2 4.6v5h-5M19.6 13a7.7 7.7 0 0 1-13.5 3.7l-2.3-2.3M3.8 19.4v-5h5"/></symbol>
+    <symbol id="i-mood" viewBox="0 0 24 24"><path d="M12 3.4c5 0 8.9 3.2 8.9 7.4s-3.9 7.4-8.9 7.4c-.9 0-1.7-.1-2.5-.3L4.9 20.6l1-4.2c-1.8-1.3-2.8-3.3-2.8-5.6 0-4.2 3.9-7.4 8.9-7.4z"/><path d="M9 9.2v.7M15 9.2v.7M8.7 12.6c1.9 2 4.7 2 6.6 0"/></symbol>
+    <symbol id="i-debug" viewBox="0 0 24 24"><path d="M2.8 12.4h4.4l2.6-7.6 4.6 14.4 2.6-6.8h4.2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M3.8 7.4h8.4M17 7.4h3.2M3.8 16.6H7M11.8 16.6h8.4"/><circle cx="14.6" cy="7.4" r="2.3"/><circle cx="9.4" cy="16.6" r="2.3"/></symbol>
+  </svg>
+
+  <main class="stage" id="stage">
+    <canvas id="scene" role="img" aria-label="非洲大草原動畫：獅群、象群與花豹由左向右穿越草原"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <p class="note" id="note" aria-hidden="true"></p>
+    <div class="debug" id="debug" hidden></div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <nav class="dock" id="dock" aria-label="天氣與季節控制">
+      <div class="group weathers" role="group" aria-label="天氣">
+        <button type="button" data-weather="sunny" style="--tone:#f7b641"><svg><use href="#i-sunny"/></svg><span class="zh">晴天</span><span class="en">Sunny</span></button>
+        <button type="button" data-weather="rain" style="--tone:#9ccbe6"><svg><use href="#i-rain"/></svg><span class="zh">下雨</span><span class="en">Rain</span></button>
+        <button type="button" data-weather="heavy" style="--tone:#7db0d8"><svg><use href="#i-heavy"/></svg><span class="zh">豪雨</span><span class="en">Heavy Rain</span></button>
+        <button type="button" data-weather="snow" style="--tone:#eef4fb"><svg><use href="#i-snow"/></svg><span class="zh">下雪</span><span class="en">Snow</span></button>
+        <button type="button" data-weather="thunder" style="--tone:#cbb9ff"><svg><use href="#i-thunder"/></svg><span class="zh">雷暴</span><span class="en">Thunderstorm</span></button>
+        <button type="button" data-weather="tornado" style="--tone:#d9c190"><svg><use href="#i-tornado"/></svg><span class="zh">龍捲風</span><span class="en">Tornado</span></button>
+      </div>
+      <div class="group seasons" role="group" aria-label="季節，每 60 秒自動輪轉">
+        <button type="button" data-season="dry" style="--tone:#ee9a4a"><svg><use href="#i-dry"/></svg><span class="zh">乾季</span><span class="en">Dry</span><span class="sec"></span><i class="bar"></i></button>
+        <button type="button" data-season="wet" style="--tone:#92cf62"><svg><use href="#i-wet"/></svg><span class="zh">濕季</span><span class="en">Wet</span><span class="sec"></span><i class="bar"></i></button>
+      </div>
+      <div class="group tools">
+        <div class="menu" id="menu" role="group" aria-label="顯示選項">
+          <button type="button" data-tool="auto" aria-pressed="false" title="自動天氣：依季節機率變換（A）"><svg><use href="#i-auto"/></svg><span class="zh">自動天氣</span></button>
+          <button type="button" data-tool="moods" aria-pressed="true" title="動物心情圖示（M）"><svg><use href="#i-mood"/></svg><span class="zh">動物心情</span></button>
+          <button type="button" data-tool="debug" aria-pressed="false" title="效能與安全區資訊（D）"><svg><use href="#i-debug"/></svg><span class="zh">效能資訊</span></button>
+        </div>
+        <button type="button" class="more" id="more" aria-expanded="false" aria-controls="menu" aria-label="更多選項"><svg><use href="#i-more"/></svg></button>
+      </div>
+    </nav>
+  </main>
+
+  <noscript><p class="fallback">這個作品需要啟用 JavaScript 才能播放。</p></noscript>
+
+  <!-- 以傳統 script 依相依順序載入，讓 file:// 直接開啟也能執行 -->
+  <script src="core.js" defer></script>
+  <script src="rig.js" defer></script>
+  <script src="environment.js" defer></script>
+  <script src="painters.js" defer></script>
+  <script src="scenery.js" defer></script>
+  <script src="particles.js" defer></script>
+  <script src="lightning.js" defer></script>
+  <script src="tornado.js" defer></script>
+  <script src="weather.js" defer></script>
+  <script src="animal.js" defer></script>
+  <script src="lion.js" defer></script>
+  <script src="elephant.js" defer></script>
+  <script src="leopard.js" defer></script>
+  <script src="fauna.js" defer></script>
+  <script src="wildlife.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>

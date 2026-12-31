@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>浮空倫敦 — 四季天氣島</title>
+  <meta name="description" content="以 Three.js 製作的卡通浮空倫敦島：大笨鐘、倫敦眼、塔橋、四季天氣與 15 秒日夜循環。">
+  <meta name="theme-color" content="#8cc9ee">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23fff8ea' stroke='%23e0322f' stroke-width='5'/%3E%3Crect x='1' y='13' width='30' height='6' fill='%2324408e'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="scene" aria-label="可拖曳旋轉的 3D 浮空倫敦島"></canvas>
+
+    <p id="sign"><span id="readout">春霧 · 白天</span><span id="clock">08:30</span></p>
+    <pre id="stats" hidden></pre>
+
+    <div id="dock" role="toolbar" aria-label="場景控制">
+      <div id="line" role="group" aria-label="切換季節">
+        <i id="train" aria-hidden="true"></i>
+        <button class="station" type="button" aria-pressed="true" aria-label="春季" title="春季 (1)"><b>春</b></button>
+        <button class="station" type="button" aria-pressed="false" aria-label="夏季" title="夏季 (2)"><b>夏</b></button>
+        <button class="station" type="button" aria-pressed="false" aria-label="秋季" title="秋季 (3)"><b>秋</b></button>
+        <button class="station" type="button" aria-pressed="false" aria-label="冬季" title="冬季 (4)"><b>冬</b></button>
+      </div>
+
+      <button id="btn-day" class="btn" type="button" aria-label="跳到夜晚">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8.2 8.2 0 0 1 9.4 4.5a8.2 8.2 0 1 0 10.1 10.1z"/></svg>
+      </button>
+
+      <div id="drawer">
+        <input id="time" type="range" min="0" max="999" value="350" aria-label="一天中的時刻" title="拖曳調整時刻">
+        <button id="btn-pause" class="btn" type="button" aria-pressed="false" aria-label="暫停時間" title="暫停時間 (P)">
+          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>
+          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+        </button>
+        <button id="btn-sound" class="btn" type="button" aria-pressed="false" aria-label="開啟聲音" title="聲音 (M)">
+          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5"/></svg>
+          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
+        </button>
+        <button id="btn-stats" class="btn" type="button" aria-pressed="false" aria-label="顯示效能資訊" title="效能資訊 (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.500h16M7 16v-4M12 16V6M17 16v-7"/></svg>
+        </button>
+      </div>
+
+      <button id="btn-more" class="btn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="更多控制" title="更多">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></svg>
+      </button>
+    </div>
+
+    <div id="cover" role="status"><i class="roundel" aria-hidden="true"></i><span id="cover-text">島嶼升空中…</span></div>
+  </main>
+
+  <script src="utils.js" defer></script>
+  <script src="materials.js" defer></script>
+  <script src="island.js" defer></script>
+  <script src="landmarks.js" defer></script>
+  <script src="traffic.js" defer></script>
+  <script src="daynight.js" defer></script>
+  <script src="weather.js" defer></script>
+  <script src="camera.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>

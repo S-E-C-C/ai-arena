@@ -1,0 +1,268 @@
+/* 介面沿用場景的語彙：和紙米白、墨色描邊、朱紅重點 */
+:root {
+  --ink: #3b2140;
+  --paper: #fff4dc;
+  --paper-press: #ffe3b0;
+  --vermilion: #e8452c;
+  --btn: 44px;
+  --gap: 10px;
+  --stroke: 2.5px;
+  --edge: 20px;
+  --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yuanti TC", "jf-openhuninn-2.0",
+    "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(#58b4ee, #a5dcf5 60%, #fff0d0);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.6s ease;
+}
+#scene.is-dragging { cursor: grabbing; }
+.is-loading #scene { opacity: 0; }
+
+/* HUD 容器不攔截事件，只有實際控制項可點 */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+#hud.is-hidden { opacity: 0; visibility: hidden; }
+
+/* ---------- 標題 ---------- */
+.title {
+  position: absolute;
+  top: var(--edge);
+  left: calc(var(--edge) + 2px);
+  color: var(--paper);
+  /* 以墨色描邊確保在任何天色上都清楚 */
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+}
+.title h1 {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+}
+.title p {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  -webkit-text-stroke-width: 4px;
+}
+
+.stats {
+  position: absolute;
+  top: calc(var(--edge) + 4px);
+  right: var(--edge);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+}
+
+/* ---------- 控制列 ---------- */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  width: min(620px, calc(100% - var(--edge) * 2));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.btn {
+  flex: none;
+  width: var(--btn);
+  height: var(--btn);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 15px/1 var(--font);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.btn:hover { background: var(--paper-press); }
+.btn:active { transform: scale(0.92); }
+.btn[aria-pressed="true"], .btn[aria-expanded="true"] { background: var(--vermilion); color: var(--paper); }
+.btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+.btn svg {
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.i-play, .is-paused .i-pause { display: none; }
+.is-paused .i-play { display: block; fill: currentColor; }
+.wave, [aria-pressed="true"] .mute { display: none; }
+[aria-pressed="true"] .wave { display: inline; }
+
+/* ---------- 時間軸：漸層就是實際的天色關鍵影格 ---------- */
+.timeline {
+  --p: 0.2;
+  --thumb: 28px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--btn);
+  pointer-events: auto;
+}
+.track {
+  position: absolute;
+  inset: calc(50% - 9px) 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 99px;
+  background: var(--sky, #78cbf6);
+}
+.thumb {
+  position: absolute;
+  top: calc(50% - var(--thumb) / 2);
+  left: calc((100% - var(--thumb)) * var(--p));
+  width: var(--thumb);
+  height: var(--thumb);
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+  background: #ffc53d;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+/* 夜晚：以內陰影把圓形遮成弦月 */
+.is-moon .thumb { background: #2c3a80; box-shadow: inset 8px -2px 0 0 #fff2c4; }
+.timeline input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.timeline:focus-within:has(input:focus-visible) .thumb { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+/* ---------- 操作說明 ---------- */
+.help {
+  position: absolute;
+  right: max(var(--edge), calc(50% - 310px));
+  bottom: calc(var(--edge) + var(--btn) + 14px);
+  max-height: calc(100% - var(--btn) - var(--edge) * 2 - 28px);
+  overflow: auto;
+  padding: 14px 18px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 18px;
+  background: var(--paper);
+  font-size: 14px;
+  pointer-events: auto;
+}
+.help dl > div { display: flex; gap: 14px; padding: 3px 0; }
+.help dt { width: 88px; font-weight: 800; }
+.help dd { font-weight: 500; }
+
+/* ---------- 載入與錯誤 ---------- */
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.is-loading .loading { opacity: 1; }
+.loading span {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  animation: sunrise 1.1s ease-in-out infinite alternate;
+}
+body:not(.is-loading) .loading span { animation: none; }
+.is-loading #hud { opacity: 0; }
+@keyframes sunrise {
+  from { transform: translateY(10px) scale(0.9); }
+  to { transform: translateY(-10px) scale(1); }
+}
+.error {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(420px, calc(100% - 32px));
+  transform: translate(-50%, -50%);
+  padding: 16px 20px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 18px;
+  background: var(--paper);
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- 中等寬度：統計資訊移到標題下方，避免相撞 ---------- */
+@media (max-width: 760px) {
+  .stats { top: calc(var(--edge) + 72px); right: auto; left: calc(var(--edge) + 2px); font-size: 12px; }
+}
+
+/* ---------- 嵌入預覽（目標 320×200）：單排精簡控制，其餘收起 ---------- */
+@media (max-width: 480px), (max-height: 320px) {
+  :root { --btn: 32px; --gap: 5px; --stroke: 2px; --edge: 8px; }
+  .title { -webkit-text-stroke-width: 3px; }
+  .title h1 { font-size: 14px; }
+  .title p { margin-top: 2px; font-size: 11px; -webkit-text-stroke-width: 3px; }
+  .btn { font-size: 12px; }
+  .timeline { --thumb: 20px; }
+  .track { inset: calc(50% - 6px) 0; }
+  .is-moon .thumb { box-shadow: inset 6px -1px 0 0 #fff2c4; }
+  .btn-help { display: none; }
+  .stats { display: none; }
+  .show-stats .stats { display: block; top: 44px; left: 10px; right: auto; font-size: 10px; }
+  .help { right: 8px; left: 8px; bottom: 48px; max-height: calc(100% - 64px); padding: 8px 12px; border-radius: 12px; font-size: 12px; }
+  .help dl { columns: 2; }
+  .help dt { width: 62px; }
+  /* 觸控裝置上保留垂直捲動給外層頁面，水平拖曳用來旋轉 */
+  #scene { touch-action: pan-y; }
+}
+/* 大畫面預設顯示統計；D 鍵切換 */
+@media (min-width: 481px) and (min-height: 321px) {
+  .show-stats .stats { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .loading span { animation: none; }
+}

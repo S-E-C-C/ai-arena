@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schema/submission.schema.json",
+  "provider": "anthropic",
+  "model": "Opus 5.6",
+  "modelId": "claude-opus-5-6",
+  "effort": "max",
+  "client": "claude-code",
+  "skills": "Nil",
+  "subagents": "Nil",
+  "author": "S-E-C-C",
+  "generatedAt": "2026-12-30T08:36:35Z",
+  "metrics": {
+    "durationMs": 7973810,
+    "inputTokens": 1813492,
+    "outputTokens": 858115,
+    "cachedInputTokens": 47272222,
+    "totalTokens": 49943829
+  }
+}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>倫敦浮島四季 · London Floating Island</title>
+  <meta name="description" content="以 Three.js 打造的卡通漂浮倫敦：大笨鐘、倫敦眼、塔橋，四季天氣與 15 秒日夜循環。">
+  <meta name="theme-color" content="#8fd0f0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fd0f0'/%3E%3Cpath d='M12 29V12h8v17zM11 12h10l-5-9z' fill='%23ecca8d' stroke='%233b3355' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23fff' stroke='%233b3355'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- 傳統 script（非 module）→ 直接用 file:// 開啟也能執行；Three.js 由 main.js 動態載入 -->
+  <script src="core.js" defer></script>
+  <script src="effects.js" defer></script>
+  <script src="sky.js" defer></script>
+  <script src="daynight.js" defer></script>
+  <script src="island.js" defer></script>
+  <script src="landmarks.js" defer></script>
+  <script src="props.js" defer></script>
+  <script src="movers.js" defer></script>
+  <script src="weather.js" defer></script>
+  <script src="controls.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="ui.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body data-season="spring" data-phase="day">
+
+  <!-- 圖示庫：全部為手繪 inline SVG，沒有外部素材 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-spring" viewBox="0 0 24 24"><g fill="currentColor"><path id="petal" d="M12 11.2C9.4 8.9 9.3 5.2 11 2.9l1 1.2 1-1.2c1.7 2.3 1.6 6-1 8.3z"/><use href="#petal" transform="rotate(72 12 12)"/><use href="#petal" transform="rotate(144 12 12)"/><use href="#petal" transform="rotate(216 12 12)"/><use href="#petal" transform="rotate(288 12 12)"/></g></symbol>
+      <symbol id="i-summer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.93 4.93l1.84 1.84M17.23 17.23l1.84 1.84M4.93 19.07l1.84-1.84M17.23 6.77l1.84-1.84" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-autumn" viewBox="0 0 24 24"><path d="M12 1.8l2 3.9 1.8-.9-.8 5.8 2.9-3 .7 1.4 3.3-.7-1.1 3.3 1.6.9-4.3 3.8.5 1.8-5.9-.7.1 5.2h-1.6l.1-5.2-5.9.7.5-1.8-4.3-3.8 1.6-.9-1.1-3.3 3.3.7.7-1.4 2.9 3-.8-5.8 1.8.9z" fill="currentColor"/></symbol>
+      <symbol id="i-winter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path id="arm" d="M12 12V2.4M12 6.2L9.5 4M12 6.2L14.5 4"/><use href="#arm" transform="rotate(60 12 12)"/><use href="#arm" transform="rotate(120 12 12)"/><use href="#arm" transform="rotate(180 12 12)"/><use href="#arm" transform="rotate(240 12 12)"/><use href="#arm" transform="rotate(300 12 12)"/></g></symbol>
+      <symbol id="i-dawn" viewBox="0 0 24 24"><path d="M6.5 17a5.5 5.5 0 0 1 11 0z" fill="currentColor"/><path d="M2.5 20.5h19M12 9V3M9.3 5.5L12 2.8l2.7 2.7M4.3 12.3l1.4 1M19.7 12.3l-1.4 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+      <symbol id="i-day" viewBox="0 0 24 24"><use href="#i-summer"/></symbol>
+      <symbol id="i-dusk" viewBox="0 0 24 24"><path d="M6.5 17a5.5 5.5 0 0 1 11 0z" fill="currentColor"/><path d="M2.5 20.5h19M12 3v6M9.3 6.5L12 9.2l2.7-2.7M4.3 12.3l1.4 1M19.7 12.3l-1.4 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+      <symbol id="i-night" viewBox="0 0 24 24"><path d="M20.3 14.6A8.9 8.9 0 0 1 9.4 3.7a8.9 8.9 0 1 0 10.9 10.9z" fill="currentColor"/><path d="M17 3.5l.7 1.8 1.8.7-1.8.7L17 8.5l-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.3v15.4c0 .8.9 1.3 1.6.8l11.3-7.7c.6-.4.6-1.2 0-1.6L8.6 3.5C7.9 3 7 3.5 7 4.3z" fill="currentColor"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9.5v5h3.5L11 18.5v-13L6.5 9.5z" fill="currentColor"/><path d="M14.5 9a4.2 4.2 0 0 1 0 6M17.2 6.3a8 8 0 0 1 0 11.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9.5v5h3.5L11 18.5v-13L6.5 9.5z" fill="currentColor"/><path d="M15 9.5l5 5M20 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-view" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7.7 2.5v4.7H3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 10.5V7.3a3.8 3.8 0 0 1 7.3-1.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 13h3.5v7H4zM10.2 4h3.5v16h-3.5zM16.5 9H20v11h-3.5z" fill="currentColor"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></g></symbol>
+    </defs>
+  </svg>
+
+  <main id="stage" tabindex="0" aria-label="漂浮倫敦島的 3D 場景。左右拖曳可旋轉視角，方向鍵亦可操作。"></main>
+
+  <!-- 目前季節與時刻 -->
+  <header class="status" id="status">
+    <span class="status__glyph" id="glyph" aria-hidden="true">春</span>
+    <span class="status__body">
+      <span class="status__line"><b id="seasonName">Spring</b><time id="clock">09:30</time></span>
+      <span class="status__caption" id="caption">細雨濕潤，草木抽芽</span>
+    </span>
+  </header>
+
+  <!-- 除錯資訊（D 鍵） -->
+  <dl class="debug" id="debug" hidden>
+    <div><dt>FPS</dt><dd id="dbgFps">–</dd></div>
+    <div><dt>粒子</dt><dd id="dbgParticles">–</dd></div>
+    <div><dt>Draw calls</dt><dd id="dbgCalls">–</dd></div>
+    <div><dt>三角形</dt><dd id="dbgTris">–</dd></div>
+    <div><dt>幾何 / 貼圖</dt><dd id="dbgMemory">–</dd></div>
+    <div><dt>畫質</dt><dd id="dbgQuality">–</dd></div>
+  </dl>
+
+  <!-- 點擊地標時的名牌 -->
+  <div class="tag" id="tag" hidden><b></b><span></span></div>
+
+  <!-- 控制列 -->
+  <nav class="dock" id="dock" aria-label="場景控制">
+    <div class="seasons" role="group" aria-label="切換季節">
+      <button type="button" data-season="0" aria-label="春天" title="春（1）"><svg><use href="#i-spring"/></svg><span>春<i>Spring</i></span></button>
+      <button type="button" data-season="1" aria-label="夏天" title="夏（2）"><svg><use href="#i-summer"/></svg><span>夏<i>Summer</i></span></button>
+      <button type="button" data-season="2" aria-label="秋天" title="秋（3）"><svg><use href="#i-autumn"/></svg><span>秋<i>Autumn</i></span></button>
+      <button type="button" data-season="3" aria-label="冬天" title="冬（4）"><svg><use href="#i-winter"/></svg><span>冬<i>Winter</i></span></button>
+    </div>
+
+    <!-- 日夜時間軸：四段寬度就是實際時長，圓鈕是現在的太陽或月亮 -->
+    <div class="daybar" role="group" aria-label="切換日夜時段">
+      <button type="button" data-phase="0" style="flex-grow:14" aria-label="黎明" title="黎明（Q）">黎明</button>
+      <button type="button" data-phase="1" style="flex-grow:35" aria-label="白天" title="白天（W）">白天</button>
+      <button type="button" data-phase="2" style="flex-grow:15" aria-label="黃昏" title="黃昏（E）">黃昏</button>
+      <button type="button" data-phase="3" style="flex-grow:36" aria-label="夜晚" title="夜晚（R）">夜晚</button>
+      <span class="daybar__knob" id="knob" aria-hidden="true"></span>
+    </div>
+
+    <button type="button" class="tool phase-cycle" id="phaseCycle" aria-label="切換到下一個時段" title="下一個時段"><svg><use id="phaseIcon" href="#i-day"/></svg></button>
+
+    <div class="tools" id="tools">
+      <button type="button" class="tool" id="btnPause" aria-pressed="false" aria-label="暫停時間" title="暫停時間（Space）"><svg><use href="#i-pause"/></svg></button>
+      <button type="button" class="tool" id="btnLock" aria-pressed="false" aria-label="鎖定目前季節" title="鎖定目前季節（L）"><svg><use href="#i-unlock"/></svg></button>
+      <button type="button" class="tool" id="btnSound" aria-pressed="false" aria-label="開啟音效" title="背景音效（M）"><svg><use href="#i-mute"/></svg></button>
+      <button type="button" class="tool" id="btnView" aria-label="回到預設視角" title="回到預設視角（C）"><svg><use href="#i-view"/></svg></button>
+      <button type="button" class="tool" id="btnDebug" aria-pressed="false" aria-label="顯示效能資訊" title="效能資訊（D）"><svg><use href="#i-stats"/></svg></button>
+    </div>
+
+    <button type="button" class="tool more" id="btnMore" aria-expanded="false" aria-controls="tools" aria-label="更多控制" title="更多"><svg><use href="#i-more"/></svg></button>
+  </nav>
+
+  <!-- 載入畫面 -->
+  <div class="loader" id="loader" role="status">
+    <div class="loader__island" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p id="loaderText">倫敦正在升空…</p>
+    <button type="button" id="retry" hidden>重新載入</button>
+  </div>
+
+  <noscript>
+    <div class="loader"><p>這個 3D 場景需要 JavaScript 與 WebGL。</p></div>
+  </noscript>
+</body>
+</html>
