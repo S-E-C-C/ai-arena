@@ -1,0 +1,243 @@
+/* 倫敦浮島四季 — 介面樣式
+   設計語言：和場景一致的「墨線描邊 + 暖白紙」，日夜切換時整個介面跟著轉為夜色。
+   三種版面：
+     寬版   ≥ 1100px          季節 + 日夜時間軸 + 工具列一字排開
+     中版   681–1099px        隱藏英文標籤，時間軸縮短
+     精簡   ≤ 680px 或高 ≤ 340px（含 320×200 嵌入卡片）只留圖示，其餘收進「更多」 */
+
+:root {
+  --ink: #3b3355;
+  --muted: rgba(59, 51, 85, .68);
+  --edge: #3b3355;
+  --paper: rgba(255, 250, 240, .93);
+  --hover: rgba(59, 51, 85, .09);
+  --season: #f07fa6;
+  --on-season: #3b1730;
+  --gap: 16px;
+  --tool: 44px;
+}
+[data-season='summer'] { --season: #ffc02e; --on-season: #45300a; }
+[data-season='autumn'] { --season: #f07a34; --on-season: #3d1605; }
+[data-season='winter'] { --season: #86ccf2; --on-season: #12304a; }
+[data-phase='night'] {
+  --ink: #fff3da;
+  --muted: rgba(255, 243, 218, .74);
+  --edge: #15163a;
+  --paper: rgba(38, 40, 86, .92);
+  --hover: rgba(255, 243, 218, .13);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: linear-gradient(#62b5ec, #a8dcf2 45%, #f2f3e2 75%, #c4e2ec);
+  color: var(--ink);
+  font: 500 14px/1.35 "Avenir Next", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+
+#stage { position: fixed; inset: 0; outline: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+#stage.is-dragging { cursor: grabbing; }
+#stage.is-hot { cursor: pointer; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#stage:focus-visible::after { content: ''; position: absolute; inset: 4px; border: 3px solid var(--season); border-radius: 10px; pointer-events: none; }
+
+button {
+  font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+button:focus-visible { outline: 3px solid var(--season); outline-offset: 2px; }
+svg { display: block; width: 22px; height: 22px; }
+
+/* 紙片：墨線框 + 實心投影，跟 3D 場景的描邊同一種語氣 */
+.dock, .status, .debug, .tag, .loader button {
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  box-shadow: 0 3px 0 var(--edge);
+  transition: background-color .9s, border-color .9s, box-shadow .9s, color .9s;
+}
+
+/* ---------- 左上角：季節與時刻 ---------- */
+.status {
+  position: fixed; left: var(--gap); top: var(--gap);
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 18px 7px 7px; border-radius: 18px; pointer-events: none;
+}
+.status__glyph {
+  display: grid; place-items: center; width: 50px; height: 50px; border-radius: 12px;
+  background: var(--season); color: var(--on-season); border: 2px solid var(--edge);
+  font-size: 28px; font-weight: 700; line-height: 1;
+  transition: background-color .9s, border-color .9s;
+}
+.status__body { display: grid; gap: 1px; }
+.status__line { display: flex; align-items: baseline; gap: 10px; }
+.status b { font-size: 19px; font-weight: 700; letter-spacing: .01em; }
+.status time { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.status__caption { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.status.is-turning .status__glyph { animation: turn .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes turn { from { transform: rotate(-24deg) scale(.55); } }
+
+/* ---------- 底部控制列 ---------- */
+.dock {
+  position: fixed; left: 50%; bottom: calc(var(--gap) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px;
+  max-width: calc(100vw - var(--gap) * 2); padding: 8px 12px; border-radius: 22px;
+}
+.seasons { display: flex; gap: 4px; }
+.seasons button {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  height: var(--tool); padding: 0 13px 0 10px; border-radius: 13px; overflow: hidden;
+  font-size: 15px; font-weight: 600; white-space: nowrap; transition: background-color .25s, color .25s;
+}
+.seasons i { font-style: normal; font-size: 12px; font-weight: 500; margin-left: 6px; opacity: .72; }
+.seasons button:hover, .tool:hover { background: var(--hover); }
+.seasons button[aria-pressed='true'] { background: var(--season); color: var(--on-season); }
+/* 本季進度：季節鈕底部的細條，走滿就換季 */
+.seasons button::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 4px;
+  background: currentColor; opacity: 0; transform-origin: left; transform: scaleX(var(--progress, 0));
+}
+.seasons button[aria-pressed='true']::after { opacity: .55; }
+
+.daybar {
+  position: relative; display: flex; width: clamp(230px, 27vw, 340px); height: 34px;
+  border: 2px solid var(--edge); border-radius: 12px; transition: border-color .9s;
+  background: linear-gradient(90deg, #56508f, #ffb18f 7%, #ffdca3 13%, #79cdf7 21%, #57b7f2 42%, #ffd08a 50%, #ff8f5e 55%, #7a4a92 62%, #262c66 70%, #1b2154 92%, #453f82);
+}
+.daybar button {
+  flex-basis: 0; min-width: 0; overflow: hidden; font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #fff; text-shadow: 0 1px 2px rgba(20, 18, 50, .75), 0 0 6px rgba(20, 18, 50, .4);
+  border-radius: 9px;
+}
+.daybar button:hover { background: rgba(255, 255, 255, .2); }
+.daybar__knob {
+  position: absolute; left: 0; top: -7px; width: 14px; height: 44px; margin-left: -7px; pointer-events: none;
+  will-change: transform;
+}
+.daybar__knob::before {
+  content: ''; position: absolute; left: 5px; top: 7px; width: 4px; height: 30px; border-radius: 2px; background: #fffaf0; box-shadow: 0 0 0 1.5px #3b3355;
+}
+.daybar__knob::after {
+  content: ''; position: absolute; left: -2px; top: -5px; width: 18px; height: 18px; border-radius: 50%;
+  background: #ffd23f; border: 2px solid #3b3355; transition: background-color .4s, box-shadow .4s;
+}
+[data-phase='night'] .daybar__knob::after { background: #e9ecff; box-shadow: inset -4px -2px 0 #aab4e8; }
+
+.tools { display: flex; gap: 2px; }
+.tool {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: var(--tool); height: var(--tool); border-radius: 13px; transition: background-color .2s;
+}
+.tool[aria-pressed='true'], .tool[aria-expanded='true'] { background: var(--season); color: var(--on-season); }
+.phase-cycle, .more { display: none; }
+.seasons button:active, .tool:active { transform: translateY(1px); }
+
+/* ---------- 除錯面板 ---------- */
+.debug {
+  position: fixed; right: var(--gap); top: var(--gap); margin: 0; padding: 10px 14px; border-radius: 16px;
+  display: grid; gap: 3px; min-width: 176px; font-size: 12.5px; pointer-events: none;
+}
+.debug div { display: flex; justify-content: space-between; gap: 18px; }
+.debug dt { color: var(--muted); }
+.debug dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- 地標名牌 ---------- */
+.tag {
+  position: fixed; left: 0; top: 0; padding: 5px 12px; border-radius: 12px; pointer-events: none; white-space: nowrap;
+  font-size: 13px; will-change: transform; animation: pop .28s cubic-bezier(.3, 1.7, .5, 1);
+}
+.tag b { font-size: 15px; margin-right: 7px; }
+.tag span { color: var(--muted); }
+@keyframes pop { from { opacity: 0; scale: .7; } }
+
+/* ---------- 載入畫面 ---------- */
+.loader {
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 16px; text-align: center;
+  background: linear-gradient(#62b5ec, #a8dcf2 45%, #f2f3e2 75%, #c4e2ec); color: #3b3355; font-size: 16px; font-weight: 600;
+  transition: opacity .8s, visibility .8s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader p { margin: 0; max-width: 34em; }
+.loader button { padding: 9px 20px; border-radius: 14px; --paper: #fffaf0; --edge: #3b3355; }
+.loader__island { position: relative; width: 96px; height: 88px; animation: float 2.2s ease-in-out infinite; }
+.loader__island i { position: absolute; display: block; }
+.loader__island i:nth-child(1) { left: 0; right: 0; top: 46px; height: 13px; border-radius: 50%; background: #6cc04a; box-shadow: 0 0 0 2.5px #3b3355; }
+.loader__island i:nth-child(2) { left: 12px; right: 12px; top: 58px; height: 30px; background: #a8704a; clip-path: polygon(0 0, 100% 0, 58% 100%, 44% 88%); }
+.loader__island i:nth-child(3) { left: 40px; width: 16px; top: 4px; height: 46px; background: #ecca8d; clip-path: polygon(50% 0, 100% 32%, 100% 100%, 0 100%, 0 32%); }
+@keyframes float { 50% { transform: translateY(-8px); } }
+
+/* ---------- 中版 ---------- */
+@media (max-width: 1099px) {
+  .seasons i { display: none; }
+}
+@media (max-width: 899px) {
+  .seasons button { padding: 0 11px 0 8px; gap: 5px; }
+  .dock { gap: 8px; }
+  .daybar { width: 228px; }
+  .tools { gap: 0; }
+  :root { --tool: 40px; }
+}
+@media (min-width: 681px) and (max-width: 760px) {
+  .seasons span { display: none; }
+  .seasons button { padding: 0; width: var(--tool); justify-content: center; }
+}
+
+/* ---------- 精簡版：手機與 320×200 嵌入卡片 ---------- */
+@media (max-width: 680px), (max-height: 340px) {
+  :root { --gap: 6px; --tool: 32px; }
+  svg { width: 18px; height: 18px; }
+  #stage { touch-action: pan-y; }          /* 直向滑動留給外層頁面捲動，橫向拖曳旋轉場景 */
+
+  .status { padding: 2px 9px 2px 2px; gap: 6px; border-radius: 11px; border-width: 1.5px; box-shadow: 0 2px 0 var(--edge); }
+  .status__glyph { width: 22px; height: 22px; border-radius: 7px; border-width: 1.5px; font-size: 13px; }
+  .status__line { gap: 5px; align-items: center; }
+  .status b { font-size: 11.5px; }
+  .status time { font-size: 11px; }
+  .status__caption { display: none; }
+
+  .dock { gap: 3px; padding: 3px; border-radius: 15px; border-width: 1.5px; box-shadow: 0 2px 0 var(--edge); }
+  .seasons { gap: 2px; }
+  .seasons span { display: none; }
+  .seasons button { width: 34px; padding: 0; justify-content: center; border-radius: 11px; }
+  .seasons button::after { height: 3px; }
+  .tool { border-radius: 11px; }
+  .daybar { display: none; }
+  .phase-cycle, .more { display: grid; }
+  .phase-cycle { margin-left: 3px; }
+  .phase-cycle::before { content: ''; position: absolute; left: -3px; top: 7px; bottom: 7px; width: 1.5px; background: var(--muted); opacity: .5; }
+
+  /* 工具抽屜：從控制列右上方彈出，不會蓋到控制列 */
+  .tools {
+    position: absolute; right: -1.5px; bottom: calc(100% + 6px); gap: 1px; padding: 3px; border-radius: 14px;
+    background: var(--paper); border: 1.5px solid var(--edge); box-shadow: 0 2px 0 var(--edge);
+    opacity: 0; visibility: hidden; transform: translateY(6px) scale(.94); transform-origin: right bottom;
+    transition: opacity .16s, transform .16s, visibility .16s;
+  }
+  .dock.is-open .tools { opacity: 1; visibility: visible; transform: none; }
+
+  .debug { padding: 4px 8px; min-width: 0; gap: 0; font-size: 10px; line-height: 1.4; border-radius: 10px; border-width: 1.5px; box-shadow: 0 2px 0 var(--edge); }
+  .debug div { gap: 8px; }
+  .debug div:nth-child(n + 4) { display: none; }
+  .tag { font-size: 10.5px; padding: 2px 8px; border-width: 1.5px; box-shadow: 0 2px 0 var(--edge); border-radius: 9px; }
+  .tag b { font-size: 11.5px; margin-right: 4px; }
+  .loader { font-size: 13px; gap: 8px; }
+}
+
+/* 直式手機：高度充裕，按鈕放大並顯示時間軸 */
+@media (max-width: 680px) and (min-height: 480px) {
+  :root { --gap: 10px; --tool: 42px; }
+  svg { width: 21px; height: 21px; }
+  .status__glyph { width: 34px; height: 34px; font-size: 19px; }
+  .status b { font-size: 15px; }
+  .status time { font-size: 13px; }
+  .dock { flex-wrap: wrap; justify-content: center; width: min(360px, calc(100vw - 20px)); padding: 7px; row-gap: 12px; }
+  .seasons button { width: 46px; }
+  .daybar { display: flex; order: -1; width: 100%; height: 40px; }
+  .daybar__knob::before { height: 36px; }
+  .phase-cycle { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status.is-turning .status__glyph, .tag, .loader__island { animation: none; }
+}

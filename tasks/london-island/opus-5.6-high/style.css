@@ -1,0 +1,126 @@
+/* 琺瑯站牌風格：米白底、墨紫描邊，與 3D 場景的描邊同色 */
+:root {
+  --ink: #2a2346;
+  --enamel: #fff9ec;
+  --red: #e0322f;
+  --blue: #24408e;
+  --season: #ee7fa5;
+  --cell: 44px;
+  --font: "Gill Sans", "Gill Sans Nova", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #8cc9ee; color: var(--ink); font-family: var(--font); }
+[hidden] { display: none !important; }
+
+#stage { position: fixed; inset: 0; overflow: hidden; }
+#scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+#scene.dragging { cursor: grabbing; }
+
+/* ---------- 左上站牌 ---------- */
+#sign {
+  position: absolute; left: 16px; top: 16px; display: flex; pointer-events: none;
+  border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; background: var(--enamel);
+  font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+#sign span { padding: 8px 11px; }
+#clock { background: var(--blue); color: #fff; font-variant-numeric: tabular-nums; min-width: 4.1em; text-align: center; }
+
+#stats {
+  position: absolute; right: 16px; top: 16px; padding: 8px 11px; pointer-events: none; border-radius: 7px;
+  background: rgb(42 35 70 / .82); color: #fdf3d6; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; text-align: right;
+}
+
+/* ---------- 底部控制列 ---------- */
+#dock {
+  position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; padding: 4px;
+  background: var(--enamel); border: 2px solid var(--ink); border-radius: 12px;
+  box-shadow: 0 4px 0 rgb(42 35 70 / .28);
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; border-radius: 8px; }
+
+/* 季節路線圖 */
+#line { position: relative; display: flex; }
+#line::before { /* 路線 */
+  content: ""; position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px;
+  left: calc(var(--cell) / 2); right: calc(var(--cell) / 2); background: var(--season); transition: background-color 1.2s;
+}
+#train { /* 沿線行駛的列車 = 季節進度 */
+  --pos: 0;
+  position: absolute; top: 50%; left: calc(var(--cell) / 2); width: calc(var(--cell) * 3); height: 0; pointer-events: none;
+  transform: translateX(calc(var(--pos) * 100%)); transition: transform .3s linear;
+}
+#train::before { content: ""; position: absolute; left: -8px; top: -6px; width: 16px; height: 12px; border-radius: 4px; background: var(--red); border: 2px solid var(--ink); }
+.station { position: relative; width: var(--cell); height: var(--cell); display: grid; place-items: center; }
+.station b {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--enamel); border: 2.5px solid var(--ink); font-size: 14px; font-weight: 700; line-height: 1;
+  transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background-color .2s, color .2s;
+}
+.station:hover b { transform: scale(1.1); }
+.station[aria-pressed="true"] b { transform: scale(1.18); background: var(--season); border-color: var(--ink); color: #fff; text-shadow: 0 1px 1px rgb(42 35 70 / .55); }
+
+/* 圖示按鈕 */
+.btn { width: var(--cell); height: var(--cell); display: grid; place-items: center; border-radius: 8px; flex: none; }
+.btn:hover { background: #f3e6cd; }
+.btn:active, .station:active b { transform: scale(.94); }
+.btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+#btn-more svg { stroke-width: 4; }
+.btn .on, .btn[aria-pressed="true"] .off { display: none; }
+.btn[aria-pressed="true"] .on { display: block; }
+#drawer .btn[aria-pressed="true"] { background: var(--ink); color: var(--enamel); }
+#btn-day .i-sun { fill: #ffc23d; }
+#btn-day .i-moon { fill: #b9c8ff; display: none; }
+#btn-day.night .i-sun { display: none; }
+#btn-day.night .i-moon { display: block; }
+
+/* 時刻滑桿：軌道即一日天色 */
+#drawer { display: flex; align-items: center; gap: 4px; }
+#time { appearance: none; -webkit-appearance: none; width: 170px; height: var(--cell); margin: 0 8px; background: none; cursor: pointer; }
+#time::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; border: 2px solid var(--ink); background: linear-gradient(90deg, #141c52, #33408a 17%, #f2a9b4 25%, #8fd0f3 34%, #58b4f0 50%, #ffdf9e 66%, #f2785c 75%, #5b3f8a 83%, #141c52 92%); }
+#time::-moz-range-track { height: 8px; border-radius: 6px; border: 2px solid var(--ink); background: linear-gradient(90deg, #141c52, #33408a 17%, #f2a9b4 25%, #8fd0f3 34%, #58b4f0 50%, #ffdf9e 66%, #f2785c 75%, #5b3f8a 83%, #141c52 92%); }
+#time::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: #ffc23d; border: 2.5px solid var(--ink); }
+#time::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #ffc23d; border: 2.5px solid var(--ink); }
+#btn-more { display: none; }
+
+/* ---------- 載入 / 錯誤 ---------- */
+#cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 16px; text-align: center; background: #8cc9ee; font-weight: 600; transition: opacity .7s, visibility .7s; }
+.ready #cover { opacity: 0; visibility: hidden; pointer-events: none; }
+.roundel { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 10px solid var(--red); background: var(--enamel); animation: bob 1.4s ease-in-out infinite alternate; }
+.roundel::after { content: ""; position: absolute; left: -22px; right: -22px; top: 11px; height: 14px; background: var(--blue); }
+.error .roundel { animation: none; }
+@keyframes bob { to { transform: translateY(-10px); } }
+
+/* ---------- 精簡版：窄螢幕與內嵌預覽（最小 320 × 200） ---------- */
+@media (max-width: 680px), (max-height: 340px) {
+  :root { --cell: 38px; }
+  #sign { left: 8px; top: 8px; font-size: 12px; border-radius: 6px; }
+  #sign span { padding: 5px 7px; }
+  #stats { right: 8px; top: 8px; padding: 4px 7px; font-size: 10px; line-height: 1.35; }
+  #dock { bottom: max(8px, env(safe-area-inset-bottom)); padding: 2px; gap: 2px; border-radius: 10px; box-shadow: 0 3px 0 rgb(42 35 70 / .28); }
+  .station b { width: 25px; height: 25px; font-size: 13px; }
+  .btn svg { width: 20px; height: 20px; }
+  #btn-more { display: grid; }
+  .open #btn-more { background: var(--ink); color: var(--enamel); }
+  #drawer {
+    position: absolute; right: -2px; bottom: calc(100% + 6px); padding: 2px; gap: 2px; display: none;
+    background: var(--enamel); border: 2px solid var(--ink); border-radius: 10px;
+  }
+  .open #drawer { display: flex; }
+  #time { width: 104px; margin: 0 6px; }
+}
+@media (max-height: 260px) {
+  :root { --cell: 34px; }
+  #sign { left: 6px; top: 6px; font-size: 11px; border-width: 1.5px; }
+  #sign span { padding: 4px 6px; }
+  #dock { bottom: 6px; }
+  #stats { right: 6px; top: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roundel { animation: none; }
+  .station b, #train, #line::before { transition: none; }
+}

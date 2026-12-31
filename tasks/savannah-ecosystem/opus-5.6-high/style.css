@@ -1,0 +1,126 @@
+/* 介面像一本野外觀察筆記：米色紙面、深褐墨線，疊在任何天色上都清楚 */
+:root {
+  --paper: #fbf0da;
+  --paper-2: #f0dfbf;
+  --ink: #3b2314;
+  --ink-2: #76563c;
+  --ember: #c9581c;
+  --leaf: #3f7a35;
+  --gap: 14px;
+  color-scheme: light;
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; overflow: hidden; background: #d2923f; color: var(--ink); }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+svg .solid { fill: currentColor; stroke: none; }
+
+/* ---------- 觀察筆記 ---------- */
+.note {
+  position: fixed; top: var(--gap); left: var(--gap); width: min(19.5rem, 42vw);
+  padding: 11px 15px 13px; background: var(--paper); border-radius: 4px 14px 14px 14px;
+}
+.note h1 { font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.note p { margin-top: 2px; font-size: 0.8125rem; line-height: 1.6; color: #5d412b; text-wrap: pretty; }
+
+.debug {
+  position: fixed; left: var(--gap); top: 134px; padding: 9px 13px;
+  font: 12px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, "PingFang TC", monospace; font-variant-numeric: tabular-nums;
+  background: rgba(38, 22, 12, 0.86); color: #ffe9c4; border-radius: 8px; pointer-events: none;
+}
+
+/* ---------- 選單 ---------- */
+.menu-btn {
+  position: fixed; top: var(--gap); right: var(--gap); width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--paper); border-radius: 14px;
+}
+.menu-btn svg { width: 22px; height: 22px; }
+.menu-btn:hover, .menu-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.menu { position: fixed; top: calc(var(--gap) + 52px); right: var(--gap); width: 236px; padding: 6px; background: var(--paper); border-radius: 14px; }
+.menu button { width: 100%; height: 42px; padding: 0 10px; display: flex; align-items: center; gap: 8px; font-size: 0.875rem; border-radius: 9px; text-align: left; }
+.menu button:hover { background: var(--paper-2); }
+.menu kbd { font: 600 0.75rem ui-monospace, Menlo, Consolas, monospace; color: var(--ink-2); }
+.menu i { margin-left: auto; width: 34px; height: 20px; border-radius: 10px; background: #c9b28c; position: relative; transition: background 0.18s; }
+.menu i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); transition: transform 0.18s; }
+.menu [aria-checked="true"] i { background: var(--leaf); }
+.menu [aria-checked="true"] i::after { transform: translateX(14px); }
+.menu p { padding: 8px 10px 6px; font-size: 0.75rem; color: #5d412b; }
+
+/* ---------- 控制列 ---------- */
+.bar {
+  position: fixed; left: 50%; bottom: calc(var(--gap) + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; gap: 6px; padding: 6px; background: var(--paper); border-radius: 18px; white-space: nowrap;
+}
+.weathers { display: flex; gap: 2px; }
+.weathers button {
+  position: relative; width: 66px; height: 56px; padding: 0; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 0.8125rem; font-weight: 500; transition: background 0.16s, color 0.16s;
+}
+.weathers svg { width: 23px; height: 23px; }
+.weathers button:hover { background: var(--paper-2); }
+.weathers button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
+/* 當季少見：圖示變淡並加上小圓點，仍可點選 */
+.weathers .rare:not([aria-checked="true"]) { color: var(--ink-2); }
+.weathers .rare::after { content: ""; position: absolute; top: 7px; right: 13px; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+
+.season { display: flex; align-items: center; gap: 10px; padding: 0 14px 0 9px; border-radius: 12px; background: #f3d9a4; transition: background 0.6s; text-align: left; }
+.season[data-season="wet"] { background: #cfe2b4; }
+.season:hover { background: #ecc983; }
+.season[data-season="wet"]:hover { background: #b9d597; }
+.dial { position: relative; width: 40px; height: 40px; flex: none; }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dial svg:first-child { transform: rotate(-90deg); stroke-width: 3.2; }
+.track { stroke: rgba(59, 35, 20, 0.16); }
+.ring { stroke: var(--ember); stroke-dasharray: 100; stroke-linecap: butt; transition: stroke-dashoffset 1s linear; }
+[data-season="wet"] .ring { stroke: var(--leaf); }
+.dial .glyph { inset: 9px; width: 22px; height: 22px; }
+[data-season="dry"] .wet, [data-season="wet"] .dry { display: none; }
+.season-text { display: grid; }
+.season b { font-size: 0.9375rem; line-height: 1.35; }
+.season small { min-width: 6.6em; font-size: 0.75rem; color: #5d412b; font-variant-numeric: tabular-nums; }
+
+/* ---------- 精簡版：手機直向或小型 iframe ---------- */
+@media (max-width: 559.98px), (max-height: 359.98px) {
+  :root { --gap: 6px; }
+  .note { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .bar { gap: 4px; padding: 4px; border-radius: 14px; width: min(calc(100% - 12px), 460px); }
+  .weathers { flex: 1; gap: 1px; }
+  .weathers button { flex: 1; width: auto; min-width: 0; height: 44px; border-radius: 10px; }
+  .weathers button span, .season small { display: none; }
+  .weathers .rare::after { top: 5px; right: 5px; width: 6px; height: 6px; }
+  .season { gap: 5px; padding: 0 9px 0 5px; border-radius: 10px; }
+  .season b { font-size: 0.8125rem; }
+  .dial { width: 30px; height: 30px; }
+  .dial .glyph { inset: 7px; width: 16px; height: 16px; }
+  .debug { top: var(--gap); padding: 5px 8px; font-size: 10.5px; line-height: 1.5; }
+  .menu-btn { width: 40px; height: 40px; border-radius: 12px; }
+  .menu { top: calc(var(--gap) + 44px); width: 172px; padding: 4px; }
+  .menu button { height: 38px; font-size: 0.8125rem; padding: 0 8px; }
+  .menu kbd, .menu p { display: none; }
+}
+@media (max-height: 259.98px) {
+  .bar { bottom: 4px; padding: 3px; border-radius: 12px; }
+  .weathers button { height: 34px; }
+  .weathers svg { width: 20px; height: 20px; }
+  .dial { width: 27px; height: 27px; }
+  .dial .glyph { inset: 6px; width: 15px; height: 15px; }
+  .menu-btn { width: 32px; height: 32px; border-radius: 10px; }
+  .menu-btn svg { width: 18px; height: 18px; }
+  .menu { top: 42px; }
+  .menu button { height: 26px; }
+  .menu i { width: 28px; height: 16px; }
+  .menu i::after { width: 10px; height: 10px; }
+  .menu [aria-checked="true"] i::after { transform: translateX(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { transition: none !important; }
+}
